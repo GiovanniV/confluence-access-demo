@@ -105,6 +105,37 @@ component was my own work; it is not bundled in this repository.
 The local tests exercise the implementation; live permission results are
 verified separately in signed-in Confluence sessions.
 
+### What I changed in the generated implementation, and why
+
+These are changes I requested while reviewing the generated work. I defined
+what I wanted the revised behavior to do; ChatGPT implemented the revisions
+under my direction.
+
+**1. Replace a static code listing with a walkthrough I can present.**
+The first version of the tenant-verification page showed an unannotated block
+of Python. I asked for an explanation beside the code, with a link from each
+note to the lines it describes. In [`demo_console.source()`](demo_console.py#L156),
+the revised implementation finds each cue by matching actual source
+statements, then computes the line numbers rather than hard-coding them.
+In [`findCue()`](templates/code.html#L28), selecting a note highlights that
+range and scrolls the source into view. That lets me point directly at the
+unauthenticated Cloud ID check, the caller account check, and the distinction
+between verifying identity and proving admin privileges. The
+[walkthrough test](tests/test_code_walkthrough.py#L7) checks the links and
+highlight ranges across all five views; the tenant and REST views were also
+checked interactively in Chrome.
+
+**2. Make the credential path safe to use while presenting.**
+I directed the app to use the dedicated test site's token without showing
+or storing it in the demo. The [workspace command](app.py#L137) uses a
+hidden prompt when the token is not already in the terminal environment.
+The browser remains read-only, and the
+[tenant verification routine](confluence.py#L103) compares the sandbox Cloud
+ID before making an authenticated call, then verifies the expected caller.
+This protects against running the demo against the wrong site or account.
+The [wrong-site and wrong-caller tests](tests/test_user_management.py#L15)
+exercise those stop conditions without making live API requests.
+
 ## 2.2 · Group management
 
 The exercise group is **`oxalis-standard-users`**. Its target roster is exactly
