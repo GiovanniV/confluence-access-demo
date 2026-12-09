@@ -131,3 +131,20 @@ class ConstellationTests(TestCase):
                     self.assertIn(f"<h3>{title}</h3>", page[start:end])
                 self.assertIn("live Confluence sandbox", page[start:end])
             self.assertNotIn('id="ferry-case-study"', client.get("/constellation").text)
+
+    def test_confluence_case_study_links_requirements_to_proof_and_open_checks(self):
+        with app.test_client() as client:
+            page = client.get("/constellation").text
+            ferry = client.get("/constellation?view=ferry").text
+        start, end = page.index('id="confluence-case-study"'), page.index('id="stops"')
+        case = page[start:end]
+        self.assertLess(start, end)
+        self.assertNotIn('id="confluence-case-study"', ferry)
+        for key in ("environment", "users", "group", "spaces", "page"):
+            self.assertIn(f'id="req-{key}"', case)
+        for label in ("Requirement", "What I built", "How I proved it"):
+            self.assertEqual(case.count(f"<dt>{label}</dt>"), 5)
+        for href in ("/code/verify", "/technical#api-users", "/code/group", "/code/roles", "/code/page", "/proof"):
+            self.assertIn(f'href="{href}"', case)
+        for boundary in ("returned 401", "full role matrix is still open", "not one account total"):
+            self.assertIn(boundary, case)

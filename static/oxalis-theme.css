@@ -523,3 +523,18 @@ body.oxalis {
   border-top:1px solid var(--border,#c6b49a);
   font-size:.88rem;
 }
+
+/* What: align requirement, build and proof for scanning, and stack the notes on narrow screens.
+ * Why: I can find the answer and its evidence quickly while the panel follows along. */
+.oxalis .requirements-case-list {list-style:none;padding:0;margin:1.15rem 0 0}
+.oxalis .requirements-case-list li {padding:.85rem 0;border-top:1px solid var(--border,#c6b49a)}
+.oxalis .requirements-case-list h3 {margin:0 0 .4rem}
+.oxalis .requirements-case-list dl {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));
+  gap:.65rem 1rem;
+  margin:.4rem 0 .65rem;
+}
+.oxalis .requirements-case-list dt {font-weight:750}
+.oxalis .requirements-case-list dd {margin:.2rem 0 0}
+.oxalis .requirements-case .actions {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .85rem}

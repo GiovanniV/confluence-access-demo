@@ -19,7 +19,9 @@ shared outcome doesn't hide individual checks.
   <div class="map-metrics" aria-label="Key facts">{% if access %}<span><strong>05</strong> demo accounts</span><span><strong>02</strong> workspace policies</span><span><strong>01</strong> restricted review</span>{% else %}<span><strong>02</strong> QA checks passed</span><span><strong>01</strong> owner decision open</span><span><strong>HOLD</strong> changed work only</span>{% endif %}</div>
 </header>
 <nav class="view-switch" aria-label="Constellation views"><a href="{{ url_for('constellation_page', view='access') }}"{% if access %} aria-current="page"{% endif %}>01 · Confluence requirements</a><a href="{{ url_for('constellation_page', view='ferry') }}"{% if not access %} aria-current="page"{% endif %}>02 · Ferry workflow · live scenario</a></nav>
-{% if not access %}
+{% if access %}
+{% include 'confluence_case_study.html' %}
+{% else %}
 {% set case_on_map = true %}
 {% include 'ferry_case_study.html' %}
 {% endif %}

@@ -1,0 +1,49 @@
+{# What: link each assignment item to the implementation and the strongest available evidence.
+   Why: I can answer a panel question directly without confusing code, a rehearsal, or an open check. #}
+{% from 'source_editor.html' import source_link %}
+{% macro code(step, label="Annotated code") -%}
+<a href="{{ url_for('code_step',step=step) }}">{{ label }}</a> {{ source_link(source_ref(step)) }}
+{%- endmacro %}
+{% macro terminal(anchor) -%}<a href="{{ url_for('technical_console') }}#{{ anchor }}">Terminal commands</a>{%- endmacro %}
+<section id="confluence-case-study" class="ferry-case-study requirements-case" aria-labelledby="confluence-case-title">
+<p class="eyebrow">CASE STUDY · ORIGINAL OXALIS ASSIGNMENT</p>
+<h2 id="confluence-case-title">What I built and how I proved it</h2>
+<p>I started with the assignment: set up a Confluence sandbox, give five people different levels of access, and show what happens when they open the same restricted page. For each requirement below, I can show the implementation, the evidence, and anything still open.</p>
+<div class="actions">
+<a class="button primary" href="#stops">Start the map walkthrough ↓</a>
+<a href="{{ url_for('technical_console') }}#run">Open the terminal run of show</a>
+{% if repo.url %}<a href="{{ repo.url }}{% if repo.sha %}/blob/{{ repo.sha }}/README.md{% endif %}#requirement-crosswalk" target="_blank" rel="noopener noreferrer">Assignment crosswalk in README ↗</a>{% endif %}
+</div>
+<ol class="requirements-case-list">
+<li id="req-environment"><h3>1 · Dedicated sandbox and API credential</h3>
+<dl>
+<div><dt>Requirement</dt><dd>Use a separate Confluence Cloud test site with an API credential.</dd></div>
+<div><dt>What I built</dt><dd>A CLI preflight that checks the tenant before sending the token, then verifies the signed-in API identity. The token stays out of the app and repo.</dd></div>
+<div><dt>How I proved it</dt><dd>The caller check passed. A separate live GET returned version 2 of the shared desk in rehearsal. Neither result proves admin privileges.</dd></div>
+</dl><div class="actions">{{ code('verify','Caller verification code') }} {{ terminal('api-environment') }} <a href="{{ url_for('presenter') }}">Shared desk readback</a></div></li>
+<li id="req-users"><h3>2.1 · One administrator and four standard accounts</h3>
+<dl>
+<div><dt>Requirement</dt><dd>Set up five distinct accounts: one admin and four standard users.</dd></div>
+<div><dt>What I built</dt><dd>Five role views, plus commands to check site access and invite one standard test user at a time.</dd></div>
+<div><dt>How I proved it</dt><dd>Atlassian Admin showed five active accounts and one organization admin. I used separate signed-in profiles for the page comparison. A role card by itself does not prove access.</dd></div>
+</dl><div class="actions"><a href="{{ url_for('accounts') }}">See the five role views</a> {{ terminal('api-users') }} {% if admin_links.get('users') %}<a href="{{ admin_links.users }}" target="_blank" rel="noopener noreferrer">Atlassian user directory ↗</a>{% endif %}</div></li>
+<li id="req-group"><h3>2.2 · Group for the four standard users</h3>
+<dl>
+<div><dt>Requirement</dt><dd>Create a group with the four standard users and exclude the administrator.</dd></div>
+<div><dt>What I built</dt><dd>A command that compares the expected roster with current membership and, on confirmed apply, adds only missing members.</dd></div>
+<div><dt>How I proved it</dt><dd>The live Admin Members tab showed Avery, Morgan, Riley, and Casey, with Giovanni excluded. The group REST check returned 401 in rehearsal; the Admin roster is the proof, not the failed API call.</dd></div>
+</dl><div class="actions">{{ code('group','Group reconciliation code') }} {{ terminal('api-group') }} {% if admin_links.get('refit_group') %}<a href="{{ admin_links.refit_group }}" target="_blank" rel="noopener noreferrer">Live group Members tab ↗</a>{% endif %}</div></li>
+<li id="req-spaces"><h3>2.3 · Collaborative and Restricted spaces</h3>
+<dl>
+<div><dt>Requirement</dt><dd>One space for team collaboration and one where standard users can read but not edit.</dd></div>
+<div><dt>What I built</dt><dd>A planned permissions matrix with a separate readback. Avery is the intended Collaborative space admin; the other standard users contribute. Giovanni is the intended Restricted space admin; all four standard users are intended to be read-only.</dd></div>
+<div><dt>How I proved it</dt><dd>Both spaces exist, and Riley opened the shared shift brief in Edit. The full role matrix is still open: recheck Avery’s effective space role and Casey’s read/no-Edit result in Restricted.</dd></div>
+</dl><div class="actions">{{ code('roles','Role matrix code') }} {{ terminal('api-spaces') }} <a href="{{ url_for('constellation_page',view='access') }}#collaborative">Space policies on the map</a></div></li>
+<li id="req-page"><h3>2.4 · Page with an image and a named reader</h3>
+<dl>
+<div><dt>Requirement</dt><dd>Publish a page with an embedded image and restrict access to one specified user.</dd></div>
+<div><dt>What I built</dt><dd>A create-and-restrict path that checks the staging audience, embeds a diagram, and reads back the final restriction. The demo also offers one CR-017 link for all five accounts.</dd></div>
+<div><dt>How I proved it</dt><dd>In the live comparison, Morgan read the page and its diagram; Avery, Riley, and Casey were denied. Giovanni retained author Edit, so the live result is one standard reader plus the author, not one account total.</dd></div>
+</dl><div class="actions">{{ code('page','Page restriction code') }} {{ terminal('api-content') }} <a href="{{ url_for('proof') }}">Same-link proof for all five accounts</a></div></li>
+</ol>
+</section>
