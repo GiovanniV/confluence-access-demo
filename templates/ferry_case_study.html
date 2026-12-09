@@ -1,0 +1,21 @@
+{# What: the shared opening brief for the ferry map and the presenter page.
+   Why: I want the panel to understand the business problem before I show a role, a screen, or an API call. #}
+<section id="ferry-case-study" class="ferry-case-study" aria-labelledby="ferry-case-title">
+<p class="eyebrow">CASE STUDY · FICTIONAL CLIENT</p>
+<h2 id="ferry-case-title">How do you keep a ferry refit moving when the plan changes?</h2>
+<div class="ferry-case-grid">
+<div><h3>What happened</h3><p>North Pier Shipyard was upgrading the boarding ramp on the Cascadia Belle. During inspection, the team found that the mounting points didn’t match the drawings. The changed work had to stop, but the rest of the refit could continue.</p></div>
+<div><h3>Why I chose it</h3><p>I wanted to show why permissions matter on a real job. The crew needs clear instructions for the next shift. The people reviewing the change need the cost and schedule. Giving everyone the same access doesn’t serve either group.</p></div>
+<div><h3>What improves</h3><p>The crew has one place to see what can continue. The estimate stays with the people reviewing it. The acceptance record makes it clear that the changed work is still on hold until the owner decides and the open inspection handoff is closed.</p></div>
+</div>
+<p class="ferry-case-note">The shipyard and ferry job are fictional. The access checks use the live Confluence sandbox.</p>
+<div class="actions">
+{% if case_on_map %}
+<a class="button primary" href="#stops">Start the six-stop walkthrough ↓</a>
+<a href="#ferry-decisions">Read the full decision trail</a>
+{% else %}
+<a class="button primary" href="{{ url_for('constellation_page',view='ferry') }}#stops">Open the ferry workflow map →</a>
+<a href="#handoff">Go to the inspection handoff ↓</a>
+{% endif %}
+</div>
+</section>

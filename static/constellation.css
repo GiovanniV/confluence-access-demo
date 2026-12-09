@@ -547,23 +547,20 @@ summary {
 @media(max-width:800px){.ox-map .scene{grid-template-columns:1fr}}
 @media(max-width:530px){.ox-map .map-hero{grid-template-columns:1fr}.ox-map .map-metrics{border-left:0;padding-left:0}.ox-map .rail{grid-template-columns:repeat(2,minmax(0,1fr))}.ox-map .view-switch{border-radius:.7rem}}
 
-/* What: lay out the three governing rules and the full stage-by-stage decision trail.
+/* What: lay out the full stage-by-stage decision trail.
  * Why: keep the decision, owner, and live evidence scannable without zooming the canvas. */
-.ox-map .ferry-context {margin:.75rem 0;padding:.85rem 1rem}
-.ox-map .ferry-context h2 {margin:.1rem 0 .5rem}
-.ox-map .ferry-context ul,.ox-map .decision-trail {
+.ox-map .decision-trail {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));
   gap:.7rem;
   list-style:none;
   padding:0;
 }
-.ox-map .ferry-context li,.ox-map .decision-trail li {
+.ox-map .decision-trail li {
   min-width:0;
   border:1px solid var(--border);
   padding:.65rem .8rem;
 }
-.ox-map .ferry-context li span {display:block}
 .ox-map .ferry-decision dt {font-weight:750}
 .ox-map .ferry-decision dd {margin:0 0 .5rem}
 .ox-map .selected-decision {margin:.65rem 0}

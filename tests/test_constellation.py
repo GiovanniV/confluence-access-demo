@@ -119,3 +119,15 @@ class ConstellationTests(TestCase):
             card = page.split(f'<li data-role="{role}">', 1)[1].split("</li>", 1)[0]
             self.assertIn(responsibility, card)
         self.assertIn("still needs its own live check", graph["nodes"]["acceptance"]["decision"]["show"])
+
+    def test_case_study_precedes_the_ferry_walkthrough_and_stays_off_requirements(self):
+        # I show the same brief before the map and the presenter handoff without changing the required first view.
+        with app.test_client() as client:
+            for path, next_section in (("/constellation?view=ferry", "stops"), ("/presentation", "handoff")):
+                page = client.get(path).text
+                start, end = page.index('id="ferry-case-study"'), page.index(f'id="{next_section}"')
+                self.assertLess(start, end)
+                for title in ("What happened", "Why I chose it", "What improves"):
+                    self.assertIn(f"<h3>{title}</h3>", page[start:end])
+                self.assertIn("live Confluence sandbox", page[start:end])
+            self.assertNotIn('id="ferry-case-study"', client.get("/constellation").text)

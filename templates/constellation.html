@@ -19,21 +19,15 @@ shared outcome doesn't hide individual checks.
   <div class="map-metrics" aria-label="Key facts">{% if access %}<span><strong>05</strong> demo accounts</span><span><strong>02</strong> workspace policies</span><span><strong>01</strong> restricted review</span>{% else %}<span><strong>02</strong> QA checks passed</span><span><strong>01</strong> owner decision open</span><span><strong>HOLD</strong> changed work only</span>{% endif %}</div>
 </header>
 <nav class="view-switch" aria-label="Constellation views"><a href="{{ url_for('constellation_page', view='access') }}"{% if access %} aria-current="page"{% endif %}>01 · Confluence requirements</a><a href="{{ url_for('constellation_page', view='ferry') }}"{% if not access %} aria-current="page"{% endif %}>02 · Ferry workflow · live scenario</a></nav>
+{% if not access %}
+{% set case_on_map = true %}
+{% include 'ferry_case_study.html' %}
+{% endif %}
 {# The numbered list provides an accessible route through the map without using the canvas. #}
 <section class="index run-strip" aria-labelledby="stops">
 <div class="run-title"><h2 id="stops">{{ "Requirement walkthrough" if access else "Refit timeline" }}</h2><p>{{ "Sandbox → group → spaces → page access" if access else "Discovery → inspection → sign-off" }}</p></div>
 <ol class="rail rail--{{ graph.view }}" aria-label="All {{ graph.guide|length }} stops">{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><button type="button" data-step="{{ key }}"{% if loop.first %} aria-pressed="true"{% endif %}><b>{{ node.order }}</b><span>{{ node.short }}</span></button></li>{% endfor %}</ol>
 </section>
-{# What: summarize the two parallel work streams and the release condition before the chart.
-   Why: the audience should understand what stays moving and what is on hold before we get into permissions. #}
-{% if not access %}
-<section class="index ferry-context" aria-labelledby="ferry-context-title">
-<h2 id="ferry-context-title">The decision: what can the shipyard release?</h2>
-<p>Bluewater Ferry Lines brought the Cascadia Belle to North Pier Shipyard for a boarding upgrade. The as-found mounting condition did not match the bid drawing. The crew still has unaffected work it can finish.</p>
-<ul><li><strong>Keep working</strong><span>Use the shared desk, QA-029 and SHIFT-04 for coordination.</span></li><li><strong>Decide privately</strong><span>Review revised scope, cost and schedule in CR-017.</span></li><li><strong>Release stays on hold</strong><span>Wait for the owner’s decision and the open QA handoff.</span></li></ul>
-<a href="#ferry-decisions">Jump to the full decision trail ↓</a>
-</section>
-{% endif %}
 {# The chart shows relationships. The selected-stop panel carries the decision, its evidence, and the source links. #}
 <div class="scene">
 <section class="stage" aria-label="{{ 'Rotatable Confluence access map' if access else 'Rotatable ferry-refit story map' }}">

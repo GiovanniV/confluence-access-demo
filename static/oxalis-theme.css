@@ -495,3 +495,31 @@ body.oxalis {
 .oxalis .api-error-demo dd { margin: .15rem 0 .7rem; }
 .oxalis .api-error-demo pre { overflow-x: auto; }
 @media print { .oxalis .demo-top-nav { position: static; } }
+
+/* What: put the ferry brief in three readable panels that wrap on smaller screens.
+ * Why: the setup, my rationale, and the business outcome should be clear before the technical demo. */
+.oxalis .ferry-case-study {
+  margin:1rem 0;
+  padding:clamp(1rem,2vw,1.5rem);
+  border:1px solid var(--border,#c6b49a);
+  border-radius:.6rem;
+  background:var(--paper,#fffaf2);
+}
+.oxalis .ferry-case-study h2 {
+  font-size:clamp(1.35rem,2.8vw,2rem);
+  line-height:1.16;
+  margin:.3rem 0 .9rem;
+}
+.oxalis .ferry-case-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:1rem;
+}
+.oxalis .ferry-case-grid h3 {font-size:1.05rem;margin:0 0 .35rem}
+.oxalis .ferry-case-grid p {margin:0;max-width:45ch}
+.oxalis .ferry-case-note {
+  margin:.9rem 0 .55rem;
+  padding-top:.65rem;
+  border-top:1px solid var(--border,#c6b49a);
+  font-size:.88rem;
+}
