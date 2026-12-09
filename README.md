@@ -2,13 +2,30 @@
 
 **Giovanni Venegas · Solution architect and technical lead**
 
-A ferry refit exposed a change in scope. The next shift needed instructions for the work that could proceed, while the owner needed a private estimate for the work still on hold. I used that fictional handoff to demonstrate the assignment in a dedicated Confluence site. I configured five accounts, two spaces and a restricted proposal. Then I opened the same proposal as the commercial reviewer and the shift brief editor. The reviewer could read the estimate. The editor saw a lock screen and could still open the shared shift brief for editing.
+Oxalis asked me to use the **Confluence Cloud REST API** to set up a dedicated sandbox, configure users and permissions, and demonstrate what different users can see. The exercise tests whether I can implement an access model, verify it, and explain the outcome to both technical and business stakeholders.
 
-**Start here:** [My hands-on Confluence setup](#what-i-configured-in-atlassian-by-hand) · [What I verified live](#december-9-live-page-checks) · [Attribution](#attribution)
+## What the exercise requires
 
-**GitHub reading order:** [Three-stop panel walkthrough](#cascadia-belle-panel-walkthrough) · [Evaluation rubric](#evaluation-rubric-and-evidence) · [Error handling](#error-handling-and-edge-cases) · [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal) · [Configuration notes](docs/configuration.md)
+| Step | Required outcome |
+| --- | --- |
+| **1 · Environment setup** | Create a new Atlassian Cloud test site with Confluence and generate API credentials. Do not use a production environment. |
+| **2.1 · User management** | Set up five named identities: one site administrator and four standard users. |
+| **2.2 · Group management** | Create a custom group containing exactly the four standard users. Keep the site administrator out of the group. |
+| **2.3 · Space permissions** | In **Collaborative Workspace**, make one standard user a space admin and give the other three read/write access. The site admin retains default access. In **Restricted Workspace**, only the site admin administers the space; the four standard users have read-only access. |
+| **2.4 · Restricted content** | In **Collaborative Workspace**, publish a page with a meaningful title, body content, and at least one embedded image. Restrict page access to one named user. |
+| **3 · Documentation and demo** | Provide source code, setup instructions, and clear attribution for authored and AI-assisted work, including what changed and why. In the panel, demonstrate the solution, explain how permissions work, and discuss trade-offs. |
 
-The [local homepage](http://127.0.0.1:5002/) follows that same order: the assigned sandbox and access requirements first, then the fictional North Pier Shipyard extension.
+## How I verified it
+
+I built a Python REST client, Flask commands for repeatable setup, and a local walkthrough. I verified the sandbox and read a published page through the API. I checked the five accounts and four-member group in Atlassian Administration and tested page access in separate signed-in browser profiles. I configured the live sandbox by hand, so I don't count those UI checks as an end-to-end API provisioning run.
+
+**What remains open:** The full space-role matrix is not yet verified. The restricted page has one named standard reader, and I retained Edit as the author, so the demo does not prove literal one-account-only access. See the [requirement crosswalk](#requirement-crosswalk) for the evidence and limits of each check.
+
+**Start here:** [Hands-on Confluence setup](#what-i-configured-in-atlassian-by-hand) · [Live page checks](#december-9-live-page-checks) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal) · [Attribution](#attribution)
+
+## Why I added the ferry example
+
+The [fictional Cascadia Belle refit](#customer-scenario-cascadia-belle-ferry-refit) gives the permissions a business purpose. The crew needs to update the next shift's instructions, while the commercial estimate stays restricted to the reviewer. I use the scenario to explain why those permissions matter after showing what the assignment asked for and what Confluence actually enforced. The [local demo](http://127.0.0.1:5002/) follows that order.
 
 ## What I configured in Atlassian by hand
 
