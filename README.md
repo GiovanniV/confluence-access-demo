@@ -69,41 +69,32 @@ The last command previews without calling the API. To intentionally send the inv
 
 ## Attribution
 
-**Giovanni Venegas · Project lead, solution design, and review**
+**Giovanni Venegas · Project lead and solution designer**
 
-I designed and led this exercise from setup through the presentation. I worked
-through the requirements step by step, reviewed each iteration, and directed
-the changes until the demo could show not just how access was configured, but
-how to verify it.
+I led the technical work and reviewed it step by step. My decisions shaped
+the design: what the app can change, where it can run, and what I need to see
+before I call a permissions change successful.
 
-- **Architecture:** I chose Flask in VS Code, running locally and calling
-  Confluence directly. I wanted to show the full path from a terminal command
-  to a change in Atlassian without adding another service or a hosted demo.
-- **Credential handling:** I oversaw how the API keys were handled. I kept
-  their intended use limited to the dedicated test site and steered the
-  implementation toward hidden terminal input, with no tokens in the source,
-  public repo, or presentation.
-- **Access design and verification:** I worked through the five test accounts
-  and directed how the administrator and standard users would be shown. I
-  added personas and shaped the proof around a simple comparison: use the same
-  page URL as Morgan and Riley, then show space administration separately.
-- **Original constellation design and code:** I designed and hand-coded the
-  original interactive constellation in Three.js for an earlier modernization
-  demo. I developed it as a reusable component for showing how systems and
-  their relationships fit together. For this exercise, I directed the
-  adaptation of my original design and interaction patterns to Confluence
-  users, groups, spaces, and permissions.
-- **Code walkthrough:** I asked for clickable source highlights and notes
-  alongside the code so I could explain each decision at the line that
-  implements it.
+| Engineering decision I led | How it shows up in the implementation |
+| --- | --- |
+| **Keep the system small.** I chose a local Flask app calling Confluence directly, with a dedicated test site and no separate API service or hosted demo. | [The Flask CLI](app.py) handles the operations; the browser presents the walkthrough and readbacks without writing to Atlassian. |
+| **Protect credentials and scope changes.** I oversaw token handling and kept changes confined to the test site. | [The REST client](confluence.py#L103) checks the tenant and caller. The CLI accepts tokens through a hidden prompt and requires explicit confirmation of the target site before applying changes. |
+| **Separate membership from authority.** I directed the five-account setup and kept the site administrator outside the standard-user group. I used distinct personas to explain the difference between a space role and a page restriction. | [Group reconciliation](group_management.py) checks the exact roster. [Workspace and page configuration](workspace_management.py) applies the two access models and a single named reader. |
+| **Require evidence, not just a successful request.** I designed the demo so I could show what each user actually sees. | [The proof runner](templates/proof.html) uses the same page URL for Morgan and Riley. Avery's space administration is demonstrated separately from the direct reader list. |
+| **Make the design inspectable.** I directed the switch to a constellation and asked for notes that link to the exact source statements behind each decision. | The [architecture map](constellation.py) connects the controls, and the [annotated code view](templates/code.html) shows what each one does. |
 
-**Implementation:** I used ChatGPT to turn my direction and review feedback
-into changes to the Flask app, Confluence client, interface, automated tests,
-and documentation. That included adapting my constellation for this exercise
-as a standalone JavaScript and Canvas implementation. The original Three.js
-component was my own work; it is not bundled in this repository.
-The local tests exercise the implementation; live permission results are
-verified separately in signed-in Confluence sessions.
+**Original source I brought to the project.** I designed and hand-coded the
+original reusable Three.js constellation for an earlier modernization demo.
+Its interaction design is the foundation for this exercise’s constellation.
+The standalone JavaScript/Canvas adaptation is in this repo; my original
+Three.js source is not bundled here.
+
+**Code editing and implementation support.** I used ChatGPT as a code editor
+and implementation assistant. It drafted and revised parts of the Python,
+Flask, JavaScript, tests, and documentation under my direction. I set the
+architecture and acceptance criteria, reviewed each iteration, and directed
+the revisions. The local tests exercise the implementation; the live
+Confluence access checks are separate.
 
 ### What I changed in the generated implementation, and why
 
