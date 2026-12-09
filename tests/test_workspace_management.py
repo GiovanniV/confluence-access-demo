@@ -1,6 +1,9 @@
 """Giovanni Venegas · Verification notes.
 
-I exercise both permission models and staged publication against fake API data, including cases where I must stop instead of widening access.
+I use controlled responses in these local tests to check both permission models and the
+publication sequence. For example, I introduce an unexpected reader and verify that the code
+stops before publishing the restricted content. These tests make no Atlassian calls.
+I verify actual access separately in the live Confluence sandbox using signed-in accounts.
 """
 
 # I test the operations in the order that matters to a customer: confirm the sandbox, check
@@ -64,7 +67,7 @@ class WorkspaceTests(unittest.TestCase):
             config = SimpleNamespace(admin_account_id=OWNER)
             spaces, grants, writes = {}, {}, []
             def verify(self):
-                # I accept the fake identity here to focus on the permission assignment logic.
+                # I stub caller verification so this test isolates the permission assignment logic.
                 return True
             def _api(self, path, data=None):
                 # I model only the legacy endpoints needed to create private spaces and read or
