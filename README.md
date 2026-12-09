@@ -69,7 +69,24 @@ The last command previews without calling the API. To intentionally send the inv
 
 ## Attribution
 
-ChatGPT generated the initial Python client, Flask routes/CLI, HTML, tests and README. This initial version does not claim any hand-authored code or manual fixes by Giovanni. Record each independently written section or actual change here, why it was made, and which tests or live observations support it. Keep simulated and live results separate.
+**Giovanni Venegas · Technical direction, design, and presentation**
+
+I led this exercise step by step. I broke the requirements into checkpoints,
+chose a local Flask app that calls Confluence directly, and guided the changes
+as the demo came together. Here are the decisions I made and what they changed:
+
+| My contribution | What changed and why |
+| --- | --- |
+| **Keep the architecture simple.** I chose Flask in VS Code against a dedicated test site, without a separate API service or hosted demo. | One local app gives me a clear path from a terminal command to Confluence, and keeps production out of the exercise. |
+| **Make the access rules easy to demonstrate.** I directed the five-account setup, kept the administrator separate from the four standard users, and added named test personas. | The demo now shows who can administer a space, who can contribute, and who can read. Morgan and Riley give me a clear allowed-versus-denied check against the same page URL. |
+| **Show how the pieces connect.** I asked for a separate interactive constellation, inspired by a visualization I used in earlier modernization work. | I can walk from Flask through the REST calls and permissions to the page, with direct links to the code and admin views. |
+| **Explain the code in context.** I asked for first-person notes beside the source and highlights that jump to the relevant lines. | I can show what a safeguard does, why we used it, and what evidence would confirm it in a live run. |
+
+**Implementation support:** I used ChatGPT to draft and revise the Python and
+Flask implementation, frontend, test suite, and documentation as I directed
+the work. The automated tests check the local implementation. The live
+Confluence permission checks are separate and should be demonstrated in
+signed-in sessions.
 
 ## 2.2 · Group management
 
