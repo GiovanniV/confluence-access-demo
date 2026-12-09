@@ -42,6 +42,12 @@ CUES = {
         ("02", "Bound the request and response", "A slow or oversized response shouldn’t hang the walkthrough. I cap the time and bytes, and reject a response that isn’t the JSON shape this client expects.", 'with self._opener.open(', 'raise SetupError("Unexpected JSON shape'),
         ("03", "Read back before retrying", "A failed response doesn’t always tell me whether Atlassian applied the change. I surface a short error and check the live state before I retry a write.", 'except HTTPError as exc:', 'Check state before any retry.'),
     ),
+    # I use the actual transport function to explain three distinct failure paths.
+    "errors": (
+        ("01", "Reject untrustworthy data", "I cap the request at 15 seconds and the response body at 1 MiB. A 200 is not enough: I reject invalid JSON and unexpected response types.", "with self._opener.open(", "raise SetupError(\"Unexpected JSON shape"),
+        ("02", "Give the operator a useful next step", "I distinguish authentication, missing access, plan entitlement, unavailable endpoints, and throttling. My error includes the status and a next step without exposing the token or upstream response text.", "except HTTPError as exc:", "No automatic retry."),
+        ("03", "Treat a lost write response as uncertain", "If the request times out, I don’t know whether Confluence committed it. I read back the page, version, or membership before deciding whether to retry.", "except (URLError, TimeoutError", "Check state before any retry."),
+    ),
     # I describe the exact four-member roster and how an unexpected account prevents a silent change.
     "group": (
         ("01", "Keep the admin out", "I check that the roster has four distinct standard accounts and excludes the administrator. Then I verify the test site and caller before doing anything with the group.", 'if set(mapping) != set(SLOTS)', 'client.verify()'),

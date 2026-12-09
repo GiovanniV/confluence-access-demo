@@ -1,0 +1,15 @@
+{# Giovanni Venegas · I use a local regression test to demonstrate failures without provoking errors on the live sandbox. #}
+{% from 'source_editor.html' import source_link %}
+<section id="api-error-handling" class="api-error-demo" aria-labelledby="api-error-heading">
+<p class="eyebrow">ENGINEERING EVIDENCE · API FAILURE HANDLING</p>
+<h2 id="api-error-heading">What happens when Confluence says no?</h2>
+<p>I separate a verified response from a failed or uncertain operation. An error never becomes a successful readback or a reason to repeat a write automatically.</p>
+<dl>
+<dt><strong>401 or 403 · Identity and access</strong></dt><dd>I check the account, authentication method, and the scope or permission for the specific endpoint. In rehearsal, the caller check passed, but the group endpoint returned 401. The live Members tab is separate evidence, not a passing REST check.</dd>
+<dt><strong>402, 404, or 429 · Plan, endpoint, or throttling</strong></dt><dd>I check the plan entitlement or endpoint first. On throttling, I wait before rechecking current state. The client reports the status and next step without dumping authorization headers or upstream response bodies.</dd>
+<dt><strong>Invalid response or interrupted write</strong></dt><dd>I reject malformed, oversized, or unexpected responses. If a write times out, I check the live state before trying again. If a refresh fails, the last good snapshot still shows its original timestamp; it is not a new verification.</dd>
+</dl>
+<p><strong>Offline terminal proof.</strong> No Confluence calls, no API token, and no live changes.</p>
+<pre><code>.venv/bin/python -m unittest discover -s tests -p test_redacted_trace.py -v</code></pre>
+<div class="actions"><a class="button primary" href="{{ url_for('code_step',step='errors') }}">Open annotated error-handling code</a> {{ source_link(source_ref('errors')) }} <a class="button" href="{{ url_for('technical_console') }}#run">Open the live terminal sequence</a></div>
+</section>

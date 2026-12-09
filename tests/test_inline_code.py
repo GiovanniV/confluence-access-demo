@@ -30,9 +30,9 @@ class InlineCodeTests(TestCase):
         # highlighted lines navigable.
         with app.test_client() as client:
             home = client.get("/").text.split('<header class="stage-hero">', 1)[0]
-            self.assertIn('href="/code/flask">Integration code</a>', home)
+            self.assertIn('href="/code/read">Integration code</a>', home)
             self.assertIn('href="/technical">Technical setup</a>', home)
-            tabs = ("flask", "verify", "rest", "read", "write", "group", "roles", "page")
+            tabs = ("flask", "verify", "rest", "read", "errors", "write", "group", "roles", "page")
             for step in tabs:
                 with self.subTest(step=step):
                     page = client.get(f"/code/{step}")
@@ -52,6 +52,26 @@ class InlineCodeTests(TestCase):
             for tab in tabs:
                 self.assertIn(f'href="/code/{tab}"', source)
             self.assertIn('id="run"', setup)
+
+    def test_presenter_controls_and_error_demo_link_to_real_source(self):
+        # I keep the same jumps available throughout the presenter walkthrough.
+        with app.test_client() as client:
+            for path in ("/", "/presentation", "/technical", "/code/read", "/code/errors"):
+                with self.subTest(path=path):
+                    page = client.get(path)
+                    self.assertEqual(page.status_code, 200)
+                    for href in ("/code/read", "/technical#run", "/proof"):
+                        self.assertIn(f'href="{href}"', page.text)
+            for path in ("/", "/presentation", "/technical", "/code/errors"):
+                page = client.get(path).text
+                self.assertIn('id="api-error-handling"', page)
+                self.assertIn("test_redacted_trace.py", page)
+                self.assertIn("No Confluence calls", page)
+            read = client.get("/code/read").text
+            self.assertIn("GET /wiki/api/v2/pages/{pageId}", read)
+            errors = client.get("/code/errors").text
+            self.assertIn("except HTTPError as exc", errors)
+            self.assertIn("Check state before any retry", errors)
 
     def test_requirements_precede_the_shipyard_extension(self):
         # I keep the required exercise before the ferry extension and flag what still needs live

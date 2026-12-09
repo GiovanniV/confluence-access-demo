@@ -464,3 +464,29 @@ body.oxalis {
   font-size:.88em;
   white-space:nowrap;
 }
+
+/* I keep presenter controls in sight while moving between readback, code, and live proof. */
+.oxalis .demo-top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem 1rem;
+  padding: .65rem 0;
+  margin: 0 0 1rem;
+  background: var(--paper, #fffaf2);
+  border-bottom: 1px solid var(--border, #c6b49a);
+}
+.oxalis .api-error-demo {
+  margin: 1.5rem 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--border, #c6b49a);
+  border-radius: .5rem;
+  background: var(--paper, #fffaf2);
+  scroll-margin-top: 7rem;
+}
+.oxalis .api-error-demo dd { margin: .15rem 0 .7rem; }
+.oxalis .api-error-demo pre { overflow-x: auto; }
+@media print { .oxalis .demo-top-nav { position: static; } }

@@ -1,5 +1,6 @@
 {# Giovanni Venegas · Design and review notes for this presentation surface. #}
 {% from 'source_editor.html' import source_link %}
+{% from 'ferry_components.html' import presenter_nav %}
 {# I separate the live Confluence links from the dated REST snapshot. The presentation can show shared facts without retrieving the restricted commercial review into Flask. #}
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>North Pier Shipyard · Inspectors’ handoff</title>
@@ -7,7 +8,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='clients.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='release-scenario.css') }}">
 </head><body class="oxalis ox-clients ox-release"><main>
-<nav aria-label="Demo navigation"><a href="{{ url_for('index') }}">← Control panel</a><a href="{{ url_for('release_walkthrough') }}">Case and expected role views</a><a href="{{ url_for('proof') }}">Live access checklist →</a></nav>
+{{ presenter_nav('presentation') }}
 <header class="shell-hero">
 <p class="eyebrow">Oxalis take-home · Fictional maritime engagement</p>
 <h1>North Pier Shipyard: keep the next shift moving.</h1>
@@ -34,6 +35,7 @@
 {% else %}
 <p>No verified local readback yet. Open the source page for its current contents.</p>
 {% endif %}
+<div class="actions"><a class="button primary" href="{{ url_for('code_step',step='read') }}">Show the control desk GET and readback</a><a class="button" href="{{ url_for('code_step',step='rest') }}">Show the REST client</a><a class="button" href="{{ url_for('code_step',step='write') }}">Show inspector handoff write and verification</a></div>
 </section>
 {# The same review link goes to Confluence. Only Confluence can establish what a real role sees. #}
 <section class="release-panel" aria-labelledby="proof">
@@ -42,4 +44,5 @@
 {# I pass only the known review URL. This template never embeds the commercial body, regardless of the Chrome profile. #}
 {% if review %}<a class="button primary" href="{{ review }}" target="_blank" rel="noopener">Open the restricted review in Confluence ↗</a>{% endif %}
 </section>
+{% include 'api_error_demo.html' %}
 </main></body></html>

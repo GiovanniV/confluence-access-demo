@@ -1,5 +1,6 @@
 {# Giovanni Venegas · Design and review notes for this presentation surface. #}
 {% from 'source_editor.html' import source_location %}
+{% from 'ferry_components.html' import presenter_nav %}
 {# I present a fixed, allowlisted source excerpt, not a file browser. Flask resolves the file and source anchors; the browser handles navigation and highlighting. #}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,14 +13,16 @@
 </style><link rel="stylesheet" href="{{ url_for('static', filename='oxalis-theme.css') }}">
 </head><body class="oxalis ox-code"><main>
 {# The source copy in GitHub is pinned to the published commit. The local excerpt is still available when I am rehearsing offline. #}
-<nav aria-label="Demo links">
-<a href="{{ url_for('index') }}">← Demo home</a><a href="{{ url_for('technical_console') }}">Technical setup</a><a href="{{ url_for('technical_console') }}#run">Terminal demo</a><a href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="#source-location">Source file and line</a>{% if sample.github %}<a href="{{ sample.github }}" target="_blank" rel="noopener noreferrer">Published source on GitHub ↗</a><a href="{{ sample.github.split('/blob/',1)[0] }}#readme" target="_blank" rel="noopener noreferrer">GitHub README ↗</a>{% endif %}
+{{ presenter_nav('code') }}
+<nav aria-label="Source and walkthrough links">
+<a href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="#source-location">Source file and line</a>{% if sample.github %}<a href="{{ sample.github }}" target="_blank" rel="noopener noreferrer">Published source on GitHub ↗</a><a href="{{ sample.github.split('/blob/',1)[0] }}#readme" target="_blank" rel="noopener noreferrer">GitHub README ↗</a>{% endif %}
 </nav>
 <header class="shell-hero"><p class="eyebrow">OXALIS · INTEGRATION CODE</p><h1>{{ sample.title }}</h1><p class="meta"><code>{{ sample.file }}:{{ sample.start }}</code> · Current local source. No credentials or local settings.</p></header>
 {{ source_location(sample) }}
-{# I keep the eight topics in one navigation row, with the active one marked for keyboard and screen-reader users. #}
+{# I keep the source topics in one navigation row, with the active one marked for keyboard and screen-reader users. #}
 <nav class="switcher" aria-label="All integration code examples">{% for slug,label in code_tabs.items() %}<a href="{{ url_for('code_step',step=slug) }}"{% if slug == sample.step or (slug == 'roles' and sample.step == 'spaces') %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 {# I put the implementation beside its rationale. Each row has an exact source line; the note highlights the part of the excerpt that supports the decision. #}
+{% if sample.step == 'read' %}<p><strong>Confluence Cloud REST v2</strong> · <code>GET /wiki/api/v2/pages/{pageId}?body-format=storage</code> via the scoped client. <a href="{{ url_for('code_step',step='rest') }}">Follow the request into the REST client</a> · <a href="{{ url_for('presenter') }}">Back to the control desk readback</a></p>{% endif %}
 <div class="split">
 <section class="source" aria-label="Annotated source code">
 <div class="panelhead"><h2>Source code</h2></div>
@@ -34,6 +37,7 @@
 <div class="cue-list">{% for cue in sample.cues %}<article class="cue c{{ cue.key }}" data-note="{{ cue.key }}"><h3><span class="pill">{{ cue.key }}</span><a href="#L{{ cue.first }}" data-jump="{{ cue.key }}">{{ cue.title }}</a></h3><div class="range">Line{% if cue.first != cue.last %}s{% endif %} {{ cue.first }}{% if cue.first != cue.last %}–{{ cue.last }}{% endif %}</div><p>{{ cue.description }}</p></article>{% endfor %}</div>
 </aside>
 </div>
+{% if sample.step == 'errors' %}{% include 'api_error_demo.html' %}{% endif %}
 
 {# I highlight the relevant source range locally. That interaction never reads another file or sends a request to Atlassian. #}
 <script>

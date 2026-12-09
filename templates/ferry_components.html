@@ -13,11 +13,23 @@
 <a href="{{ url_for('index') }}"{% if active=='home' %} aria-current="page"{% endif %}>Walkthrough</a>
 <a href="{{ url_for('accounts') }}"{% if active=='accounts' %} aria-current="page"{% endif %}>Five accounts</a>
 <a href="{{ url_for('constellation_page') }}">Constellation</a>
-<a class="button primary mast-code" href="{{ url_for('code_step',step='flask') }}">Integration code</a>
+<a class="button primary mast-code" href="{{ url_for('code_step',step='read') }}">Integration code</a>
 <a href="{{ url_for('technical_console') }}">Technical setup</a>
 <a href="{{ url_for('technical_console') }}#run">Terminal demo</a>
+<a href="{{ url_for('proof') }}">Live proof</a>
 </nav>
 </header>
+{%- endmacro %}
+{# I keep these controls at the top of the technical and readback views. #}
+{% macro presenter_nav(current) -%}
+<nav class="demo-top-nav" aria-label="Presenter controls">
+<a href="{{ url_for('index') }}">Demo home</a>
+<a class="button primary" href="{{ url_for('code_step',step='read') }}">Integration code</a>
+<a href="{{ url_for('technical_console') }}"{% if current == 'technical' %} aria-current="page"{% endif %}>Technical setup</a>
+<a href="{{ url_for('technical_console') }}#run">Terminal demo</a>
+<a href="{{ url_for('proof') }}">Live proof</a>
+<a href="{{ url_for('code_step',step='errors') }}">Error handling</a>
+</nav>
 {%- endmacro %}
 {# An absent sandbox link yields no launch button. A real Confluence link opens separately and does not pass the Flask window as an opener. #}
 {% macro target(live, k, label, primary=false) -%}

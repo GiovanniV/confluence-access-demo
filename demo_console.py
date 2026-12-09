@@ -28,6 +28,8 @@ SOURCE = {
     "write": ("presenter_evidence.py", "def write_inspector_event(", "Write an inspector handoff and read it back"),
     "roles": ("workspace_management.py", "def role_assignments(", "Assign and verify workspace roles"),
     "rest": ("confluence.py", "def _json(", "Send a controlled Confluence REST request"),
+    # I reuse the real request boundary for the failure walkthrough, with different presenter cues.
+    "errors": ("confluence.py", "def _json(", "Handle Confluence API failures safely"),
     "group": ("group_management.py", "def reconcile(", "Reconcile group membership"),
     "spaces": ("workspace_management.py", "def configure_spaces(", "Create private spaces and check permissions"),
     "page": ("workspace_management.py", "def create_page(", "Stage the restriction, then publish CR-017"),

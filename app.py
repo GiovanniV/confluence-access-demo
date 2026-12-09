@@ -25,7 +25,7 @@ TITLE = "Oxalis Senior Technical Specialist take-home exercise"
 # I give the screen-share routes a fixed source allowlist. A browser query selects a topic, never a filesystem path.
 CODE_TABS = {
     "flask": "Flask route", "verify": "Verify caller", "rest": "REST client",
-    "read": "Read Confluence", "write": "Write & verify", "group": "Groups",
+    "read": "Read Confluence", "errors": "Error handling", "write": "Write & verify", "group": "Groups",
     "roles": "Workspace roles", "page": "Restrict a page",
 }
 
@@ -37,6 +37,7 @@ TECHNICAL_SOURCE = (
     ("verify", "Sandbox and caller", "Confirms the dedicated Atlassian tenant and the expected identity before an authenticated operation."),
     ("rest", "Confluence REST client", "Builds requests, limits responses, and reports errors without printing secrets."),
     ("read", "Read the shared control desk", "Reads the approved Confluence page and extracts the shared fields into a dated local snapshot."),
+    ("errors", "API error handling", "Explains rejected responses, redacted diagnostics, and verification before retrying a write."),
     ("group", "Group membership", "Checks the four-person roster and keeps the site administrator outside it."),
     ("roles", "Workspace roles", "Compares intended and actual space assignments before applying any missing grants."),
     ("page", "Restricted review and attachment", "Stages the reader list, attaches the diagram, publishes the page, and checks the result."),
@@ -64,6 +65,7 @@ SUPPORTING_SOURCE = (
     ("Configuration example", "config.example.json"),
     ("Configuration guide", "docs/configuration.md"),
     ("Python dependencies", "requirements.txt"),
+    ("API failure regression tests", "tests/test_redacted_trace.py"),
     ("Integration tests", "tests/"),
 )
 
