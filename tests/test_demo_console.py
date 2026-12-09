@@ -53,7 +53,7 @@ class DemoConsoleTests(TestCase):
         for part in ("verify","group","spaces","page"):
             resp = client.get("/code/"+part)
             self.assertEqual(resp.status_code,200)
-            self.assertIn(b"Open this line in VS Code",resp.data)
+            self.assertIn(b"Source file and line",resp.data)
             self.assertNotIn(b"config.local.json",resp.data)
         self.assertEqual(client.get("/code/config.local.json").status_code,404)
 

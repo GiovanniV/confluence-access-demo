@@ -1,11 +1,10 @@
-{% macro editor_helper(sample) -%}
-<div class="editor-helper">
-<p><strong>VS Code editor only:</strong> this file location is not a terminal command. With the project open, click inside the VS Code editor, press <kbd>⌘P</kbd> on Mac (<kbd>Ctrl+P</kbd> elsewhere), then paste into the Quick Open box at the top and press Enter.</p>
-<div class="editor-location"><input aria-label="VS Code file and line" type="text" size="25" readonly value="{{ sample.quick_open }}"><button type="button" data-editor-copy>Copy file and line</button></div>
+{% macro source_location(sample) -%}
+<div class="editor-helper" id="source-location">
+<div class="editor-location"><label for="source-file-line"><strong>Source file and line</strong></label><input id="source-file-line" type="text" size="25" readonly value="{{ sample.quick_open }}"><button type="button" data-editor-copy>Copy file and line</button></div>
 <p role="status" aria-live="polite"></p>
 </div>
 {%- endmacro %}
 
-{% macro editor_link(uri, label="Open in VS Code") -%}
-{% if uri %}<a class="editor-link" href="{{ uri }}">{{ label }} <span aria-hidden="true">↗</span></a>{% endif %}
+{% macro source_link(ref) -%}
+{% if ref %}<a class="editor-link" href="{{ ref.url }}" aria-label="Open annotated source for {{ ref.label }}"><code>{{ ref.label }}</code></a>{% endif %}
 {%- endmacro %}

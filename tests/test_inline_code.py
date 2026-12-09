@@ -12,7 +12,7 @@ class InlineCodeTests(TestCase):
                     self.assertEqual(page.status_code,200)
                     self.assertIn('id="implementation"',page.text)
                     self.assertIn(phrase,page.text)
-                    self.assertIn("Open in VS Code",page.text)
+                    self.assertIn("Source file and line",page.text)
                     self.assertEqual(len(demo_console.source(key)["cues"]),3)
             self.assertEqual(client.get("/?code=../../config.local.json").status_code,200)
             self.assertEqual(client.get("/code/config.local.json").status_code,404)
@@ -31,7 +31,7 @@ class InlineCodeTests(TestCase):
                     self.assertIn("Current local source", page.text)
                     sample = demo_console.source(step)
                     self.assertIn(f'value="{sample["file"]}:{sample["start"]}"', page.text)
-                    self.assertIn(f':{sample["start"]}:1"', page.text)
+                    self.assertNotIn("vscode://", page.text)
                     self.assertEqual(page.text.count(" data-jump="), 3)
                     self.assertIn('href="/technical">Technical setup</a>', page.text)
                     for tab in tabs:
@@ -54,7 +54,7 @@ class InlineCodeTests(TestCase):
         self.assertIn("not one account total", baseline)
         self.assertIn("Casey’s no-Edit check still need live verification", baseline)
 
-    def test_editor_shortcuts_match_annotated_source(self):
+    def test_source_locations_match_annotated_source(self):
         with app.test_client() as client:
             for path, steps in {
                 "/": ("verify", "group", "roles", "page", "read"),
@@ -66,7 +66,26 @@ class InlineCodeTests(TestCase):
                 "/constellation?view=access": ("verify", "roles", "spaces", "read", "page"),
             }.items():
                 for step in steps:
-                    self.assertIn(demo_console.source(step)["editor"], client.get(path).text)
+                    self.assertIn(demo_console.source_ref(step)["url"], client.get(path).text)
+                    self.assertIn(demo_console.source_ref(step)["label"], client.get(path).text)
             for role in ("avery", "morgan", "casey", "riley"):
-                self.assertNotIn("vscode://", client.get("/accounts/" + role).text)
-            self.assertEqual(demo_console.editor_url("../config.local.json"), "")
+                self.assertNotIn("#source-location", client.get("/accounts/" + role).text)
+            self.assertIsNone(demo_console.source_ref("../config.local.json"))
+
+    def test_requirements_link_to_the_corresponding_copyable_commands(self):
+        with app.test_client() as client:
+            home = client.get("/").text
+            setup = client.get("/technical").text
+        for anchor, command in {
+            "api-environment": "presenter-refresh",
+            "api-users": "user-status",
+            "api-group": "group-management --live-check",
+            "api-spaces": "workspace-management --live-check",
+            "api-content": "workspace-management --confirm-site YOUR-SANDBOX.atlassian.net --create-page",
+        }.items():
+            with self.subTest(anchor=anchor):
+                self.assertIn(f'href="/technical#{anchor}"', home)
+                body = setup.split(f'id="{anchor}"', 1)[1].split('</details>' if anchor != "api-environment" else '</article>', 1)[0]
+                self.assertIn(".venv/bin/python -m flask --app app " + command, body)
+                self.assertIn("Copy command", body)
+        self.assertIn("revealCommandTarget", setup)

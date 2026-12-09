@@ -6,11 +6,11 @@ document.querySelectorAll('[data-editor-copy]').forEach(button => {
     const status = helper.querySelector('[role="status"]');
     try {
       await navigator.clipboard.writeText(input.value);
-      status.textContent = 'Copied. Paste into VS Code Quick Open and press Enter.';
+      status.textContent = 'File and line copied.';
     } catch {
       input.focus();
       input.select();
-      status.textContent = 'Location selected. Copy it and paste into VS Code Quick Open.';
+      status.textContent = 'File and line selected.';
     }
   });
 });

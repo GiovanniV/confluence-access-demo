@@ -173,23 +173,20 @@ def _source_position(step):
     return path, lines, offset
 
 
-def _editor_uri(path, line):
-    return "vscode://file" + quote(str(path), safe="/") + f":{line}:1"
-
-
-def editor_url(step):
-    """Resolve only the same allowlisted section used by the annotated source."""
+def source_ref(step):
+    """Project-relative source location for an allowlisted integration example."""
     if step not in SOURCE:
-        return ""
+        return None
     path, _, offset = _source_position(step)
-    return _editor_uri(path, offset + 1)
+    return {"label": f"{path.relative_to(ROOT).as_posix()}:{offset + 1}",
+            "url": f"/code/{step}#source-location"}
 
 
 def source(step):
     if step not in SOURCE:
         return None
     name, _, length, title = SOURCE[step]
-    path, lines, offset = _source_position(step)
+    _, lines, offset = _source_position(step)
     excerpt = lines[offset:offset+length]
     annotations, by_line = [], {}
     for key, title_text, description, first, last in CUES.get(step, ()):
@@ -207,6 +204,5 @@ def source(step):
     repo = repository()
     github = f"{repo['url']}/blob/{repo['sha']}/{name}#L{offset+1}" if repo.get("sha") else ""
     return {"title":title,"file":name,"start":offset+1,"lines":"\n".join(lines[offset:offset+length]),
-            "editor":_editor_uri(path, offset + 1),
             "quick_open":f"{name}:{offset+1}","github":github,
             "code":code,"cues":annotations,"step":step}
