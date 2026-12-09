@@ -99,10 +99,10 @@ Start with the [panel script and live test checklist](#cascadia-belle-panel-walk
 
 The main presentation has three stops: [Walkthrough](http://127.0.0.1:5002/), [Live Proof](http://127.0.0.1:5002/proof), and [Engineering](http://127.0.0.1:5002/technical#run). Use the same review link for the commercial reviewer and the shift brief editor, then open the shared shift brief as the editor. Login emails and copy links sit under Presenter controls. Both constellation maps, the five role desks, the detailed source tabs, and the offline rehearsals remain available for questions.
 
-1. **Frame the decision.** On the [presenter home](http://127.0.0.1:5002/), explain the inspection discovery, the two passed checks, and why the owner handoff keeps the changed work on hold.
-2. **Follow the work.** Open the [constellation](http://127.0.0.1:5002/constellation), or go straight from QA-029 to SHIFT-04 in Confluence. Show where Riley records the handoff without exposing the commercial estimate.
-3. **Prove the boundary.** From [Live Proof](http://127.0.0.1:5002/proof), copy the same CR-017 page link into separate Chrome profiles for Morgan and Riley. Confirm the account shown in Confluence and the same page ID in both address bars, then reload. Morgan reads the current proposal and image; Riley sees a lock screen. Show Riley can still edit SHIFT-04. Describe Morgan as the only **standard** reader, not the only person who can access the page: Giovanni retains direct author edit access.
-4. **Close the loop.** Open the acceptance register as the QA inspector. Show the hold decision and the “Ask to edit this content?” result from the direct edit link. The full workspace role matrix remains pending. Keep [the live access comparison](http://127.0.0.1:5002/proof) and the [technical controls](http://127.0.0.1:5002/technical) ready for questions.
+1. **Show the assignment in Atlassian.** From [What I configured and how I verified it](http://127.0.0.1:5002/#requirements), open the user directory, group Members tab, Confluence space manager and both spaces, then the published restricted page. The links use the presenter’s local sandbox settings and require the appropriate Atlassian sign-in. Note where evidence comes from Admin, signed-in page checks, or the REST API. The full workspace role matrix remains pending.
+2. **Compare actual access.** From [Live Proof](http://127.0.0.1:5002/proof), open the same review URL as the commercial reviewer and the shift brief editor. Confirm the same page ID. The reviewer sees the page and diagram; the editor is denied. I retained direct Edit access as the author.
+3. **Apply the setup to a fictional customer.** Open the [ferry workflow](http://127.0.0.1:5002/#run) and show why the crew can update shared instructions without seeing the commercial estimate. Then open the acceptance register as the QA inspector to show the hold decision and the request-to-edit prompt.
+4. **Show the implementation.** Use [Engineering](http://127.0.0.1:5002/technical#run) for the terminal, readback, error rehearsal, and annotated source.
 
 | Local route | Use it for |
 | --- | --- |
@@ -411,11 +411,11 @@ Start with the [Confluence requirements constellation](http://127.0.0.1:5002/con
 
 ## Cascadia Belle panel walkthrough
 
-### 1. Walkthrough | The owner decision
+### 1. Walkthrough | The original Oxalis assignment
 
-> Two inspection checks passed, but the crew found a mounting condition that differed from the bid drawing. The owner still had to decide whether to approve the extra work. I gave the crew a shared shift brief for the work it could continue, kept pricing in a restricted proposal, and put the hold decision in an acceptance register the QA inspector could read.
+I start with what I configured in the dedicated Confluence sandbox: five accounts, the standard users group, two workspaces, and a published page with an embedded diagram and restricted access. The [Walkthrough](http://127.0.0.1:5002/#requirements) opens the actual Atlassian records and distinguishes what I verified from checks still open.
 
-I built this fictional engagement around North Pier Shipyard and its ferry operator, Bluewater Ferry Lines. The inspection, estimate and schedule are exercise data. [Walkthrough](http://127.0.0.1:5002/) · [Oxalis’s Vigor Industrial case study](https://oxalis.io/case-study-navigating-complex-repairs-vigor-industrial-technology-journey/)
+The [North Pier Shipyard case](http://127.0.0.1:5002/#run) is a separate extension. The inspection, estimate, and schedule are fictional exercise data; the pages and access decisions are live in Confluence.
 
 ### 2. Live Proof | One proposal, two accounts
 

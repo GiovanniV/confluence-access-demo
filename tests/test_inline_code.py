@@ -90,7 +90,7 @@ class InlineCodeTests(TestCase):
         for label in ("ENVIRONMENT SETUP", "USER MANAGEMENT", "GROUP MANAGEMENT", "SPACE CONFIGURATION", "RESTRICTED CONTENT"):
             self.assertIn(label, baseline)
         self.assertIn("not one account total", baseline)
-        self.assertIn("the full workspace role matrix still needs verification", baseline)
+        self.assertIn("The full workspace role matrix still needs verification", baseline)
 
     def test_source_locations_match_annotated_source(self):
         # I follow links from every presentation entry point without exposing presenter controls

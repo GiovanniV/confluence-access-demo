@@ -7,63 +7,66 @@ a page restriction are separate design choices.
 {% from 'ferry_components.html' import head, mast, target, copy %}
 {% from 'source_editor.html' import source_location, source_link %}
 {# I lead with the assignment, use the ferry case to put the requirements in context, then link the design to source code. The home page is a navigation aid and not the permission boundary. #}
-{{ head("Oxalis take-home · Confluence access and ferry refit") }}
+{{ head("Oxalis take-home · Giovanni Venegas") }}
 <body class="oxalis ferry"><main>
 {{ mast('home', has_local_logo) }}
 <header class="stage-hero stage-compact">
-<div><p class="eyebrow">01 / OXALIS TAKE-HOME · GIOVANNI VENEGAS</p>
-<h1>Confluence access for the Cascadia Belle refit</h1>
-<p class="lede">I configured a dedicated Confluence sandbox with five accounts, two spaces, and a restricted review. The fictional ferry refit shows why: when the boarding equipment didn’t match the drawings, the crew needed updated shift instructions and the owner needed a private commercial review.</p>
-<div class="actions"><a class="button primary" href="{{ url_for('proof') }}">Open the live access comparison →</a></div></div>
-<aside class="stage-board"><p class="tag">THE BUSINESS DECISION</p><strong class="stage-hold">Hold the changed work, not the whole refit.</strong><p>The crew can keep working on unaffected tasks while the owner decides what to do about the scope change.</p></aside>
+<div><p class="eyebrow">OXALIS TAKE-HOME · GIOVANNI VENEGAS</p>
+<h1>Confluence access configuration</h1>
+<p class="lede">I set up a dedicated Confluence Cloud sandbox, configured five accounts and two workspaces, and tested who could open the same restricted page.</p>
+<div class="actions"><a class="button primary" href="#requirements">Review the assignment ↓</a><a class="button" href="{{ url_for('constellation_page') }}">Open the Confluence constellation</a></div></div>
+<aside class="stage-board"><p class="tag">START IN ATLASSIAN ADMIN</p><h2>See the live configuration</h2>
+<p>Open the directory to show the five accounts, then follow the evidence for each requirement below.</p>
+<div class="actions">{{ target(admin_links,'users','Atlassian user directory',true) }}{{ target(admin_links,'manager','Confluence space manager') }}</div>
+{% if not admin_links.get('users') %}<p>The user directory link appears when the sandbox organization is configured locally.</p>{% endif %}
+</aside>
 </header>
-<section class="stage-section session-summary" aria-labelledby="assignment-results">
-<h2 id="assignment-results">The assignment and the result</h2>
-<dl class="demo-result-list">
-<div><dt>Sandbox and accounts</dt><dd>The API verified the expected caller. Atlassian Admin showed one administrator and four standard users.</dd></div>
-<div><dt>Group membership</dt><dd>Four standard members confirmed in Atlassian Admin. The group REST check returned 401.</dd></div>
-<div><dt>Two spaces</dt><dd>Both spaces exist. The shift brief editor opened Edit on SHIFT-04, and the QA inspector could read the acceptance register but was offered the option to request edit access. The full workspace role matrix is still unverified.</dd></div>
-<div><dt>Restricted review</dt><dd>One standard reviewer read the page and diagram. I retained Edit as the author; the other three standard users were denied.</dd></div>
-</dl>
-</section>
-<section id="visual-walkthrough" class="demo-disclosure" aria-label="3D constellation maps">
-<div class="actions"><a class="button" href="{{ url_for('constellation_page') }}">Open the Confluence constellation</a><a href="{{ url_for('constellation_page',view='ferry') }}">Open the ferry workflow map</a></div>
-</section>
-<details id="appendix" class="demo-disclosure"><summary>Appendix: backup rehearsal and client examples</summary>
-<p>These local examples explain the design. They do not prove what a signed-in Confluence account can access.</p>
-<div class="actions"><a href="{{ url_for('release_walkthrough') }}">Offline ferry rehearsal</a><a href="{{ url_for('client_simulation',slug='insurance') }}">Insurance example</a><a href="{{ url_for('client_simulation',slug='public-sector') }}">Public-sector example</a><a href="{{ url_for('accounts') }}">Original account setup directory</a></div>
-</details>
-<details id="reference-walkthrough" class="demo-disclosure"{% if source_requested %} open{% endif %}><summary>Reference: detailed requirements, ferry artifacts, and source</summary>
-{# I distinguish the successful API read, the roster checked in Atlassian Admin, and the role evidence from real sessions. The commands and code links are supporting material, not proof by themselves. #}
+{# I put the administrator's links next to each requirement so I can show the real configuration first. I distinguish an observed result from a permission design or an API check that did not run successfully. #}
 <section id="requirements" class="stage-section" aria-labelledby="requirements-title">
 <p class="tag">01 / THE ORIGINAL ASSIGNMENT</p><h2 id="requirements-title">What I configured and how I verified it</h2>
-<p class="home-intro">I kept the sandbox separate from production. The REST API confirmed the caller and read the shared desk. Atlassian Admin showed the group membership, and separate Confluence sessions showed who could open the review. The space-role checks below are still open.</p>
 <div class="requirement-grid">
-<article class="requirement-card"><p class="tag">1 / ENVIRONMENT SETUP</p><h3>Dedicated Confluence Cloud site</h3><p>I used a separate test site and a scoped API credential. The REST client confirmed the sandbox and caller, then successfully read the approved shared page.</p><div class="actions"><a href="{{ url_for('technical_console') }}#setup">Environment setup</a><a href="{{ url_for('presenter') }}">Shared-page REST readback</a><a class="button" href="{{ url_for('technical_console') }}#api-environment">Sandbox API commands</a>{{ source_link(source_ref('verify')) }}</div></article>
-<article class="requirement-card"><p class="tag">2.1 / USER MANAGEMENT</p><h3>One administrator, four standard accounts</h3><p>I used my site administrator account and four separate Confluence accounts: Workspace lead (Avery), commercial reviewer (Morgan), shift brief editor (Riley), and QA inspector (Casey). Atlassian Admin showed five active users and one organization admin.</p><div class="actions">{{ target(admin_links,'users','Atlassian user directory') }}<a href="{{ url_for('accounts') }}">Five role views</a><a class="button" href="{{ url_for('technical_console') }}#api-users">User API commands</a>{{ source_link(source_ref('verify')) }}</div></article>
-<article class="requirement-card"><p class="tag">2.2 / GROUP MANAGEMENT</p><h3>North Pier Refit Team</h3><p>I verified all four standard accounts in the live Members tab, with the site administrator (Giovanni) excluded. The group is the roster; space and page access are assigned separately.</p><div class="actions">{{ target(admin_links,'refit_group','Live group membership') }}<a href="{{ url_for('code_step',step='group') }}">Membership code</a><a class="button" href="{{ url_for('technical_console') }}#api-group">Group API commands</a>{{ source_link(source_ref('group')) }}</div></article>
-<article class="requirement-card"><p class="tag">2.3 / SPACE CONFIGURATION</p><h3>Collaborative and Restricted workspaces</h3><p>I set up two spaces with different purposes. In Collaborative, the design gives the workspace lead (Avery) space administration and the other standard users read/write access. In Restricted, the design gives me administration and the team read-only access. Both spaces exist. I verified the QA inspector’s read-only result on the acceptance register in a signed-in session; the full workspace role matrix still needs verification.</p><div class="actions"><a href="{{ url_for('technical_console') }}#spaces">Workspace permission design</a>{{ target(live,'acceptance','Restricted acceptance register') }}<a class="button" href="{{ url_for('technical_console') }}#api-spaces">Workspace API commands</a>{{ source_link(source_ref('roles')) }}</div></article>
-<article class="requirement-card"><p class="tag">2.4 / RESTRICTED CONTENT</p><h3>One published review with an embedded diagram</h3><p>I used one CR-017 link across the accounts. Commercial reviewer (Morgan) could read the review and see the embedded diagram; workspace lead (Avery), shift brief editor (Riley), and QA inspector (Casey) were denied. I retained Edit as the author, so the observed result is one standard reader plus the author, not one account total.</p><div class="actions"><a class="button primary" href="{{ url_for('proof') }}">Live access comparison</a><a href="{{ url_for('code_step',step='page') }}">Restriction and attachment code</a><a class="button" href="{{ url_for('technical_console') }}#api-content">Page and attachment commands</a>{{ source_link(source_ref('page')) }}</div></article>
+<article class="requirement-card"><p class="tag">1 / ENVIRONMENT SETUP</p><h3>Dedicated Confluence Cloud sandbox</h3><p>I kept the exercise off production and used a scoped API credential. The REST API confirmed the expected site and caller and read the shared page.</p><div class="actions">{{ target(admin_links,'home','Confluence sandbox',true) }}<a href="{{ url_for('technical_console') }}#api-environment">Setup and API commands</a></div></article>
+<article class="requirement-card"><p class="tag">2.1 / USER MANAGEMENT</p><h3>One administrator, four standard accounts</h3><p>Atlassian Admin showed five active accounts and one organization administrator.</p><div class="actions">{{ target(admin_links,'users','Atlassian user directory',true) }}<a href="{{ url_for('accounts') }}">Five role views</a></div></article>
+<article class="requirement-card"><p class="tag">2.2 / GROUP MANAGEMENT</p><h3>Four members, administrator excluded</h3><p>I checked the four standard accounts in the live Members tab for <code>oxalis-standard-users</code>. The REST group check returned 401, so the roster evidence comes from Admin.</p><div class="actions">{{ target(admin_links,'refit_group','Group Members tab',true) }}{% if not admin_links.get('refit_group') %}{{ target(admin_links,'groups','Atlassian groups',true) }}{% endif %}<a href="{{ url_for('code_step',step='group') }}">Group API code</a></div></article>
+<article class="requirement-card"><p class="tag">2.3 / SPACE CONFIGURATION</p><h3>Collaborative and Restricted workspaces</h3><p>The design delegates Collaborative administration to the workspace lead, with the other standard users contributing. In Restricted, only the site administrator manages access and the four standard users are readers. Both spaces exist; signed-in page checks confirmed editing in Collaborative and read-only access in Restricted. The full workspace role matrix still needs verification.</p><div class="actions">{{ target(admin_links,'manager','Confluence space manager',true) }}{{ target(admin_links,'collaborative','Collaborative Workspace') }}{{ target(admin_links,'restricted','Restricted Workspace') }}<a href="{{ url_for('technical_console') }}#spaces">Workspace permission design</a></div></article>
+<article class="requirement-card"><p class="tag">2.4 / RESTRICTED CONTENT</p><h3>Published page, embedded diagram, named reader</h3><p>One standard reviewer opened the page and saw the diagram. The other three standard accounts were denied. I retained Edit as author, so the observed result was one standard reader plus the author, not one account total.</p><div class="actions">{{ target(live,'review','Restricted Confluence page',true) }}<a href="{{ url_for('proof') }}">Compare the five signed-in results</a></div></article>
 </div>
-<div class="home-next"><p>I used these same access boundaries to solve a day-to-day problem: a crew needed to keep working while the owner reviewed a change.</p><a class="button primary" href="#run">Next: North Pier Shipyard ↓</a></div>
 </section>
 {# The fictional ferry case extends the assignment: the crew keeps working on unaffected items while the owner reviews the confidential change. #}
 <section id="run" class="stage-section home-extension" aria-labelledby="business-title">
 <div class="stage-heading"><p class="tag">02 / BUSINESS EXTENSION · FICTIONAL CLIENT</p><h2 id="business-title">North Pier Shipyard: keep the refit moving</h2></div>
 <p class="home-intro">Bluewater Ferry Lines sent the Cascadia Belle to North Pier Shipyard for a boarding upgrade. QA inspector (Casey) found that the mounting condition did not match the bid drawing. Two evidence checks passed; the owner still had to decide what to do about the changed scope. I used the Confluence setup to keep unaffected work moving without sharing the commercial proposal or releasing an unapproved change.</p>
 <div class="business-rule"><strong>Changed work: on hold.</strong><span>Unaffected work: continues.</span><span>Owner approval: pending.</span></div>
-<div class="actions"><a class="button primary" href="{{ url_for('constellation_page',view='ferry') }}">Follow the ferry workflow</a><a class="button" href="{{ url_for('constellation_page',view='access') }}">Map the Confluence permissions</a></div>
+<section id="visual-walkthrough" aria-label="Ferry workflow map">
+<div class="actions"><a class="button" href="{{ url_for('constellation_page',view='ferry') }}">Open the ferry workflow map</a></div>
+</section>
+<details class="demo-disclosure"><summary>Follow the inspection, crew handoff, and owner decision</summary>
 <div class="stage-steps">
 <article><p class="tag">01 / COLLABORATE</p><h3>Keep the shift moving</h3><p>The QA inspector (Casey) records QA-029. The workspace lead (Avery) routes the decision, and the shift brief editor (Riley) updates SHIFT-04 so the next crew knows which jobs can proceed.</p><div class="actions">{{ target(live,'desk','Control desk') }}{{ target(live,'qa','Inspector evidence') }}{{ target(live,'shift','Shift brief') }}<a href="{{ url_for('index',code='read') }}#implementation">Show the read and write integration ↓</a>{{ source_link(source_ref('read')) }}</div></article>
 <article><p class="tag">02 / NARROW ACCESS</p><h3>Same link. Different result.</h3><p>The commercial reviewer (Morgan) reads the proposal and diagram. The shift brief editor (Riley) is locked out of the same URL but can edit the shared shift instructions. Pricing stays with the people making the decision.</p><div class="actions"><a class="button primary" href="{{ url_for('proof') }}#morgan">Run the role test</a>{{ copy(live,'review','Copy review URL') }}<a href="{{ url_for('index',code='page') }}#implementation">Show page restriction code ↓</a>{{ source_link(source_ref('page')) }}</div></article>
 <article><p class="tag">03 / PROTECT THE RECORD</p><h3>Keep the decision traceable</h3><p>The acceptance register preserves the owner’s decision separately from the editable crew records. The changed work remains on hold until that decision is recorded.</p><div class="actions">{{ target(live,'acceptance','Acceptance register') }}<a class="button" href="{{ url_for('constellation_page',view='ferry') }}">Ferry workflow map</a><a class="button" href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="{{ url_for('index',code='roles') }}#implementation">Show workspace role code ↓</a>{{ source_link(source_ref('roles')) }}</div></article>
 </div>
-<div class="home-next"><p>I kept inspection evidence, crew instructions, and commercial approval separate so each person had what they needed to do their job.</p><a class="button primary" href="#implementation">Next: Integration code ↓</a></div>
+</details>
 </section>
+<details id="appendix" class="demo-disclosure"><summary>Appendix: offline rehearsal and other client examples</summary>
+<p>These local examples explain the design. They do not verify signed-in Confluence access.</p>
+<div class="actions"><a href="{{ url_for('release_walkthrough') }}">Offline ferry rehearsal</a><a href="{{ url_for('client_simulation',slug='insurance') }}">Insurance example</a><a href="{{ url_for('client_simulation',slug='public-sector') }}">Public-sector example</a></div>
+</details>
+<details id="reference-walkthrough" class="demo-disclosure"{% if source_requested %} open{% endif %}><summary>Engineering reference and annotated source</summary>
 {# I reuse the same source allowlist as the dedicated code pages. File numbers identify actual lines and the cue links highlight the relevant local excerpt. #}
 <section id="implementation" class="stage-section" aria-labelledby="implementation-title">
 <p class="tag">03 / IMPLEMENTATION · ANNOTATED SOURCE</p>
 <h2 id="implementation-title">What I built in Flask</h2>
+<div class="actions" aria-label="Assignment API commands">
+<a href="{{ url_for('technical_console') }}#api-environment">Environment commands</a>
+<a href="{{ url_for('technical_console') }}#api-users">User commands</a>
+<a href="{{ url_for('technical_console') }}#api-group">Group commands</a>
+<a href="{{ url_for('technical_console') }}#api-spaces">Space commands</a>
+<a href="{{ url_for('technical_console') }}#api-content">Content and restriction commands</a>
+</div>
+<div class="actions" aria-label="Assignment source files">
+{% for step in ('verify', 'group', 'roles', 'page') %}{{ source_link(source_ref(step)) }}{% endfor %}
+</div>
 <p>I used Flask to guide the workflow and left permissions in Confluence. The source below follows that split: verify the caller, read the shared page, and check access at the group, space, and page levels.</p>
 <div class="actions"><a class="button primary" href="{{ url_for('code_step',step=sample.step) }}">Open this annotated code</a><a class="button" href="{{ url_for('technical_console') }}#run">Terminal demo</a><a href="{{ url_for('code_step',step='errors') }}">API error handling</a></div>
 <nav class="code-tabs" aria-label="Choose an integration code example">

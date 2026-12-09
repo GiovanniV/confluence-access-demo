@@ -107,6 +107,10 @@ def links(site, org):
         return {}
     wiki = f"https://{site}/wiki"
     result = {"home": wiki+"/home", "directory": wiki+"/spaces", "manager": wiki+"/admin/space-manager"}
+    # I use the exercise’s fixed space keys so the walkthrough can open each live space
+    # even when the REST role matrix has not been verified.
+    result.update(collaborative=wiki+"/spaces/OXCOLLAB/overview",
+                  restricted=wiki+"/spaces/OXRESTRICT/overview")
     if org:
         admin = f"https://admin.atlassian.com/o/{org}"
         result.update(users=admin+"/users",groups=admin+"/groups")
