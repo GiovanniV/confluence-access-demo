@@ -87,9 +87,8 @@ ENGINEERING_EVIDENCE = {
     },
     'verify': {
         'title': 'Verify the sandbox and caller before trusting a result',
-        'takeaway': 'I check where the request is going and who the token belongs to before I proceed. That tells me who is calling, not what they can administer.',
-        'verified': 'The live tenant and caller checks returned 200. Local tests stop the flow when the tenant or caller does not match.',
-        'limit': 'A valid caller does not prove a group, space, or user-status request is authorized.',
+        'takeaway': 'Before I read anything else, I confirm I’m in the right sandbox and using the expected account.',
+        'verified': 'The live tenant and caller checks both returned 200. The terminal shows the sandbox and identity checks.',
         'action_label': 'Open the caller check command',
         'action_url': '/technical#api-identity',
         'test_file': 'tests/test_user_management.py',

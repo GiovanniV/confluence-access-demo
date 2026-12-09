@@ -8,7 +8,7 @@
 <p><strong>Key point:</strong> “{{ evidence.takeaway }}”</p>
 <dl>
 <div><dt>What I verified</dt><dd>{{ evidence.verified }}</dd></div>
-<div><dt>What this does not prove</dt><dd>{{ evidence.limit }}</dd></div>
+{% if evidence.limit %}<div><dt>What this does not prove</dt><dd>{{ evidence.limit }}</dd></div>{% endif %}
 </dl>
 <div class="actions"><a class="button primary" href="{{ evidence.action_url }}">{{ evidence.action_label }}</a>{% if sample.test_url %} <a href="{{ sample.test_url }}" target="_blank" rel="noopener noreferrer">Supporting tests on GitHub ↗</a>{% endif %}</div>
 </section>
