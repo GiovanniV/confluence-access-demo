@@ -24,7 +24,7 @@ The restricted material stays in Confluence.
 {# The handoff records who owns evidence, crew instructions and the next decision. #}
 <section class="release-panel" aria-labelledby="handoff">
 <p class="tag">01 · Inspector handoff</p><h2 id="handoff">Two checks passed. One handoff is still open.</h2>
-<div class="handoff-strip"><span><b>Casey · QA</b>Records the inspection evidence and flags the missing handoff.</span><span><b>Riley · Shift brief</b>Tells the next shift what can proceed, without private commercial details.</span><span><b>Avery · Decision owner</b>Routes the scope change to the owner and records their disposition.</span></div>
+<div class="handoff-strip"><span><b>QA inspector (Casey)</b>Records the inspection evidence and flags the missing handoff.</span><span><b>Shift brief editor (Riley)</b>Tells the next shift what can proceed, without private commercial details.</span><span><b>Workspace lead (Avery)</b>Routes the scope change to the owner and records their disposition.</span></div>
 <div class="actions">
 {% if inspector_page %}<a class="button" href="{{ inspector_page }}" target="_blank" rel="noopener">Open QA-029 inspector evidence ↗</a>{% endif %}
 {% if shift_page %}<a class="button" href="{{ shift_page }}" target="_blank" rel="noopener">Open SHIFT-04 next-shift brief ↗</a>{% endif %}
@@ -46,7 +46,7 @@ The restricted material stays in Confluence.
 {# The same review link goes to Confluence. Only Confluence can establish what a real role sees. #}
 <section class="release-panel" aria-labelledby="proof">
 <p class="tag">03 · Real access check</p><h2 id="proof">One commercial review link, two Confluence sessions</h2>
-<p>Open the same link as Morgan and Riley to show what Confluence enforces. The presenter never copies or displays the review body. Don’t claim Morgan-only access until the real sessions and direct-reader list have been checked.</p>
+<p>Open the same link as the commercial reviewer (Morgan) and the shift brief editor (Riley) to show what Confluence enforces. The presenter never copies or displays the review body. Don’t claim Morgan-only access until the real sessions and direct-reader list have been checked.</p>
 {# I pass only the known review URL. This template never embeds the commercial body, regardless of the Chrome profile. #}
 {% if review %}<a class="button primary" href="{{ review }}" target="_blank" rel="noopener">Open the restricted review in Confluence ↗</a>{% endif %}
 </section>

@@ -81,3 +81,13 @@ class FerryRoleWorkspacesTests(TestCase):
                     self.assertNotIn("$18,400", case)
                     heads.add(case.split('id="role-case-title">', 1)[1].split("</h2>", 1)[0])
         self.assertEqual(len(heads), 5)
+
+    def test_role_first_labels_explain_the_riley_account_to_a_new_viewer(self):
+        with app.test_client() as client:
+            for route in ("/accounts", "/accounts/riley", "/proof", "/constellation", "/constellation?view=ferry", "/presentation"):
+                with self.subTest(route=route):
+                    page = client.get(route).text
+                    self.assertIn("Shift brief editor (Riley)", page)
+            proof = client.get("/proof").text
+            self.assertIn("The shift brief editor can still edit SHIFT-04", proof)
+            self.assertIn("Use the shift brief editor account (Riley)", proof)

@@ -69,7 +69,7 @@ CUES = {
     "page": (
         ("01", "Prevent a duplicate on retry", "I reserve a local page record before I send the create request. If the connection drops after Confluence receives it, I inspect the existing page instead of blindly creating a second copy.", '# Reserve this run', 'ledger.write_text(page_id'),
         ("02", "Attach and embed a real image", "Only after the staging reader list is verified do I attach the CR-017 decision-path PNG and write the review body. I verify the new page version before narrowing the reader list.", 'attachments = client._request(', 'raise SetupError("Versioned page update'),
-        ("03", "Allow one reader, then prove it", "I remove the staging author grant, leave Morgan as the only direct reader, and confirm the returned list. For the panel, I open the same URL as Morgan and Riley. The API result tells me what was configured; the two sessions tell me what users actually see.", 'data = client._request(path, read_policy((viewer,)),', 'raise SetupError("The API response did not confirm'),
+        ("03", "Allow one reader, then prove it", "I remove the staging author grant, leave Morgan as the only direct reader, and confirm the returned list. For the panel, I open the same URL as the commercial reviewer (Morgan) and the shift brief editor (Riley). The API result tells me what was configured; the two sessions tell me what users actually see.", 'data = client._request(path, read_policy((viewer,)),', 'raise SetupError("The API response did not confirm'),
     ),
 }
 
@@ -127,7 +127,7 @@ ENGINEERING_EVIDENCE = {
     'roles': {
         'title': 'Separate the intended policy from the live assignments',
         'takeaway': 'I compare the intended roles with the assignments Confluence returns. I apply only missing grants if explicitly requested, then read the assignments back.',
-        'verified': 'Both spaces exist, and Riley opened the shared shift brief in Edit. The full matrix is still pending: the live request stopped at permission-mode detection.',
+        'verified': 'Both spaces exist. The shift brief editor (Riley) opened the shared brief in Edit. The full matrix is still pending: the live request stopped at permission-mode detection.',
         'action_label': 'Open workspace diagnostics',
         'action_url': '/technical#api-spaces',
         'test_file': 'tests/test_workspace_management.py',

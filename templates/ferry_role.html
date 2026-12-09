@@ -16,9 +16,10 @@ prevents them from seeing.
 <header class="stage-hero stage-compact">
 <div><p class="eyebrow">{{ workspace.desk }}</p>
 <h1>Welcome, {{ role.name }}</h1>
+<p class="role-type">{{ role.account_type }} · {{ role.role }}</p>
 <p class="lede">{{ workspace.context }}</p><div class="actions"><a class="button primary" href="#role-work">Open your work queue ↓</a> <a href="#role-case-study">Read your case study ↓</a>{% if is_presenter %}<a class="button" href="{{ url_for('index',code=workspace.code) }}#implementation">Show the related Flask code</a>{{ source_link(source_ref(workspace.code)) }}{% endif %}</div></div>
-<aside class="stage-board"><p class="tag">{{ workspace.case }}</p><strong class="stage-hold">{{ workspace.status }}</strong><div class="role-identity"><strong>{{ role.name }}</strong><div class="login-email">{% if role.email %}<code>{{ role.email }}</code>{% else %}<small>Login email not configured</small>{% endif %}</div></div>
-<p>{{ role.role }}</p>
+<aside class="stage-board"><p class="tag">{{ workspace.case }}</p><strong class="stage-hold">{{ workspace.status }}</strong><div class="role-identity"><strong>{{ role.label }}</strong><div class="login-email">{% if role.email %}<code>{{ role.email }}</code>{% else %}<small>Login email not configured</small>{% endif %}</div></div>
+<p>{{ role.account_type }}</p>
 {% if role.email %}<button type="button" class="login-email email-copy" data-copy-email="{{ role.email }}">Copy email</button>{% endif %}
 <button type="button" id="toggle-logins" aria-pressed="false">Hide login emails</button></aside>
 </header>

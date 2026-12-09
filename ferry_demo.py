@@ -24,19 +24,19 @@ SOURCES = {
 # I use the same persona IDs in the roster, role URLs, and work queues.
 # The verdict and presentation cue describe what the demonstrator should check.
 ROLES = (
-    ("morgan", "Morgan", "Design reviewer", "READ · COMMERCIAL REVIEW",
+    ("morgan", "Morgan", "Commercial reviewer", "READ · COMMERCIAL REVIEW",
      "Open CR-017, show the estimate and decision diagram, and point out that there is no Edit button.",
      "review", "shift"),
-    ("riley", "Riley", "Shift author", "DENIED · COMMERCIAL REVIEW",
+    ("riley", "Riley", "Shift brief editor", "DENIED · COMMERCIAL REVIEW",
      "Open the identical CR-017 link and show the lock screen. Then open SHIFT-04 and show Edit.",
      "review", "shift"),
-    ("casey", "Casey", "Inspector / QA", "CONTRIBUTE · INSPECTION EVIDENCE",
+    ("casey", "Casey", "QA inspector", "CONTRIBUTE · INSPECTION EVIDENCE",
      "Open QA-029 and show two checks passed and one handoff open. In the acceptance register, verify read-only access before claiming it.",
      "qa", "acceptance"),
     ("avery", "Avery", "Workspace lead", "DENIED · COMMERCIAL REVIEW",
      "Show normal denial on CR-017. Separately verify the signed-in account can manage Collaborative Workspace settings before calling it a space admin.",
      "review", "desk"),
-    ("giovanni", "Giovanni", "Site steward / author", "EDIT · COMMERCIAL REVIEW",
+    ("giovanni", "Giovanni", "Site administrator and review author", "EDIT · COMMERCIAL REVIEW",
      "Open CR-017 and show the author’s Edit access. Show site administration separately; don’t use it as Morgan’s viewer proof.",
      "review", "acceptance"),
 )
@@ -75,7 +75,9 @@ def role_cards(config):
         # authenticate or assign a permission.
         value = identities.get(role, "")
         return value if isinstance(value,str) and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",value) else ""
-    return [dict(id=key, name=name, role=role, verdict=verdict, cue=cue, primary=first,
+    return [dict(id=key, name=name, role=role, label=f"{role} ({name})",
+                 account_type="Administrator" if key == "giovanni" else "Standard user",
+                 verdict=verdict, cue=cue, primary=first,
                  secondary=second, email=email(key))
             for key,name,role,verdict,cue,first,second in ROLES]
 

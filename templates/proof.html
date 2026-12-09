@@ -13,7 +13,7 @@ denial on one commercial page isn't denial of normal team work.
 <header class="stage-hero stage-compact">
 <div><p class="eyebrow">GIOVANNI’S PRESENTER DESK / LIVE TEST</p>
 <h1>One page. Five accounts.</h1>
-<p class="lede">Open the same CR-017 review in five signed-in Chrome profiles. Giovanni can edit as the author, Morgan can read without editing, and Riley, Avery, and Casey see the lock screen.</p>
+<p class="lede">Open the same CR-017 review in five signed-in Chrome profiles. The review author can edit, the named reviewer can read, and the three other standard users see the lock screen. Each card shows the role and account name.</p>
 <div class="actions">{{ copy(live,'review','Copy the same CR-017 link') }}{{ target(live,'review','Open CR-017 in this profile',true) }}<a class="button" href="{{ url_for('role_workspace',role='giovanni') }}">Back to Giovanni’s desk</a></div>
 {% if live.get('review') %}<p class="proof-url"><code id="page-url">{{ live.review }}</code></p>{% else %}<p>No live page link is available yet. Configure the CR-017 sandbox link before rehearsing.</p>{% endif %}
 <p class="copy-status" role="status" aria-live="polite"></p></div>
@@ -26,7 +26,7 @@ denial on one commercial page isn't denial of normal team work.
 {# The same URL appears once at the top. The five cards keep each account visible and link to the corresponding role view for the separate session. #}
 {% for id,order,outcome,show in sequence %}
 {% set role = accounts[id] %}
-<article id="{{ id }}"><p class="tag">{{ order }} / {{ outcome }}</p><h2>{{ role.name }}</h2>
+<article id="{{ id }}"><p class="tag">{{ order }} / {{ outcome }}</p><h2>{{ role.label }}</h2>
 {% if role.email %}<p class="proof-email"><code>{{ role.email }}</code></p>{% endif %}
 <p>{{ show }}</p>
 <div class="actions"><a class="button" href="{{ url_for('role_workspace',role=id) }}#restricted-review">Open {{ role.name }}’s demo view</a><button type="button" data-copy-url="{{ url_for('role_workspace',role=id) }}#restricted-review">Copy view link</button></div>
@@ -36,7 +36,7 @@ denial on one commercial page isn't denial of normal team work.
 </section>
 {# Checking the shift brief adds a control: a denial on this review does not mean general loss of collaboration access. #}
 <section class="stage-section stage-foot">
-<div><p class="tag">FOLLOW-UP / SHOW WHAT STILL WORKS</p><h2>Riley can still edit the shared shift brief</h2><p>Use Riley’s profile again and look for Edit on SHIFT-04. This shows that the restriction is on CR-017, not on Riley’s ability to do shared work.</p>
+<div><p class="tag">FOLLOW-UP / SHOW WHAT STILL WORKS</p><h2>The shift brief editor can still edit SHIFT-04</h2><p>Use the shift brief editor account (Riley) to open SHIFT-04 and look for Edit. The restriction applies to the commercial review, not to the editor’s shared work.</p>
 <div class="actions">{{ copy(live,'shift','Copy the SHIFT-04 link') }}{{ target(live,'shift','Open SHIFT-04 in this profile') }}<a href="{{ url_for('code_step',step='page') }}">Show the restriction code →</a>{{ source_link(source_ref('page')) }}</div></div>
 </section>
 <p class="role-boundary"><strong>Not an automated test.</strong> This page opens the real Confluence destination; it does not fetch the private content, verify your browser identity, or grant permissions.</p>

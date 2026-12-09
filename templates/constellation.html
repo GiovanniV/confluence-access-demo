@@ -64,7 +64,7 @@ shared outcome doesn't hide individual checks.
 <section class="index map-accounts" aria-labelledby="map-accounts-title">
 <h2 id="map-accounts-title">Five accounts. One Confluence page.</h2>
 <p>CR-017 outcomes from the signed-in rehearsal. Giovanni retained author Edit, so this proves one standard reader plus the author, not one account total.</p>
-<ul>{% for persona, outcome in account_checks %}<li data-role="{{ persona.id }}"><a href="{{ url_for('proof') }}#{{ persona.id }}">{{ persona.name }}</a><span>{{ "Site administrator / author" if persona.id == "giovanni" else "Standard user" }}</span><strong>{{ outcome[0] }}</strong>{% if not access %}<p>{{ responsibilities[persona.id] }}</p>{% endif %}</li>{% endfor %}</ul>
+<ul>{% for persona, outcome in account_checks %}<li data-role="{{ persona.id }}"><a href="{{ url_for('proof') }}#{{ persona.id }}">{{ persona.label }}</a><span>{{ persona.account_type }}</span><strong>{{ outcome[0] }}</strong>{% if not access %}<p>{{ responsibilities[persona.id] }}</p>{% endif %}</li>{% endfor %}</ul>
 <p><a href="{{ url_for('proof') }}">Run the five-account live proof →</a>{% if access %} · <a href="{{ url_for('constellation_page',view='ferry') }}">Next: Ferry workflow →</a>{% endif %}</p>
 </section>
 <section class="index field-guide" aria-labelledby="guide"><h2 id="guide">Project summary</h2>
