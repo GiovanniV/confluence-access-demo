@@ -5,3 +5,7 @@
 <p role="status" aria-live="polite"></p>
 </div>
 {%- endmacro %}
+
+{% macro editor_link(uri, label="Open in VS Code") -%}
+{% if uri %}<a class="editor-link" href="{{ uri }}">{{ label }} <span aria-hidden="true">↗</span></a>{% endif %}
+{%- endmacro %}

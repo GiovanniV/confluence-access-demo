@@ -1,3 +1,4 @@
+{% from 'source_editor.html' import editor_link %}
 {% from 'ferry_components.html' import head, mast, target, copy %}
 {{ head(role.name ~ ' · ' ~ workspace.desk) }}
 <body class="oxalis ferry" data-account-deck><main>
@@ -7,7 +8,7 @@
 <header class="stage-hero stage-compact">
 <div><p class="eyebrow">{{ workspace.desk }}</p>
 <h1>Welcome, {{ role.name }}</h1>
-<p class="lede">{{ workspace.context }}</p><div class="actions"><a class="button primary" href="#role-work">Open your work queue ↓</a>{% if is_presenter %}<a class="button" href="{{ url_for('index',code=workspace.code) }}#implementation">Show the related Flask code</a>{% endif %}</div></div>
+<p class="lede">{{ workspace.context }}</p><div class="actions"><a class="button primary" href="#role-work">Open your work queue ↓</a>{% if is_presenter %}<a class="button" href="{{ url_for('index',code=workspace.code) }}#implementation">Show the related Flask code</a>{{ editor_link(editor_url(workspace.code)) }}{% endif %}</div></div>
 <aside class="stage-board"><p class="tag">{{ workspace.case }}</p><strong class="stage-hold">{{ workspace.status }}</strong><div class="role-identity"><strong>{{ role.name }}</strong><div class="login-email">{% if role.email %}<code>{{ role.email }}</code>{% else %}<small>Login email not configured</small>{% endif %}</div></div>
 <p>{{ role.role }}</p>
 {% if role.email %}<button type="button" class="login-email email-copy" data-copy-email="{{ role.email }}">Copy email</button>{% endif %}

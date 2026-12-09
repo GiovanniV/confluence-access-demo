@@ -53,3 +53,20 @@ class InlineCodeTests(TestCase):
             self.assertIn(label, baseline)
         self.assertIn("not one account total", baseline)
         self.assertIn("Casey’s no-Edit check still need live verification", baseline)
+
+    def test_editor_shortcuts_match_annotated_source(self):
+        with app.test_client() as client:
+            for path, steps in {
+                "/": ("verify", "group", "roles", "page", "read"),
+                "/technical": ("flask", "verify", "rest", "read", "group", "roles", "page", "write"),
+                "/proof": ("page",),
+                "/presentation": ("read",),
+                "/accounts/giovanni": ("verify",),
+                "/constellation?view=ferry": ("read", "write", "roles", "page"),
+                "/constellation?view=access": ("verify", "roles", "spaces", "read", "page"),
+            }.items():
+                for step in steps:
+                    self.assertIn(demo_console.source(step)["editor"], client.get(path).text)
+            for role in ("avery", "morgan", "casey", "riley"):
+                self.assertNotIn("vscode://", client.get("/accounts/" + role).text)
+            self.assertEqual(demo_console.editor_url("../config.local.json"), "")

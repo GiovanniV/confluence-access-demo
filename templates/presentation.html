@@ -1,3 +1,4 @@
+{% from 'source_editor.html' import editor_link %}
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>North Pier Shipyard · Inspectors’ handoff</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='oxalis-theme.css') }}">
@@ -9,7 +10,7 @@
 <p class="eyebrow">Oxalis take-home · Fictional maritime engagement</p>
 <h1>North Pier Shipyard: keep the next shift moving.</h1>
 <p class="lede">Bluewater Ferry Lines brought the Cascadia Belle in for an accessible boarding upgrade. A discrepancy discovered during inspection put the changed work on hold. The rest of the shift did not need to stop.</p>
-{% if desk %}<a class="button primary" href="{{ desk }}" target="_blank" rel="noopener">Open the current control desk in Confluence ↗</a>{% endif %}
+{% if desk %}<a class="button primary" href="{{ desk }}" target="_blank" rel="noopener">Open the current control desk in Confluence ↗</a>{% endif %} {{ editor_link(editor_url('read'), 'Open REST readback in VS Code') }}
 </header>
 <section class="release-panel" aria-labelledby="handoff">
 <p class="tag">01 · Inspector handoff</p><h2 id="handoff">Two checks passed. One handoff is still open.</h2>

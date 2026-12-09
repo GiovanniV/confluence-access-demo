@@ -112,3 +112,6 @@ body.oxalis{font-family:Figtree,"Helvetica Neue",Arial,sans-serif}
 .oxalis .editor-location input{max-width:100%;min-width:0;padding:.38rem .48rem;color:var(--ink);background:#fff;border:1px solid var(--border);font:inherit;font-family:monospace}
 .oxalis .editor-location button{padding:.38rem .5rem;font:inherit;font-size:.86rem;cursor:pointer}
 .oxalis .editor-helper [role=status]:empty{display:none}
+
+.oxalis .editor-link{font-size:.88em;font-weight:680;color:var(--purple);text-underline-offset:.15em}
+.oxalis .actions .editor-link{padding:.3rem .5rem}

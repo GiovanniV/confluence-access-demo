@@ -137,7 +137,7 @@ CODE_BY_STOP = {
 }
 
 
-def model(navigation, repo, view="ferry"):
+def model(navigation, repo, view="ferry", *, editor_url=None):
     """Return one presenter map; live destinations come from validated local configuration."""
     is_access = view == "access"
     definitions = ACCESS if is_access else NODES
@@ -153,7 +153,10 @@ def model(navigation, repo, view="ferry"):
         ]
         actions.extend({"label": text, "url": url, "external": False} for text, url in shortcuts)
         short, actor, artifact, narrative, detail, alternate = PRESENTER[key]
-        actions.append({"label": "Integration code", "url": "/code/" + CODE_BY_STOP[key], "external": False})
+        step = CODE_BY_STOP[key]
+        actions.append({"label": "Integration code", "url": "/code/" + step, "external": False})
+        if editor_url:
+            actions.append({"label": "Open in VS Code ↗", "url": editor_url(step), "external": False})
         actions.append({"label": "Terminal demo" if key == "site" else ("See it in the ferry story" if is_access else "See the Confluence access layer"), "url": alternate, "external": False})
         items[key] = {
             "short": short, "actor": actor, "artifact": artifact, "narrative": narrative, "detail": detail,

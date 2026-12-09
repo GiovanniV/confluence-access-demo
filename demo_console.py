@@ -165,13 +165,31 @@ def repository():
             "sha":sha.lower() if isinstance(sha,str) and re.fullmatch(r"[a-fA-F0-9]{40}",sha) else ""}
 
 
+def _source_position(step):
+    name, needle, _, _ = SOURCE[step]
+    path = ROOT / name
+    lines = path.read_text().splitlines()
+    offset = next(i for i, line in enumerate(lines) if needle in line)
+    return path, lines, offset
+
+
+def _editor_uri(path, line):
+    return "vscode://file" + quote(str(path), safe="/") + f":{line}:1"
+
+
+def editor_url(step):
+    """Resolve only the same allowlisted section used by the annotated source."""
+    if step not in SOURCE:
+        return ""
+    path, _, offset = _source_position(step)
+    return _editor_uri(path, offset + 1)
+
+
 def source(step):
     if step not in SOURCE:
         return None
-    name, needle, length, title = SOURCE[step]
-    path = ROOT / name
-    lines = path.read_text().splitlines()
-    offset = next(i for i,line in enumerate(lines) if needle in line)
+    name, _, length, title = SOURCE[step]
+    path, lines, offset = _source_position(step)
     excerpt = lines[offset:offset+length]
     annotations, by_line = [], {}
     for key, title_text, description, first, last in CUES.get(step, ()):
@@ -189,6 +207,6 @@ def source(step):
     repo = repository()
     github = f"{repo['url']}/blob/{repo['sha']}/{name}#L{offset+1}" if repo.get("sha") else ""
     return {"title":title,"file":name,"start":offset+1,"lines":"\n".join(lines[offset:offset+length]),
-            "editor":"vscode://file"+quote(str(path),safe="/")+f":{offset+1}:1",
+            "editor":_editor_uri(path, offset + 1),
             "quick_open":f"{name}:{offset+1}","github":github,
             "code":code,"cues":annotations,"step":step}

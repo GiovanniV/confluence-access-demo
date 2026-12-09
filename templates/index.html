@@ -1,3 +1,4 @@
+{% from 'source_editor.html' import editor_link %}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }}</title><style>
@@ -27,7 +28,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <p>I used Flask for the presentation and Confluence for authentication and permissions. The annotated source shows the boundary: Flask routes the work, the REST client verifies the caller, and signed-in Confluence sessions show the effective access.</p>
 <div class="actions"><a class="button primary" href="{{ url_for('code_step',step='flask') }}">Start the annotated code walkthrough</a>{% if repo.url %}<a class="button external" href="{{ repo.url }}#readme" target="_blank" rel="noopener noreferrer">Read the GitHub README</a><a class="button external" href="{{ repo.url }}{% if repo.sha %}/tree/{{ repo.sha }}{% endif %}" target="_blank" rel="noopener noreferrer">Browse all source files</a>{% endif %}</div>
 <div class="quick-grid">{% for step,label,purpose,file in source_sections %}<article class="card">
-<div class="tag">{{ '%02d'|format(loop.index) }} · <code>{{ file }}</code></div><h3>{{ label }}</h3><p>{{ purpose }}</p><a href="{{ url_for('code_step',step=step) }}">Open annotated source →</a></article>{% endfor %}</div>
+<div class="tag">{{ '%02d'|format(loop.index) }} · <code>{{ file }}</code></div><h3>{{ label }}</h3><p>{{ purpose }}</p><a href="{{ url_for('code_step',step=step) }}">Open annotated source →</a>{{ editor_link(editor_url(step)) }}</article>{% endfor %}</div>
 {% if repo.url and repo.sha %}<h3>Supporting source and tests</h3><div class="actions">{% for label,path in supporting_source %}<a class="button external" href="{{ repo.url }}/{{ 'tree' if path.endswith('/') else 'blob' }}/{{ repo.sha }}/{{ path.rstrip('/') }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>{% endfor %}</div>{% endif %}
 <p class="hint">The separate <a href="#run">Terminal commands</a> section contains runnable examples. The public repository contains source and synthetic examples, not the sandbox configuration or credentials.</p>
 </section>
@@ -77,14 +78,14 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 {{ command("preview",".venv/bin/python -m flask --app app workspace-management") }}
 <p><b>Expect:</b> A five-row planned access matrix for the two spaces and the restricted page.</p>
 <p><b>Say:</b> “This is the intended policy. I’ll show the actual outcome from signed-in accounts in a moment.”</p>
-<p><a href="{{ url_for('code_step',step='group') }}">Group implementation →</a> · <a href="{{ url_for('code_step',step='roles') }}">Workspace role code →</a></p></article>
+<p><a href="{{ url_for('code_step',step='group') }}">Group implementation →</a> · <a href="{{ url_for('code_step',step='roles') }}">Workspace role code →</a></p><div class="actions">{{ editor_link(editor_url('group'), 'Open group code in VS Code') }}{{ editor_link(editor_url('roles'), 'Open role code in VS Code') }}</div></article>
 
 <article class="card"><div class="tag">03 · LIVE API READ · SANDBOX TOKEN REQUIRED</div><h3>Read the published control desk</h3>
 {{ command("refresh",".venv/bin/python -m flask --app app presenter-refresh") }}
 <p><b>Expect:</b> <code>Imported shared Confluence desk version N. No Atlassian changes made.</code> Version 2 was returned in the rehearsal; use the version the command actually returns.</p>
 <p><b>Say:</b> “This command verifies the sandbox and caller, reads the shared page from Confluence, and saves a local snapshot. It doesn’t read the private review or write to Atlassian.”</p>
 <p>Use the hidden token prompt. After a successful read, open or refresh the presenter readback. If the API read fails, skip to step 4 and do not describe an old snapshot as a new read.</p>
-<div class="actions"><a class="button primary" href="{{ url_for('presenter') }}">Open the presenter readback</a><a href="{{ url_for('code_step',step='read') }}">Show the GET and readback code →</a></div></article>
+<div class="actions"><a class="button primary" href="{{ url_for('presenter') }}">Open the presenter readback</a><a href="{{ url_for('code_step',step='read') }}">Show the GET and readback code →</a>{{ editor_link(editor_url('read')) }}</div></article>
 
 <article class="card"><div class="tag">04 · PROVE IT LIVE · SIGNED-IN CHROME</div><h3>Show the real roster, then compare Morgan and Riley</h3>
 <p><b>Expect:</b> Atlassian Admin shows four members in the refit group and no Giovanni admin account. Morgan can read CR-017; Riley sees the lock screen on that same URL and can still edit SHIFT-04.</p>
@@ -105,7 +106,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 </details>
 <details><summary>Optional offline handoff preview</summary>
 {{ command("handoff-preview",".venv/bin/python -m flask --app app inspector-handoff --event-id QA-029-01 --note 'Inspector handoff assigned to Avery; release remains on hold.'") }}
-<p>Prints a synthetic inspection update. It makes no API calls or writes. <a href="{{ url_for('code_step',step='write') }}">Show the versioned write and verification code →</a></p>
+<p>Prints a synthetic inspection update. It makes no API calls or writes. <a href="{{ url_for('code_step',step='write') }}">Show the versioned write and verification code →</a> · {{ editor_link(editor_url('write')) }}</p>
 </details>
 {% if site %}<details><summary>Sandbox provisioning commands (writes; not for the live walkthrough)</summary><p>These change the dedicated site. Keep them for a fresh exercise setup; don’t provision again over the pages used for the panel.</p>{{ command("group-command",".venv/bin/python -m flask --app app group-management --confirm-site " ~ site) }}{{ command("space-command",".venv/bin/python -m flask --app app workspace-management --confirm-site " ~ site) }}{{ command("page-command",".venv/bin/python -m flask --app app workspace-management --confirm-site " ~ site ~ " --create-page") }}</details>{% endif %}
 <p class="hint">Receipts above update automatically when the terminal records a result. Direct workspace and page links appear only after the matching resource is confirmed. The page receipt records its allowlist at publish time, not a new access test. Reload an Atlassian tab to see current server state.</p>

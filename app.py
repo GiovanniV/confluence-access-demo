@@ -50,7 +50,10 @@ def create_app():
 
     @app.context_processor
     def optional_local_brand():
-        return {"has_local_logo": (demo_console.ROOT / "static" / "oxalis-logo.svg").is_file()}
+        return {
+            "has_local_logo": (demo_console.ROOT / "static" / "oxalis-logo.svg").is_file(),
+            "editor_url": demo_console.editor_url,
+        }
 
     def story_context():
         local = demo_console.read_json(demo_console.ROOT / "config.local.json")
@@ -204,7 +207,9 @@ def create_app():
     def constellation_page():
         nav = demo_console.view()
         _, nav["story"] = story_context()
-        graph = constellation.model(nav, demo_console.repository(), request.args.get("view", "ferry"))
+        graph = constellation.model(
+            nav, demo_console.repository(), request.args.get("view", "ferry"), editor_url=demo_console.editor_url,
+        )
         return render_template("constellation.html", graph=graph, statuses=nav["items"], story=nav["story"])
 
     @app.get("/proof")
