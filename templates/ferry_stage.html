@@ -70,6 +70,7 @@ a page restriction are separate design choices.
 {{ source_location(sample) }}
 </aside>
 </div>
+{% if sample.step != 'errors' %}{% include 'engineering_evidence.html' %}{% endif %}
 </section>
 <section id="accounts" class="stage-section stage-foot"><div><p class="tag">DEMO SETUP</p><h2>Five profiles, one sandbox</h2><p>Flask provides the presentation and links. Each Chrome profile signs in to Confluence independently; Confluence makes the access decision.</p></div><div class="actions"><a class="button primary" href="{{ url_for('accounts') }}">View the five accounts →</a><a href="{{ url_for('technical_console') }}">Requirements and commands</a></div></section>
 <p class="copy-status" role="status" aria-live="polite"></p>

@@ -14,6 +14,7 @@ exposing a credential or changing the tenant.
 <dt><strong>402, 404, or 429 · Plan, endpoint, or throttling</strong></dt><dd>I check the plan entitlement or endpoint first. On throttling, I wait before rechecking current state. The client reports the status and next step without dumping authorization headers or upstream response bodies.</dd>
 <dt><strong>Invalid response or interrupted write</strong></dt><dd>I reject malformed, oversized, or unexpected responses. If a write times out, I check the live state before trying again. If a refresh fails, the last good snapshot still shows its original timestamp; it is not a new verification.</dd>
 </dl>
+<p><strong>Key point:</strong> “I identify the failing request without exposing credentials. If a write might have gone through, I check the current state before retrying.”</p>
 <p><strong>Offline terminal proof.</strong> No Confluence calls, no API token, and no live changes.</p>
 <pre><code>.venv/bin/python -m unittest discover -s tests -p test_redacted_trace.py -v</code></pre>
 <div class="actions"><a class="button primary" href="{{ url_for('code_step',step='errors') }}">Open annotated error-handling code</a> {{ source_link(source_ref('errors')) }} <a class="button" href="{{ url_for('technical_console') }}#terminal-errors">Open the terminal error rehearsal</a></div>

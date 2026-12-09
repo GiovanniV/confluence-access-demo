@@ -561,3 +561,8 @@ body.oxalis {
   border:1px solid var(--border,#c6b49a);
   border-radius:.35rem;
 }
+
+/* I separate verification from its limits so the panel can scan both before choosing a proof link. */
+.oxalis .engineering-evidence dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem 1rem}
+.oxalis .engineering-evidence dt {font-weight:750}
+.oxalis .engineering-evidence .actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}

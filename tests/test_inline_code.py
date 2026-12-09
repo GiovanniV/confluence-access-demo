@@ -171,3 +171,26 @@ class InlineCodeTests(TestCase):
             self.assertIn('Copy file and line', card)
             self.assertNotIn('Open in GitHub', card)
             self.assertNotIn('hidden', card)
+
+    def test_every_code_view_closes_with_its_own_engineering_evidence(self):
+        from app import CODE_TABS
+        names = set()
+        with app.test_client() as client:
+            for step in (*CODE_TABS, "spaces"):
+                with self.subTest(step=step):
+                    page = client.get("/code/" + step).text
+                    self.assertNotIn("GIOVANNI’S TALK TRACK", page)
+                    self.assertIn("Key point:", page)
+                    if step == "errors":
+                        panel = page.split('id="api-error-handling"', 1)[1]
+                        self.assertIn("API FAILURE HANDLING", panel)
+                    else:
+                        self.assertLess(page.index('class="split"'), page.index('id="engineering-evidence"'))
+                        panel = page.split('id="engineering-evidence"', 1)[1]
+                        self.assertIn("What I verified", panel)
+                        self.assertIn("What this does not prove", panel)
+                        with patch.object(demo_console, "repository", return_value={"url": "https://github.com/example/source", "sha": "f" * 40}):
+                            pinned = client.get("/code/" + step).text
+                            self.assertIn("/blob/" + "f" * 40 + "/tests/", pinned)
+                        names.add(panel.split('<h2 id="engineering-evidence-title">', 1)[1].split("</h2>", 1)[0])
+        self.assertEqual(len(names), len(CODE_TABS))

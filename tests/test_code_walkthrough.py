@@ -22,7 +22,7 @@ class WalkthroughTests(TestCase):
                 self.assertEqual(len(sample['cues']),3)
                 page = c.get('/code/'+step)
                 self.assertEqual(page.status_code,200)
-                self.assertIn('GIOVANNI’S TALK TRACK',page.text)
+                self.assertIn('What it does and why',page.text)
                 # I check the link target and the rendered highlight so a valid anchor cannot point at the wrong explanation.
                 for cue in sample['cues']:
                     first,last = cue['first'],cue['last']

@@ -16,7 +16,7 @@ import ast
 import json
 import re
 
-from code_walkthrough import CUES
+from code_walkthrough import CUES, ENGINEERING_EVIDENCE
 from confluence import SetupError
 from group_management import GROUP, GROUPS, pages
 from workspace_management import lookup_space, configure_spaces, SPACES
@@ -237,12 +237,13 @@ def _source_position(step):
 
 
 # I include the published commit SHA in each line link so GitHub does not silently move the target when main advances.
-def _published_source(name, line):
+def _published_source(name, line=None):
     # What this does: I build an exact file-and-line link from the verified published commit.
     # Why I chose it: That makes the source shown in the panel reproducible even after the main
     # branch moves.
     repo = repository()
-    return f"{repo['url']}/blob/{repo['sha']}/{name}#L{line}" if repo.get("sha") else ""
+    anchor = f"#L{line}" if line is not None else ""
+    return f"{repo['url']}/blob/{repo['sha']}/{name}{anchor}" if repo.get("sha") else ""
 
 
 def source_ref(step):
@@ -292,6 +293,9 @@ def source(step):
             by_line[j] = key
     code = [{"number":offset+j+1,"text":line,"cue":by_line.get(j,"")} for j,line in enumerate(excerpt)]
     github = _published_source(name, offset + 1)
+    # I pin the supporting regression-test link to the same revision as the source excerpt.
+    evidence = ENGINEERING_EVIDENCE.get(step)
+    test_url = _published_source(evidence["test_file"]) if evidence else ""
     return {"title":title,"file":name,"start":offset+1,"lines":"\n".join(excerpt),
             "quick_open":f"{name}:{offset+1}","github":github,
-            "code":code,"cues":annotations,"step":step}
+            "code":code,"cues":annotations,"step":step,"evidence":evidence,"test_url":test_url}
