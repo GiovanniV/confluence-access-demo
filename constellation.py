@@ -63,29 +63,34 @@ DESTINATIONS = {
 }
 
 
-# I use a second map for the tenant, space, and page permission layers rather than mixing them with the work chronology.
+# I lead with the assignment: sandbox, accounts and group, space policies, then a restricted page.
 ACCESS = {
     "site": ("01", "Confluence test site", "identity", (0, 2, .2),
              "One administrator and four standard demo users. Confluence checks the actual signed-in account, not the role label shown in Flask.",
              "Account identities are exercised in separate Chrome profiles.", (("Open the accounts checklist", "/accounts"), ("Check the refit team roster", "/technical#group"))),
-    "collaborative": ("02", "Collaborative Workspace", "space", (-1.95, .78, .16),
+    "roster": ("02", "Standard-user group", "identity", (2.10, 2, .10),
+               "Avery, Morgan, Riley, and Casey are members. Giovanni is the site administrator and is excluded.",
+               "The roster was checked in Atlassian Admin. A roster entry does not grant access to either space.",
+               (("User and group setup", "/technical#group"), ("Five-account live proof", "/proof"))),
+    "collaborative": ("03", "Collaborative Workspace", "space", (-1.95, .78, .16),
                       "The intended policy is Avery as space administrator, with Morgan, Riley, and Casey as read/write contributors. A separate restriction can still narrow access to a particular page.",
                       "The shared shift brief was opened in edit mode as Riley.", (("Review the workspace setup", "/technical#spaces"),)),
-    "restricted": ("03", "Restricted Workspace", "proof", (2.05, .78, .16),
+    "restricted": ("04", "Restricted Workspace", "proof", (2.05, .78, .16),
                    "Only Giovanni is the designated space administrator. The four standard accounts are intended to be read-only here.",
                    "Space policy, not proof of every account’s effective permissions.", (("Review the workspace setup", "/technical#spaces"),)),
-    "shared": ("04", "Shared refit pages", "local", (-2.77, -.56, -.2),
+    "shared": ("05", "Shared refit pages", "local", (-2.77, -.56, -.2),
                "The control desk, QA-029, and SHIFT-04 let the crew coordinate the refit without needing the commercial review.",
                "Open the source pages in Confluence when configured.", ()),
-    "private": ("05", "Private CR-017 review", "proof", (-1.28, -1.65, .1),
+    "private": ("06", "Private CR-017 review", "proof", (-1.28, -1.65, .1),
                 "CR-017 is inside the Collaborative Workspace but has its own page restriction. Morgan was the named viewer; Giovanni retained direct author edit access.",
-                "Reported live: Morgan read it; Avery, Riley, and Casey were denied using the same URL.", (("Compare the same URL by account", "/accounts"),)),
-    "register": ("06", "Acceptance register", "proof", (2.05, -1.65, -.1),
+                "Reported live: Morgan read it; Avery, Riley, and Casey were denied using the same URL.", (("Compare all five accounts on the same URL", "/proof"),)),
+    "register": ("07", "Acceptance register", "proof", (2.05, -1.65, -.1),
                  "The release remains on hold while the owner decision is open. Casey’s effective access is a separate signed-in check.",
                  "Pending live proof: Casey’s acceptance register read/no-edit check.", (("Open the live access comparison", "/proof"),)),
 }
 # These links explain the relationship between layers. They do not imply one page inherits unrestricted access from a space.
 ACCESS_EDGES = (
+    ("site", "roster", "four standard members; administrator excluded", "membership"),
     ("site", "collaborative", "create a shared space", "flow"),
     ("site", "restricted", "create an administrator-managed space", "permission"),
     ("collaborative", "shared", "crew shares operational pages", "flow"),
@@ -118,12 +123,15 @@ PRESENTER = {
     'acceptance': ('Hold acceptance', 'Giovanni · Site steward', 'Owner decision still open',
         'I kept acceptance on hold while the owner’s decision was open. The register records the disposition, not the day-to-day crew instructions.',
         'The design calls for standard users to read the register without editing it. Casey’s live read and edit controls still need a separate check.', '/constellation?view=access#register'),
-    'proof': ('Prove who sees what', 'Morgan + Riley · Separate Chrome profiles', 'One URL · Two outcomes',
+    'proof': ('Prove who sees what', 'All five accounts · Separate Chrome profiles', 'One URL · Three outcomes',
         'I used the same CR-017 address across independent browser profiles. The signed-in Confluence account was the only thing that changed.',
-        'Giovanni had Edit, Morgan could read, and Riley was denied. Riley could still open the editor for SHIFT-04.', '/constellation?view=access#private'),
+        'Giovanni had Edit, Morgan could read, and Riley, Avery, and Casey were denied. Riley could still open the editor for SHIFT-04.', '/constellation?view=access#private'),
     'site': ('Start in the sandbox', 'Giovanni · Site steward', '1 admin · 4 standard users',
         'I used a dedicated Atlassian test site with one administrator and four standard accounts. My Flask client verifies the site and caller before reading the shared control desk.',
         'The live REST request imported shared desk version 2. The browser signs in to Confluence separately.', '/technical#run'),
+    'roster': ('Verify the four-member group', 'Avery, Morgan, Riley, Casey · Standard users', 'Giovanni excluded',
+        'I separated the four project members from the site administrator. This group records the roster; the space and page policies determine access.',
+        'I verified membership in Atlassian Admin. The group REST check returned 401 in rehearsal, so the Admin roster and the API check are separate evidence.', '/technical#api-group'),
     'collaborative': ('Allow crew collaboration', 'Avery · Intended space administrator', 'Space-level policy',
         'I designed the Collaborative Workspace so the refit team could share evidence and update shift instructions. The commercial review has its own restriction.',
         'Riley opened the SHIFT-04 editor. Avery is the intended workspace lead; effective space administration is a separate check.', '/constellation?view=ferry#desk'),
@@ -144,14 +152,14 @@ PRESENTER = {
 CODE_BY_STOP = {
     "inspection": "read", "desk": "flask", "evidence": "write", "review": "page",
     "acceptance": "roles", "proof": "page", "site": "verify", "collaborative": "roles",
-    "restricted": "spaces", "shared": "read", "private": "page", "register": "roles",
+    "roster": "group", "restricted": "spaces", "shared": "read", "private": "page", "register": "roles",
 }
 
 
-def model(navigation, repo, view="ferry", *, source_ref=None):
+def model(navigation, repo, view="access", *, source_ref=None):
     """Return one presenter map; live destinations come from validated local configuration."""
-    # I use the ferry chronology by default, even if the URL contains an unrecognized view name.
-    is_access = view == "access"
+    # I open the Confluence requirements first unless the ferry extension is explicitly requested.
+    is_access = view != "ferry"
     definitions = ACCESS if is_access else NODES
     edges = ACCESS_EDGES if is_access else EDGES
     destinations = ACCESS_DESTINATIONS if is_access else DESTINATIONS
@@ -164,6 +172,9 @@ def model(navigation, repo, view="ferry", *, source_ref=None):
             for text, slug in destinations.get(key, ())
             if story.get(slug)
         ]
+        group_url = navigation.get("links", {}).get("refit_group")
+        if key == "roster" and group_url:
+            actions.append({"label": "Open the live Members tab", "url": group_url, "external": True})
         actions.extend({"label": text, "url": url, "external": False} for text, url in shortcuts)
         short, actor, artifact, narrative, detail, alternate = PRESENTER[key]
         # I keep the local explanation and, when configured, the published source location linked from the same step.
@@ -175,7 +186,9 @@ def model(navigation, repo, view="ferry", *, source_ref=None):
             source_label = ref["label"] + (" · GitHub" if ref["external"] else "")
             actions.append({"label": source_label, "url": ref["url"], "external": ref["external"]})
         # I cross-link from the story to its matching access rule, and use the terminal anchor for the sandbox setup stop.
-        actions.append({"label": "Terminal demo" if key == "site" else ("See it in the ferry story" if is_access else "See the Confluence access layer"), "url": alternate, "external": False})
+        alternate_label = {"site": "Terminal demo", "roster": "Group API commands"}.get(
+            key, "See it in the ferry story" if is_access else "See the Confluence access layer")
+        actions.append({"label": alternate_label, "url": alternate, "external": False})
         items[key] = {
             "short": short, "actor": actor, "artifact": artifact, "narrative": narrative, "detail": detail,
             "order": order, "label": label, "layer": layer, "point": point,

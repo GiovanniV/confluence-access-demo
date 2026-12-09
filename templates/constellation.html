@@ -1,23 +1,23 @@
 {# Giovanni Venegas · Design and review notes for this presentation surface. #}
-{# I use one interactive map to tell the ferry story and a second to explain where each access rule lives. Both use synthetic business data and links to the live test tenant where configured. #}
+{# I start with the original Confluence requirements, then use the ferry scenario to show why those rules matter. Both use synthetic business data and links to the live test tenant where configured. #}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ "Confluence Access Constellation" if graph.view == "access" else "Cascadia Belle Constellation" }} | Oxalis</title>
 <link rel="stylesheet" href="{{ url_for('static',filename='constellation.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='oxalis-theme.css') }}">
 </head>
 <body class="oxalis ox-map"><main>
-<nav class="map-nav" aria-label="Demo navigation"><a href="{{ url_for('index') }}">← Demo home</a><a href="{{ url_for('accounts') }}">Five accounts</a><a href="{{ url_for('code_step',step='flask') }}">Integration code</a><a href="{{ url_for('technical_console') }}">Technical setup</a><a href="{{ url_for('technical_console') }}#run">Terminal demo</a></nav>
+<nav class="map-nav" aria-label="Demo navigation"><a href="{{ url_for('index') }}">← Demo home</a><a href="{{ url_for('accounts') }}">Five accounts</a><a href="{{ url_for('proof') }}">Live proof</a><a href="{{ url_for('code_step',step='flask') }}">Integration code</a><a href="{{ url_for('technical_console') }}">Technical setup</a><a href="{{ url_for('technical_console') }}#run">Terminal demo</a></nav>
 {% set access = graph.view == "access" %}
 <header class="shell-hero map-hero">
-  <div><p class="eyebrow">BLUEWATER FERRY LINES / BW-417 / FICTIONAL CLIENT · GIOVANNI VENEGAS</p><h1>{{ "Confluence Access Constellation" if access else "Cascadia Belle Constellation" }}</h1>
-  <p class="lede">{{ "Follow one decision through the sandbox, the two spaces, and the page restriction that protects the commercial review." if access else "An unexpected refit finding puts part of the job on hold. Follow what the crew keeps doing, what Morgan reviews, and why acceptance waits." }}</p></div>
+  <div><p class="eyebrow">{{ "01 / OXALIS REQUIREMENTS · GIOVANNI VENEGAS" if access else "02 / LIVE SCENARIO · BLUEWATER FERRY LINES · FICTIONAL CLIENT" }}</p><h1>{{ "Confluence Access Constellation" if access else "Cascadia Belle Constellation" }}</h1>
+  <p class="lede">{{ "Start with the dedicated sandbox, one administrator and four standard accounts. Then check group membership, the two spaces, and the restricted page before moving to the ferry scenario." if access else "An unexpected refit finding puts part of the job on hold. Follow what the crew keeps doing, what Morgan reviews, and why acceptance waits." }}</p></div>
   <div class="map-metrics" aria-label="Key facts">{% if access %}<span><strong>05</strong> demo accounts</span><span><strong>02</strong> workspace policies</span><span><strong>01</strong> restricted review</span>{% else %}<span><strong>02</strong> QA checks passed</span><span><strong>01</strong> owner decision open</span><span><strong>HOLD</strong> changed work only</span>{% endif %}</div>
 </header>
-<nav class="view-switch" aria-label="Constellation views"><a href="{{ url_for('constellation_page', view='ferry') }}"{% if not access %} aria-current="page"{% endif %}>01 · Ferry workflow</a><a href="{{ url_for('constellation_page', view='access') }}"{% if access %} aria-current="page"{% endif %}>02 · Confluence access</a></nav>
-{# The numbered list is the accessible route through the same six stops; the canvas is not the only navigation. #}
+<nav class="view-switch" aria-label="Constellation views"><a href="{{ url_for('constellation_page', view='access') }}"{% if access %} aria-current="page"{% endif %}>01 · Confluence requirements</a><a href="{{ url_for('constellation_page', view='ferry') }}"{% if not access %} aria-current="page"{% endif %}>02 · Ferry workflow · live scenario</a></nav>
+{# The numbered list provides an accessible route through the map without using the canvas. #}
 <section class="index run-strip" aria-labelledby="stops">
-<div class="run-title"><h2 id="stops">{{ "Permission layers" if access else "Refit timeline" }}</h2><p>Six stops from discovery to sign-off.</p></div>
-<ol class="rail" aria-label="All six stops">{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><button type="button" data-step="{{ key }}"{% if loop.first %} aria-pressed="true"{% endif %}><b>{{ node.order }}</b><span>{{ node.short }}</span></button></li>{% endfor %}</ol>
+<div class="run-title"><h2 id="stops">{{ "Requirement walkthrough" if access else "Refit timeline" }}</h2><p>{{ "Sandbox → group → spaces → page access" if access else "Discovery → inspection → sign-off" }}</p></div>
+<ol class="rail rail--{{ graph.view }}" aria-label="All {{ graph.guide|length }} stops">{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><button type="button" data-step="{{ key }}"{% if loop.first %} aria-pressed="true"{% endif %}><b>{{ node.order }}</b><span>{{ node.short }}</span></button></li>{% endfor %}</ol>
 </section>
 {# The chart shows relationships. The selected-stop panel carries the decision, its evidence, and the source links. #}
 <div class="scene">
@@ -39,6 +39,13 @@
 <h3 class="actions-label">Source pages and code</h3><div id="actions" class="actions">{% for action in first.actions %}<a href="{{ action.url }}"{% if action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ action.label }}</a>{% endfor %}</div>
 </aside>
 </div>
+{# I show every identity against the same page. The labels describe the rehearsed outcomes, not a new browser check. #}
+<section class="index map-accounts" aria-labelledby="map-accounts-title">
+<h2 id="map-accounts-title">Five accounts. One Confluence page.</h2>
+<p>CR-017 outcomes from the signed-in rehearsal. Giovanni retained author Edit, so this proves one standard reader plus the author, not one account total.</p>
+<ul>{% for persona, outcome in account_checks %}<li data-role="{{ persona.id }}"><a href="{{ url_for('proof') }}#{{ persona.id }}">{{ persona.name }}</a><span>{{ "Site administrator / author" if persona.id == "giovanni" else "Standard user" }}</span><strong>{{ outcome[0] }}</strong></li>{% endfor %}</ul>
+<p><a href="{{ url_for('proof') }}">Run the five-account live proof →</a>{% if access %} · <a href="{{ url_for('constellation_page',view='ferry') }}">Next: Ferry workflow →</a>{% endif %}</p>
+</section>
 <section class="index field-guide" aria-labelledby="guide"><h2 id="guide">Project summary</h2>
 <p>{{ "I give people enough workspace access to do their jobs, then narrow access to the one record that needs it. I prove what each person can see by opening the same page in separate signed-in profiles." if access else "A refit finding doesn’t have to stop the whole job. I keep the crew moving on unaffected work while the owner reviews the changed scope and acceptance stays on hold." }}</p>
 <details><summary>Full walkthrough</summary><ol>{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><strong>{{ node.label }} · {{ node.actor }}</strong><p>{{ node.narrative }}</p><p>{{ node.detail }}</p>{% for action in node.actions %}<a href="{{ action.url }}"{% if action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ action.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ol></details>

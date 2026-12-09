@@ -15,7 +15,7 @@ class ConstellationTests(TestCase):
     def test_stage_loads_local_assets_and_six_story_steps(self):
         # I check that the assets work locally and that the graph follows the six steps I use to tell the ferry story.
         with app.test_client() as client:
-            page = client.get("/constellation")
+            page = client.get("/constellation?view=ferry")
             self.assertEqual(page.status_code, 200)
             self.assertIn("Cascadia Belle Constellation", page.text)
             self.assertIn("North Pier Shipyard", page.text)
@@ -32,7 +32,7 @@ class ConstellationTests(TestCase):
         # I provide only three confirmed destinations here. The story and the proof stop must use the same review URL, and an unconfigured stop has no external link.
         demo = "https://test-demo.atlassian.net/wiki/"
         urls = {"review": demo+"review", "shift": demo+"shift", "qa": demo+"qa"}
-        graph = constellation.model({"story": urls}, {})
+        graph = constellation.model({"story": urls}, {}, "ferry")
         for node in ("review", "proof"):
             self.assertIn(urls["review"], [a["url"] for a in graph["nodes"][node]["actions"] if a["external"]])
         self.assertIn(urls["qa"], [a["url"] for a in graph["nodes"]["inspection"]["actions"] if a["external"]])
@@ -49,7 +49,7 @@ class ConstellationTests(TestCase):
             graph = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', page.text).group(1))
         self.assertEqual(graph["view"], "access")
         self.assertEqual({(a, b) for a, b, *_ in graph["edges"]}, {
-            ("site", "collaborative"), ("site", "restricted"), ("collaborative", "shared"),
+            ("site", "roster"), ("site", "collaborative"), ("site", "restricted"), ("collaborative", "shared"),
             ("collaborative", "private"), ("restricted", "register"),
         })
         self.assertIn("Reported live", graph["nodes"]["private"]["evidence"])
@@ -61,7 +61,7 @@ class ConstellationTests(TestCase):
         graph = constellation.model({"story": {"review": url}}, {}, "access")
         self.assertEqual([a["url"] for a in graph["nodes"]["private"]["actions"] if a["external"]], [url])
         self.assertFalse(any(a["external"] for a in graph["nodes"]["register"]["actions"]))
-        self.assertEqual(constellation.model({}, {}, "unknown")["view"], "ferry")
+        self.assertEqual(constellation.model({}, {}, "unknown")["view"], "access")
 
     def test_each_stop_has_presenter_cues_and_an_annotated_code_link(self):
         # I open both maps and make sure every stop has a narrative, a practical detail, and a code link I can open during the presentation.
@@ -78,3 +78,22 @@ class ConstellationTests(TestCase):
                     self.assertTrue(all(node[k] for k in ("short", "actor", "artifact", "narrative", "detail")))
                     code = next(link["url"] for link in node["actions"] if link["label"] == "Integration code")
                     self.assertEqual(client.get(code).status_code, 200)
+
+    def test_requirement_map_is_first_and_both_maps_show_five_accounts(self):
+        with app.test_client() as client:
+            for path in ("/constellation", "/constellation?view=ferry"):
+                page = client.get(path)
+                self.assertEqual(page.status_code, 200)
+                self.assertLess(page.text.index("01 · Confluence requirements"),
+                                page.text.index("02 · Ferry workflow"))
+                graph = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', page.text).group(1))
+                if path == "/constellation":
+                    self.assertEqual(graph["view"], "access")
+                    self.assertEqual(graph["guide"][:2], ["site", "roster"])
+                    self.assertIn("Giovanni is the site administrator and is excluded.", graph["nodes"]["roster"]["explanation"])
+                for role, outcome in (("giovanni", "Can edit"), ("morgan", "Read only"),
+                                      ("riley", "Access denied"), ("avery", "Access denied"),
+                                      ("casey", "Access denied")):
+                    check = page.text.split(f'<li data-role="{role}">', 1)[1].split("</li>", 1)[0]
+                    self.assertIn(f'href="/proof#{role}"', check)
+                    self.assertIn(f"<strong>{outcome}</strong>", check)

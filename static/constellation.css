@@ -396,6 +396,24 @@ summary {
   margin:.2rem 0;
   gap:.35rem;
 }
+/* I let the extra group stop reflow without squeezing the labels at smaller widths. */
+@media(min-width:921px){.ox-map .rail--access {grid-template-columns:repeat(7,minmax(0,1fr))}}
+.ox-map .map-accounts {margin-top:.85rem}
+.ox-map .map-accounts h2 {margin:.1rem 0 .4rem}
+.ox-map .map-accounts ul {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,10.2rem),1fr));
+  gap:.55rem;
+  list-style:none;
+  padding:0;
+}
+.ox-map .map-accounts li {
+  border:1px solid var(--border);
+  padding:.6rem .7rem;
+  min-width:0;
+}
+.ox-map .map-accounts li span,.ox-map .map-accounts li strong {display:block}
+.ox-map .map-accounts li span {font-size:.82rem;color:var(--secondary)}
 .ox-map .rail button {
   display:flex;
   align-items:center;

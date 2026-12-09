@@ -280,9 +280,13 @@ def create_app():
         # I use the same model for story and integration paths so both diagrams
         # can take the audience to the same source and Confluence evidence.
         graph = constellation.model(
-            nav, demo_console.repository(), request.args.get("view", "ferry"), source_ref=demo_console.source_ref,
+            nav, demo_console.repository(), request.args.get("view", "access"), source_ref=demo_console.source_ref,
         )
-        return render_template("constellation.html", graph=graph, statuses=nav["items"], story=nav["story"])
+        # I show persona names and outcomes only; local sign-in addresses stay off the map.
+        personas = {card["id"]: card for card in ferry_demo.role_cards({})}
+        account_checks = [(personas[key], ferry_demo.REVIEW_ACCESS[key])
+                          for key in ("giovanni", "morgan", "riley", "avery", "casey")]
+        return render_template("constellation.html", graph=graph, account_checks=account_checks)
 
     # I compare author edit, named reader, and denied contributor using one URL in separate Confluence sessions.
     # The labels are expectations and observed narrative, not new results obtained by rendering this route.
