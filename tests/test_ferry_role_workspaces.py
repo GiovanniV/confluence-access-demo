@@ -62,7 +62,7 @@ class FerryRoleWorkspacesTests(TestCase):
     def test_every_role_opens_with_a_distinct_case_study_without_revealing_the_estimate(self):
         # Each role's case makes sense before the live comparison, without embedding the proposal in Flask.
         examples = {"morgan": "no Edit control", "riley": "update the shared brief",
-                    "casey": "still needs a separate live check", "avery": "effective space role",
+                    "casey": "Ask to edit this content?", "avery": "effective space role",
                     "giovanni": "Edit as its author"}
         heads = set()
         with app.test_client() as client:

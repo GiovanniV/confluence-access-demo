@@ -29,6 +29,6 @@ opens a view, not a different session.
 <div class="actions">{{ copy(live,row.primary,'Copy ' ~ sources[row.primary][2].split(' · ')[0]) }}{{ target(live,row.primary,'Open in current profile') }}{% if row.secondary != row.primary %}{{ copy(live,row.secondary,'Copy ' ~ sources[row.secondary][2].split(' · ')[0]) }}{% endif %}<a href="{{ url_for('index',code='write' if row.id=='casey' else ('roles' if row.id=='avery' else 'page')) }}#implementation">Show the integration code →</a></div>
 </article>{% endfor %}
 </div></section>
-<p class="account-note"><strong>Before calling it proven:</strong> Confirm the exact account in every profile. The reported page test had one standard reader, commercial reviewer (Morgan); site administrator (Giovanni) retains author access. Verify workspace roles and the QA inspector’s read-only acceptance access separately. This deck does not test or grant any permission.</p>
+<p class="account-note"><strong>Before calling it proven:</strong> Confirm the exact account in every profile. The reported page test had one standard reader, commercial reviewer (Morgan); site administrator (Giovanni) retains author access. The QA inspector’s acceptance-register read/no-Edit result was observed on Dec 9. The full workspace role matrix remains pending. This deck does not test or grant any permission.</p>
 <p class="copy-status" role="status" aria-live="polite"></p>
 </main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script></body></html>

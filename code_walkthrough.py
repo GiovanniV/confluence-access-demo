@@ -127,7 +127,7 @@ ENGINEERING_EVIDENCE = {
     'roles': {
         'title': 'Separate the intended policy from the live assignments',
         'takeaway': 'I compare the intended roles with the assignments Confluence returns. I apply only missing grants if explicitly requested, then read the assignments back.',
-        'verified': 'Both spaces exist. The shift brief editor (Riley) opened the shared brief in Edit. The full matrix is still pending: the live request stopped at permission-mode detection.',
+        'verified': 'Both spaces exist. In the Dec 9 page checks, the shift brief editor (Riley) opened Edit on SHIFT-04 and the QA inspector (Casey) could read but not edit the acceptance register. The live API stopped before reading assignments; the full workspace matrix is pending.',
         'action_label': 'Open workspace diagnostics',
         'action_url': '/technical#api-spaces',
         'test_file': 'tests/test_workspace_management.py',

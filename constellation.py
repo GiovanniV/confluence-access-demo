@@ -38,7 +38,7 @@ NODES = {
     "acceptance": (
         "05", "Acceptance on hold", "proof", (0, -1.12, -.20),
         "Keep the acceptance record on hold until the owner decision and matching QA evidence are available. The intended role policy is read-only for standard accounts; do not infer edit denial from a visible page link.",
-        "Live page link when configured · the QA inspector’s read/no-edit check remains a separate test.",
+        "Dec 9 page check · the QA inspector read the register and was offered a request to edit.",
         (("Restricted role setup", "/technical#spaces"),),
     ),
     "proof": (
@@ -89,8 +89,8 @@ ACCESS = {
                 "CR-017 is inside the Collaborative Workspace but has its own page restriction. The commercial reviewer (Morgan) was the named viewer; site administrator (Giovanni) retained direct author edit access.",
                 "Reported live: Commercial reviewer (Morgan) read it; workspace lead (Avery), shift brief editor (Riley), and QA inspector (Casey) were denied using the same URL.", (("Compare all five accounts on the same URL", "/proof"),)),
     "register": ("07", "Acceptance register", "proof", (2.05, -1.65, -.1),
-                 "The release remains on hold while the owner decision is open. the QA inspector’s effective access is a separate signed-in check.",
-                 "Pending live proof: the QA inspector’s acceptance register read/no-edit check.", (("Open the live access comparison", "/proof"),)),
+                 "The release remains on hold while the owner decision is open. The QA inspector could read the register.",
+                 "Dec 9 signed-in page check: the direct edit link returned to the register with “Ask to edit this content?” The full workspace matrix is pending.", (("Open the live access comparison", "/proof"),)),
 }
 # These links explain the relationship between layers. They do not imply one page inherits unrestricted access from a space.
 ACCESS_EDGES = (
@@ -126,7 +126,7 @@ PRESENTER = {
         'The same CR-017 URL opened for the commercial reviewer (Morgan) and was denied for the shift brief editor (Riley). The shift brief remained editable for the shift brief editor (Riley).', '/constellation?view=access#private'),
     'acceptance': ('Hold acceptance', 'Site administrator (Giovanni)', 'Owner decision still open',
         'I kept acceptance on hold while the owner’s decision was open. The register records the disposition, not the day-to-day crew instructions.',
-        'The design calls for standard users to read the register without editing it. the QA inspector’s live read and edit controls still need a separate check.', '/constellation?view=access#register'),
+        'The QA inspector could read the register. The direct edit link returned to the register and offered to request access.', '/constellation?view=access#register'),
     'proof': ('Prove who sees what', 'All five accounts · Separate Chrome profiles', 'One URL · Three outcomes',
         'I used the same CR-017 address across independent browser profiles. The signed-in Confluence account was the only thing that changed.',
         'The author had Edit, the commercial reviewer could read, and the other three accounts were denied. The shift brief editor (Riley) could still edit SHIFT-04.', '/constellation?view=access#private'),
@@ -148,9 +148,9 @@ PRESENTER = {
     'private': ('Restrict just CR-017', 'Commercial reviewer (Morgan) and review author (Giovanni)', 'Page-level restriction',
         'I narrowed access on CR-017 without locking down the whole Collaborative Workspace.',
         'The commercial reviewer (Morgan) was the only standard reader in the live test. Site administrator (Giovanni) retained author Edit; workspace lead (Avery), shift brief editor (Riley), and QA inspector (Casey) were denied.', '/constellation?view=ferry#proof'),
-    'register': ('Verify read without edit', 'QA inspector (Casey) · Standard user', 'Separate check · Pending',
+    'register': ('Verify read without edit', 'QA inspector (Casey) · Standard user', 'Dec 9 page check · Read only observed',
         'I separated acceptance from the crew’s editable work. The owner’s open decision keeps the release on hold.',
-        'The intended result for QA inspector (Casey) is read without Edit. That remains a separate signed-in check, not an assumption based on a visible link.', '/constellation?view=ferry#acceptance'),
+        'The QA inspector read the hold decision. The direct edit link returned to the register with “Ask to edit this content?”', '/constellation?view=ferry#acceptance'),
 }
 # What this does: pair every ferry stop with a question, owner, decision, and proof.
 # Why I chose it: permissions are easier to explain after the panel knows what decision
@@ -184,7 +184,7 @@ FERRY_DECISIONS = {
         "question": "Is there enough evidence to release the changed scope?",
         "owner": "The workspace lead (Avery) routes the owner’s disposition · Site administrator (Giovanni) stewards the register",
         "decision": "Keep acceptance on hold until the owner records a decision and the outstanding QA handoff is resolved. A passed check on its own does not authorize release.",
-        "show": "Open the acceptance register and show the hold. the QA inspector’s ability to read it without Edit still needs its own live check.",
+        "show": "Open the acceptance register as the QA inspector. Show the hold decision, then the request-to-edit message from the direct edit link. The full workspace matrix remains pending.",
     },
     "proof": {
         "question": "Does Confluence enforce different outcomes on the exact same review?",

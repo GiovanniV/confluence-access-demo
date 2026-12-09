@@ -134,23 +134,23 @@ WORKSPACES = {
         "proof": "Show the lock screen on CR-017 while signed in as shift brief editor (Riley). Then return to SHIFT-04 and show Edit without changing it during the access test.",
         "code": "page",
     },
-    # I separate inspection evidence from the controlled register and keep the read-only check marked pending.
+    # I separate inspection evidence from the controlled register and keep the observed page check separate from space-role verification.
     "casey": {
         "desk": "Inspection and evidence desk", "focus": 'Inspection evidence and acceptance',
         "status": "2 passed · 1 open", "case": "QA-029",
-        "context": 'The qa inspector (Casey) found that the mounting points didn’t match the drawings. Two inspection checks passed, but one handoff remains open.',
+        "context": 'The QA inspector (Casey) found that the mounting points didn’t match the drawings. Two inspection checks passed, but one handoff remains open.',
         "case_study": {
             'title': 'Keep the inspection evidence clear without closing acceptance early',
-            'work': 'The qa inspector (Casey) records the finding and the passed checks in QA-029, then flags what still needs to be resolved before the changed work can be accepted.',
-            'access': 'QA-029 is the shared inspection record for the QA inspector. The acceptance register is intended to be read-only for QA inspector (Casey); that still needs a separate live check.',
+            'work': 'The QA inspector (Casey) records the finding and the passed checks in QA-029, then flags what still needs to be resolved before the changed work can be accepted.',
+            'access': 'QA-029 is the shared inspection record. On Dec 9 the QA inspector read the hold decision on the acceptance register. The direct edit link returned to the register with “Ask to edit this content?”',
             'limit': 'CR-017 is locked for QA inspector (Casey). Reporting the inspection findings does not give the inspector access to pricing or authority to release the work.',
         },
         "summary": 'Two checks passed. The owner’s decision is still open, so the evidence supports a partial hold rather than acceptance.',
         "tasks": (
             ('QA-029 · Inspector evidence', 'qa', 'Open QA-029', 'The inspection record keeps the passed checks and the unresolved handoff together so the next decision has a clear basis.', 'Shared workspace · contributor access expected'),
-            ('Owner acceptance register', 'acceptance', 'Open the acceptance register', 'This register records the owner’s disposition separately from the editable inspection record.', 'Read only expected · live Edit check pending'),
+            ('Owner acceptance register', 'acceptance', 'Open the acceptance register', 'This register records the owner’s disposition separately from the editable inspection record.', 'Read only observed · Dec 9 signed-in page check'),
         ),
-        "proof": "Confirm QA inspector (Casey) can read the acceptance register and has no Edit control before presenting that as proven. The CRM-style writeback is separate and requires the QA inspector’s own scoped token.",
+        "proof": "Show the QA inspector’s read-only register and the request-to-edit result from the direct edit link. The CRM-style writeback is separate and requires the QA inspector’s own scoped token.",
         "code": "write",
     },
     # I show workspace coordination separately from the commercial reviewer’s direct page grant.

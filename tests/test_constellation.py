@@ -30,7 +30,7 @@ class ConstellationTests(TestCase):
         graph = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', page.text).group(1))
         self.assertEqual(graph["guide"], ["inspection","desk","evidence","review","acceptance","proof"])
         self.assertIn("/accounts", [a["url"] for a in graph["nodes"]["proof"]["actions"]])
-        self.assertIn("QA inspector’s read/no-edit check", graph["nodes"]["acceptance"]["evidence"])
+        self.assertIn("the QA inspector read the register", graph["nodes"]["acceptance"]["evidence"])
 
     def test_live_links_are_configured_and_proof_reuses_the_review_url(self):
         # I provide only three confirmed destinations here. The story and the proof stop must use the same review URL, and an unconfigured stop has no external link.
@@ -57,7 +57,7 @@ class ConstellationTests(TestCase):
             ("collaborative", "private"), ("restricted", "register"),
         })
         self.assertIn("Reported live", graph["nodes"]["private"]["evidence"])
-        self.assertIn("Pending live proof", graph["nodes"]["register"]["evidence"])
+        self.assertIn("Dec 9 signed-in page check", graph["nodes"]["register"]["evidence"])
 
     def test_access_links_use_local_configuration(self):
         # I supply just the review path so the test catches any fabricated register link or accidental fallback to the wrong graph.
@@ -118,7 +118,7 @@ class ConstellationTests(TestCase):
         for role, responsibility in constellation.FERRY_RESPONSIBILITIES.items():
             card = page.split(f'<li data-role="{role}">', 1)[1].split("</li>", 1)[0]
             self.assertIn(responsibility, card)
-        self.assertIn("still needs its own live check", graph["nodes"]["acceptance"]["decision"]["show"])
+        self.assertIn("The full workspace matrix remains pending", graph["nodes"]["acceptance"]["decision"]["show"])
 
     def test_case_study_precedes_the_ferry_walkthrough_and_stays_off_requirements(self):
         # I show the same brief before the map and the presenter handoff without changing the required first view.
@@ -153,5 +153,5 @@ class ConstellationTests(TestCase):
             self.assertEqual(case.count(f"<dt>{label}</dt>"), 5)
         for href in ("/code/verify", "/technical#api-users", "/code/group", "/code/roles", "/code/page", "/proof"):
             self.assertIn(f'href="{href}"', case)
-        for boundary in ("returned 401", "full role matrix is still open", "not one account total"):
+        for boundary in ("returned 401", "full workspace role matrix is still open", "Ask to edit this content?", "not one account total"):
             self.assertIn(boundary, case)
