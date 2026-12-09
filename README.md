@@ -69,24 +69,35 @@ The last command previews without calling the API. To intentionally send the inv
 
 ## Attribution
 
-**Giovanni Venegas · Technical direction, design, and presentation**
+**Giovanni Venegas · Project lead, solution design, and review**
 
-I led this exercise step by step. I broke the requirements into checkpoints,
-chose a local Flask app that calls Confluence directly, and guided the changes
-as the demo came together. Here are the decisions I made and what they changed:
+I designed and led this exercise from setup through the presentation. I worked
+through the requirements step by step, reviewed each iteration, and directed
+the changes until the demo could show not just how access was configured, but
+how to verify it.
 
-| My contribution | What changed and why |
-| --- | --- |
-| **Keep the architecture simple.** I chose Flask in VS Code against a dedicated test site, without a separate API service or hosted demo. | One local app gives me a clear path from a terminal command to Confluence, and keeps production out of the exercise. |
-| **Make the access rules easy to demonstrate.** I directed the five-account setup, kept the administrator separate from the four standard users, and added named test personas. | The demo now shows who can administer a space, who can contribute, and who can read. Morgan and Riley give me a clear allowed-versus-denied check against the same page URL. |
-| **Show how the pieces connect.** I asked for a separate interactive constellation, inspired by a visualization I used in earlier modernization work. | I can walk from Flask through the REST calls and permissions to the page, with direct links to the code and admin views. |
-| **Explain the code in context.** I asked for first-person notes beside the source and highlights that jump to the relevant lines. | I can show what a safeguard does, why we used it, and what evidence would confirm it in a live run. |
+- **Architecture:** I chose Flask in VS Code, running locally and calling
+  Confluence directly. I wanted to show the full path from a terminal command
+  to a change in Atlassian without adding another service or a hosted demo.
+- **Credential handling:** I oversaw how the API keys were handled. I kept
+  their intended use limited to the dedicated test site and steered the
+  implementation toward hidden terminal input, with no tokens in the source,
+  public repo, or presentation.
+- **Access design and verification:** I worked through the five test accounts
+  and directed how the administrator and standard users would be shown. I
+  added personas and shaped the proof around a simple comparison: use the same
+  page URL as Morgan and Riley, then show space administration separately.
+- **Presentation design:** I brought in the constellation idea from earlier
+  modernization work and directed the move from a static walkthrough to an
+  interactive map. I then asked for clickable source highlights and notes
+  alongside the code so I could explain each decision at the line that
+  implements it.
 
-**Implementation support:** I used ChatGPT to draft and revise the Python and
-Flask implementation, frontend, test suite, and documentation as I directed
-the work. The automated tests check the local implementation. The live
-Confluence permission checks are separate and should be demonstrated in
-signed-in sessions.
+**Implementation:** I used ChatGPT to turn my direction and review feedback
+into changes to the Flask app, Confluence client, interface, automated tests,
+and documentation. I led the decisions and reviewed the work as it evolved.
+The local tests exercise the implementation; live permission results are
+verified separately in signed-in Confluence sessions.
 
 ## 2.2 · Group management
 
