@@ -85,3 +85,6 @@
 .ferry .home-extension{border-top:3px solid #a84200;padding-top:1.4rem}
 .ferry .home-extension>.stage-steps{margin-top:1rem}
 .ferry .business-rule{display:flex;align-items:center;gap:.35rem 1rem;flex-wrap:wrap;border:1px solid var(--border);border-left:4px solid #a84200;padding:.62rem .8rem;margin:.85rem 0;background:var(--wash);color:var(--ink)}
+
+.ferry .home-next{display:flex;align-items:center;justify-content:space-between;gap:.55rem 1rem;flex-wrap:wrap;background:var(--wash);border:1px solid var(--border);padding:.68rem .85rem;margin:1rem 0 .1rem}
+.ferry .home-next p{margin:0;max-width:65ch}

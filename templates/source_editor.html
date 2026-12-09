@@ -1,6 +1,6 @@
 {% macro editor_helper(sample) -%}
 <div class="editor-helper">
-<p><strong>VS Code Quick Open</strong> · Open the project folder in VS Code, press <kbd>⌘P</kbd> on Mac (<kbd>Ctrl+P</kbd> elsewhere), paste the location, then press Enter.</p>
+<p><strong>VS Code editor only:</strong> this file location is not a terminal command. With the project open, click inside the VS Code editor, press <kbd>⌘P</kbd> on Mac (<kbd>Ctrl+P</kbd> elsewhere), then paste into the Quick Open box at the top and press Enter.</p>
 <div class="editor-location"><input aria-label="VS Code file and line" type="text" size="25" readonly value="{{ sample.quick_open }}"><button type="button" data-editor-copy>Copy file and line</button></div>
 <p role="status" aria-live="polite"></p>
 </div>
