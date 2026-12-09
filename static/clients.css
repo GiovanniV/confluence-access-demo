@@ -1,26 +1,100 @@
 /* Giovanni Venegas · Design notes. I use the same typography, navigation and evidence cards for the optional client examples. These visual states do not confer access. */
-.ox-clients{margin:0}
-.ox-clients *{box-sizing:border-box}
-.ox-clients main{margin:auto}
-.ox-clients nav{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem;margin:.5rem 0 1.2rem}
+.ox-clients {
+  margin:0;
+}
+.ox-clients * {
+  box-sizing:border-box;
+}
+.ox-clients main {
+  margin:auto;
+}
+.ox-clients nav {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.7rem 1.2rem;
+  margin:.5rem 0 1.2rem;
+}
 /* I color separate case types without changing their layout or meaning. */
-.ox-clients .client-hero{--beam:#9ac7e3;position:relative;padding:clamp(1.5rem,5vw,4.2rem);border-radius:.8rem;border-top:4px solid var(--beam);background:radial-gradient(ellipse at 94% 10%,#234965,transparent 60%),#14263a}
-.ox-clients .client-hero[data-scenario=insurance]{--beam:#8dc6aa;background:radial-gradient(ellipse at 94% 10%,#285446,transparent 60%),#142923}
-.ox-clients .client-hero[data-scenario=public-sector]{--beam:#99c7f3;background:radial-gradient(ellipse at 94% 10%,#31466c,transparent 60%),#19253c}
-.ox-clients .client-hero :is(h1,p){color:#f1f7fc}
-.ox-clients .client-hero .tag{color:var(--beam)}
-.ox-clients .client-headline{font-size:clamp(1.18rem,2.2vw,1.7rem);margin:.35rem 0}
+.ox-clients .client-hero {
+  --beam:#9ac7e3;
+  position:relative;
+  padding:clamp(1.5rem,5vw,4.2rem);
+  border-radius:.8rem;
+  border-top:4px solid var(--beam);
+  background:radial-gradient(ellipse at 94% 10%,#234965,transparent 60%),#14263a;
+}
+.ox-clients .client-hero[data-scenario=insurance] {
+  --beam:#8dc6aa;
+  background:radial-gradient(ellipse at 94% 10%,#285446,transparent 60%),#142923;
+}
+.ox-clients .client-hero[data-scenario=public-sector] {
+  --beam:#99c7f3;
+  background:radial-gradient(ellipse at 94% 10%,#31466c,transparent 60%),#19253c;
+}
+.ox-clients .client-hero :is(h1,p) {
+  color:#f1f7fc;
+}
+.ox-clients .client-hero .tag {
+  color:var(--beam);
+}
+.ox-clients .client-headline {
+  font-size:clamp(1.18rem,2.2vw,1.7rem);
+  margin:.35rem 0;
+}
 /* I make the simulation disclosure visible before the persona selector. */
-.ox-clients .disclosure{padding:.8rem 1rem;background:var(--lilac);border-radius:.55rem}
-.ox-clients .choices a{padding:.45rem .7rem;border:1px solid var(--border);border-radius:.45rem;background:white;text-decoration:none}
-.ox-clients .choices a[aria-current]{background:var(--grape);color:white;border-color:var(--grape)}
-.ox-clients .choices small{display:block}
+.ox-clients .disclosure {
+  padding:.8rem 1rem;
+  background:var(--lilac);
+  border-radius:.55rem;
+}
+.ox-clients .choices a {
+  padding:.45rem .7rem;
+  border:1px solid var(--border);
+  border-radius:.45rem;
+  background:white;
+  text-decoration:none;
+}
+/* I flag the active fictional scenario or persona visually without implying an identity has changed. */
+.ox-clients .choices a[aria-current] {
+  background:var(--grape);
+  color:white;
+  border-color:var(--grape);
+}
+.ox-clients .choices small {
+  display:block;
+}
 /* I let scenario cards reflow instead of forcing horizontal scrolling. */
-.ox-clients .client-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem}
-.ox-clients .client-grid section{padding:1rem 1.4rem;background:white;border:1px solid var(--border);border-radius:.7rem}
-.ox-clients footer{margin-top:1.25rem}
-.ox-clients footer span{display:block;margin-top:.3rem}
+.ox-clients .client-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));
+  gap:1rem;
+}
+/* I keep each simulated work area in a distinct card so role behavior can be compared without reading another case. */
+.ox-clients .client-grid section {
+  padding:1rem 1.4rem;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:.7rem;
+}
+.ox-clients footer {
+  margin-top:1.25rem;
+}
+.ox-clients footer span {
+  display:block;
+  margin-top:.3rem;
+}
 
-.ox-clients .client-hero[data-scenario]{color:var(--ink);background:var(--wash);border:1px solid var(--border);border-top:3px solid #f66b10;border-radius:0}
-.ox-clients .client-hero[data-scenario] :is(h1,p){color:var(--ink)}
-.ox-clients .client-hero[data-scenario] .tag{color:var(--ink)}
+.ox-clients .client-hero[data-scenario] {
+  color:var(--ink);
+  background:var(--wash);
+  border:1px solid var(--border);
+  border-top:3px solid #f66b10;
+  border-radius:0;
+}
+.ox-clients .client-hero[data-scenario] :is(h1,p) {
+  color:var(--ink);
+}
+.ox-clients .client-hero[data-scenario] .tag {
+  color:var(--ink);
+}

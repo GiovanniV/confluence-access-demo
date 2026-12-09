@@ -29,6 +29,7 @@
 </section>
 <aside class="inspector" aria-label="Selected stop">
 {% set first=graph.nodes[graph.guide[0]] %}
+{# I expose progress as a native progress element alongside the selected step. This keeps the state available without reading the canvas. #}
 <div class="inspector-top"><span class="eyebrow" id="step">STOP {{ first.order }} / {{ "%02d"|format(graph.guide|length) }}</span><progress id="route-progress" aria-label="Walkthrough progress" value="1" max="{{ graph.guide|length }}"></progress></div>
 <h2 id="heading" aria-live="polite">{{ first.label }}</h2>
 <p class="stop-actor" id="actor">{{ first.actor }}</p><p class="stop-tag" id="artifact">{{ first.artifact }}</p>

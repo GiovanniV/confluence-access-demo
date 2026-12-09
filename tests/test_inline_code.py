@@ -10,6 +10,8 @@ import demo_console
 
 class InlineCodeTests(TestCase):
     def test_story_links_to_live_source_without_exposing_settings(self):
+        # I check inline evidence on the real home route and probe the allowlist with a private
+        # path.
         with app.test_client() as client:
             for key, phrase in (("flask","presenter_evidence.snapshot"),("read","body-format=storage"),
                                 ("write","observed_version"),("roles","role-assignments"),("page","Staging reader list")):
@@ -24,6 +26,8 @@ class InlineCodeTests(TestCase):
             self.assertEqual(client.get("/code/config.local.json").status_code,404)
 
     def test_home_mast_connects_the_code_and_setup_views(self):
+        # I begin from the homepage header and make sure every code tab keeps setup and
+        # highlighted lines navigable.
         with app.test_client() as client:
             home = client.get("/").text.split('<header class="stage-hero">', 1)[0]
             self.assertIn('href="/code/flask">Integration code</a>', home)
@@ -50,6 +54,8 @@ class InlineCodeTests(TestCase):
             self.assertIn('id="run"', setup)
 
     def test_requirements_precede_the_shipyard_extension(self):
+        # I keep the required exercise before the ferry extension and flag what still needs live
+        # verification.
         with app.test_client() as client:
             page = client.get("/").text
         self.assertLess(page.index('id="requirements"'), page.index('id="run"'))
@@ -61,6 +67,8 @@ class InlineCodeTests(TestCase):
         self.assertIn("Casey’s no-Edit check still need live verification", baseline)
 
     def test_source_locations_match_annotated_source(self):
+        # I follow links from every presentation entry point without exposing presenter controls
+        # on standard-user desks.
         with app.test_client() as client:
             for path, steps in {
                 "/": ("verify", "group", "roles", "page", "read"),
@@ -79,6 +87,8 @@ class InlineCodeTests(TestCase):
             self.assertIsNone(demo_console.source_ref("../config.local.json"))
 
     def test_requirements_link_to_the_corresponding_copyable_commands(self):
+        # I check the copyable command at the exact anchor from each requirement, not just
+        # elsewhere on the page.
         with app.test_client() as client:
             home = client.get("/").text
             setup = client.get("/technical").text
@@ -97,6 +107,8 @@ class InlineCodeTests(TestCase):
         self.assertIn("revealCommandTarget", setup)
 
     def test_source_locations_open_pinned_github_when_configured(self):
+        # I provide a synthetic commit to exercise GitHub line links, then remove it to prove the
+        # local fallback still works.
         with patch.object(demo_console, "repository", return_value={"url": "https://github.com/example/source", "sha": "a" * 40}):
             with app.test_client() as client:
                 ref = demo_console.source_ref("page")

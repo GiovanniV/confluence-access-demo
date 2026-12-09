@@ -12,6 +12,8 @@ from ferry_demo import story_links
 
 class FerryDemoTests(TestCase):
     def test_story_links_are_space_and_host_bound(self):
+        # I include a valid collaborative path, an off-site URL, and an acceptance page in the
+        # wrong space to exercise each rule.
         data={"pilot_review_path":"/wiki/spaces/OXCOLLAB/pages/10",
               "pilot_qa_path":"https://attacker.test/path",
               "pilot_acceptance_path":"/wiki/spaces/OXCOLLAB/pages/13"}
@@ -20,6 +22,8 @@ class FerryDemoTests(TestCase):
         self.assertEqual(story_links(data,"attacker.test"),{})
 
     def test_five_visible_emails_only_in_test_deck(self):
+        # I use synthetic addresses to confirm login hints appear only in the account deck rather
+        # than on the homepage.
         addresses={r:r+"@example.test" for r in ("morgan","riley","casey","avery","giovanni")}
         cfg={"presenter_login_emails":addresses,"pilot_review_path":"/wiki/spaces/OXCOLLAB/pages/10"}
         with patch.object(demo_console,"tenant",return_value=("sandbox.atlassian.net","")),patch.object(demo_console,"read_json",return_value=cfg):

@@ -11,6 +11,8 @@ import demo_console as dc
 
 class ProofTests(TestCase):
     def test_proof_deep_links_without_faking_publication(self):
+        # I remove the sandbox configuration to prove the walkthrough stays useful without
+        # manufacturing a publication or access result.
         with patch.object(dc,"read_json",return_value={}), patch.object(dc,"tenant",return_value=("", "")):
             response = app.test_client().get("/proof")
         self.assertEqual(response.status_code,200)
@@ -22,6 +24,8 @@ class ProofTests(TestCase):
         self.assertEqual(response.headers["Cache-Control"],"no-store")
 
     def test_one_canonical_url_when_recorded(self):
+        # I keep one canonical Confluence URL when changing between five roles so the comparison
+        # tests identity, not different content.
         url="https://test-demo.atlassian.net/wiki/spaces/OXCOLLAB/pages/123"
         with patch.object(dc,"read_json",return_value={"pilot_review_path":"/wiki/spaces/OXCOLLAB/pages/123"}), patch.object(dc,"tenant",return_value=("test-demo.atlassian.net", "")):
             html=app.test_client().get("/proof").text
@@ -33,6 +37,8 @@ class ProofTests(TestCase):
         self.assertEqual(html.count(f'href="{url}"'),1)
 
     def test_github_source_is_pinned_and_input_is_validated(self):
+        # I require a repository slug and immutable commit, rejecting both an external URL and a
+        # moving branch.
         with patch.object(dc,"read_json",return_value={"github_repo":"demo-owner/oxalis-source","github_commit":"a"*40}):
             sample = dc.source("page")
             uri = sample["github"]

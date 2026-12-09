@@ -17,6 +17,7 @@
 {# These cards state the expected author, reviewer, and denied-user outcomes. The result is visible in Confluence, not calculated in this template. #}
 <section class="stage-section" aria-label="Live access comparison">
 <div class="stage-steps">
+{# The same URL appears once at the top. The three cards provide the expected outcomes and launch the corresponding role views for the separate sessions. #}
 {% for id,order,outcome,show in sequence %}
 {% set role = accounts[id] %}
 <article id="{{ id }}"><p class="tag">{{ order }} / {{ outcome }}</p><h2>{{ role.name }}</h2>

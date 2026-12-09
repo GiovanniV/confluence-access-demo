@@ -52,6 +52,10 @@ SUPPORTING_SOURCE = (
     ("Live comparison view", "templates/proof.html"),
     ("Flask home template", "templates/ferry_stage.html"),
     ("Technical command template", "templates/index.html"),
+    ("Control desk scenario", "docs/ferry-refit/01-control-desk.md"),
+    ("Control desk presentation template", "templates/presentation.html"),
+    ("Control desk REST integration", "presenter_evidence.py"),
+    ("Presentation theme", "static/oxalis-theme.css"),
     ("Source evidence template", "templates/code.html"),
     ("Constellation template", "templates/constellation.html"),
     ("Constellation styling", "static/constellation.css"),
@@ -68,6 +72,7 @@ SUPPORTING_SOURCE = (
 def create_app():
     app = Flask(__name__)
 
+    # ── Presenter routes: page navigation without tenant credentials ──────────
     # I keep the publisher-owned repository links reusable across the templates.
     # The optional brand image is not required for a fresh checkout.
     @app.context_processor
@@ -92,6 +97,8 @@ def create_app():
         # I fall back to the shared readback instead of accepting arbitrary source-selection values.
         if selected not in CODE_TABS:
             selected = "read"
+        # I keep administration links separate from the story links so the original
+        # exercise and the follow-on shipyard example are easy to tell apart.
         admin_links = demo_console.view()["links"]
         return render_template("ferry_stage.html", live=live, admin_links=admin_links,
                                code_tabs=CODE_TABS, sample=demo_console.source(selected))
@@ -101,6 +108,8 @@ def create_app():
     @app.get("/accounts")
     def accounts():
         local, live = story_context()
+        # I build the roster from locally configured accounts and leave the GitHub
+        # source independent of whichever sandbox identities are in use.
         response = app.make_response(render_template("ferry_accounts.html", live=live,
             roles=ferry_demo.role_cards(local), sources=ferry_demo.SOURCES))
         response.headers["Cache-Control"] = "no-store"
@@ -109,18 +118,21 @@ def create_app():
     # I give each persona its own work queue; no role here grants rights in the Atlassian tenant.
     @app.get("/accounts/<role>")
     def role_workspace(role):
+        # I reject an unknown persona instead of manufacturing a workspace or inferring access.
         if role not in ferry_demo.WORKSPACES:
             abort(404)
         local, live = story_context()
         card = next(row for row in ferry_demo.role_cards(local) if row["id"] == role)
         # The links below add useful navigation around the published artifacts without fetching their bodies.
         site, org = demo_console.tenant()
+        # I derive the space overview from the configured desk; it is a navigation shortcut.
         if live.get("desk"):
             live["collaborative_space"] = live["desk"].rsplit("/pages/", 1)[0]+"/overview"
         admin_url = demo_console.links(site, org).get("users")
         if admin_url:
             live["admin"] = admin_url
         workspace = ferry_demo.WORKSPACES[role]
+        # I reserve the full walkthrough for the presenter layout. This URL does not authenticate anyone.
         is_presenter = role == "giovanni"
         # I show only a persona’s relevant work links for clarity. This filtering is presentation, not access control.
         # Every persona receives the identical commercial review URL for the signed-in comparison.
@@ -135,6 +147,8 @@ def create_app():
     # I collect prerequisites, commands, expected access, receipts, and source links without invoking a live API on page load.
     @app.get("/technical")
     def technical_console():
+        # I resolve the source filename alongside its annotated example so I can move
+        # from a setup claim to the code that implements it during the walkthrough.
         source_sections = [(step, name, purpose, demo_console.SOURCE[step][0])
                            for step, name, purpose in TECHNICAL_SOURCE]
         return render_template(
@@ -150,6 +164,8 @@ def create_app():
     def presenter():
         local = demo_console.read_json(demo_console.ROOT / "config.local.json")
         site = demo_console.tenant()[0]
+        # The desk, inspection, and shift links go to Confluence; the evidence
+        # passed to the template is only the shared desk’s bounded local excerpt.
         response = app.make_response(render_template("presentation.html",
             desk=release_scenario.playbook_link(local, site),
             review=release_scenario.review_link(local, site),
@@ -159,6 +175,7 @@ def create_app():
         response.headers["Cache-Control"] = "no-store"
         return response
 
+    # ── Shared control desk: a deliberate write and a separate readback ───────
     # I keep the inspector workflow on the CLI so visiting a page can never write to Confluence.
     # Preview is the default; a live run needs the exact site and Casey’s own credential.
     @app.cli.command("inspector-handoff")
@@ -168,6 +185,7 @@ def create_app():
     def inspector_handoff(event_id, note, confirm_site):
         """Version and verify an update to the shared desk as Casey, never as admin."""
         try:
+            # No hostname means rehearsal: no token, account lookup, or network call.
             if not confirm_site:
                 click.echo(f"Offline preview only · {event_id} · Casey · Shared control desk: {note}")
                 return
@@ -178,8 +196,11 @@ def create_app():
             accounts = roster(config.admin_account_id)
             # I bind the expected caller to the configured inspector, so the admin identity cannot stand in for this proof.
             casey = replace(config, admin_account_id=accounts["user-4"], admin_email=config.standard_emails[3])
+            # I prompt for this identity’s token in the terminal rather than reusing
+            # an administrator token from the environment or passing a token through Flask.
             token = click.prompt("Casey’s scoped Confluence API token", hide_input=True)
             local = demo_console.read_json(demo_console.ROOT / "config.local.json")
+            # The live update is not announced until its event and version are read back.
             version = presenter_evidence.write_inspector_event(Confluence(casey, token), local, event_id, note)
             click.echo(f"Verified {event_id} on the live shared desk, version {version}.")
         except SetupError as exc:
@@ -193,11 +214,13 @@ def create_app():
             config = Config.load()
             local = demo_console.read_json(demo_console.ROOT / "config.local.json")
             token = os.environ.get("ATLASSIAN_API_TOKEN") or click.prompt("Atlassian test-site API token", hide_input=True)
+            # This reads the published desk; only the local snapshot is updated.
             data = presenter_evidence.refresh(Confluence(config, token), local)
             click.echo(f"Imported shared Confluence desk version {data['version']}. No Atlassian changes made.")
         except (SetupError, OSError) as exc:
             raise click.ClickException(str(exc) if isinstance(exc, SetupError) else "Could not save the local readback.")
 
+    # ── Scenario navigation and source evidence ──────────────────────────────
     # This is a fictional dry run. I allowlist both artifact and role so the query cannot expand the data surface.
     @app.get("/release-scenario")
     @app.get("/release-scenario/<artifact>")
@@ -205,6 +228,7 @@ def create_app():
         role = request.args.get("as", "riley")
         if artifact not in release_scenario.ARTIFACTS or role not in release_scenario.ROLES:
             abort(404)
+        # I show synthetic artifact data separately from its real playbook link.
         return render_template("release_scenario.html", docs=release_scenario.ARTIFACTS,
                                roles=release_scenario.ROLES, artifact=artifact, role=role,
                                view=release_scenario.present(artifact, role),
@@ -251,6 +275,8 @@ def create_app():
     def constellation_page():
         nav = demo_console.view()
         _, nav["story"] = story_context()
+        # I use the same model for story and integration paths so both diagrams
+        # can take the audience to the same source and Confluence evidence.
         graph = constellation.model(
             nav, demo_console.repository(), request.args.get("view", "ferry"), source_ref=demo_console.source_ref,
         )
@@ -262,6 +288,8 @@ def create_app():
     def proof():
         local, live = story_context()
         accounts = {role["id"]: role for role in ferry_demo.role_cards(local)}
+        # These three outcomes show that being able to contribute to a shared space
+        # does not automatically let that account see the commercial proposal.
         sequence = (
             ("giovanni", "01", "EDIT", "Open the review and point to Edit. You don’t need to modify the page."),
             ("morgan", "02", "READ ONLY", "Show the proposal and embedded diagram. Confirm there’s no Edit control."),
@@ -274,11 +302,13 @@ def create_app():
     # I expose only explicitly selected project functions; a request cannot ask for arbitrary files.
     @app.get("/code/<step>")
     def code_step(step):
+        # Only a known excerpt key resolves to a filename and source link.
         sample = demo_console.source(step)
         if not sample:
             abort(404)
         return render_template("code.html", sample=sample, code_tabs=CODE_TABS)
 
+    # ── Terminal walkthrough: evidence, identity, groups, spaces, and page ────
     # I collect current REST evidence as a separate CLI operation and save a local receipt rather than modifying Atlassian.
     @app.cli.command("demo-refresh")
     def demo_refresh():
@@ -288,6 +318,7 @@ def create_app():
             mapping = roster(config.admin_account_id)
             token = os.environ.get("ATLASSIAN_API_TOKEN") or click.prompt("Atlassian test-site API token", hide_input=True)
             result = demo_console.refresh(Confluence(config, token), mapping)
+            # I print per-check states so a partial readback is not mistaken for a pass.
             for name, row in result.items():
                 click.echo(f"{name}: {row['state']}")
             click.echo("Updated the dashboard with this readback. No Atlassian changes made.")
@@ -301,6 +332,8 @@ def create_app():
             config = Config.load()
             token = os.environ.get("ATLASSIAN_API_TOKEN") or click.prompt("Atlassian test-site API token", hide_input=True)
             result = Confluence(config, token).verify()
+            # I stop at identity here: a successful API request says nothing by itself
+            # about group, space, or page permissions.
             click.echo(f"Verified {result['site']} and the expected account identity.")
             click.echo("Confirm administrator privileges in Atlassian Admin separately.")
         except SetupError as exc:
@@ -315,6 +348,8 @@ def create_app():
             client.verify()
             client.config.require_standard_users()
             emails = (client.config.admin_email, *client.config.standard_emails)
+            # The email addresses are needed for lookup, but I show stable exercise
+            # slot labels to keep the terminal evidence usable on a shared screen.
             states = client.status(emails)
             for label, email in zip(LABELS, emails):
                 click.echo(f"{label}: {states[email]}")
@@ -334,6 +369,8 @@ def create_app():
             config = Config.load()
             if confirm_site != config.site:
                 raise SetupError("Confirmation must match the exact dedicated site hostname.")
+            # The slot has already been range-checked by Click; any invitation
+            # applies only to that configured standard account on this test site.
             click.echo(_client(config).invite(slot))
         except SetupError as exc:
             raise click.ClickException(str(exc))
@@ -350,6 +387,7 @@ def create_app():
                 raise SetupError("--trace is available only with --live-check, without --confirm-site.")
             if live_check and confirm_site:
                 raise SetupError("Choose either live check or apply, never both.")
+            # My offline plan names the intended roster without asserting it already exists.
             if not live_check and not confirm_site:
                 click.echo(f"OFFLINE PLAN · {GROUP} (North Pier Refit Team)")
                 click.echo("  Include: Avery, Morgan, Riley, Casey")
@@ -363,9 +401,11 @@ def create_app():
             token = os.environ.get("ATLASSIAN_API_TOKEN") or click.prompt("Atlassian test-site API token", hide_input=True)
             # The trace callback receives sanitized request metadata, not credentials or request bodies.
             client = Confluence(config, token, trace=click.echo) if trace else Confluence(config, token)
+            # Reconciliation receives write permission only after exact host confirmation.
             click.echo(reconcile(client, mapping, apply=bool(confirm_site)))
             if trace:
                 return  # No duplicate calls or local receipt changes in diagnostic mode.
+            # If the local receipt fails, I tell the audience where to check the actual tenant.
             try:
                 demo_console.save(config.site, group=demo_console.group_readback(client,mapping))
             except (SetupError, OSError):
@@ -382,6 +422,7 @@ def create_app():
         try:
             if (live_check and confirm_site) or (with_page and not confirm_site):
                 raise SetupError("Use --live-check alone, or --confirm-site with optional --create-page.")
+            # The preview lets me discuss space roles and page visibility without a live token.
             if not live_check and not confirm_site:
                 for label, name, persona, collab, restricted, page in PEOPLE:
                     click.echo(f"{label}: {name}, {persona} | {collab} | {restricted} | {page}")
@@ -393,6 +434,7 @@ def create_app():
             mapping = roster(config.admin_account_id)
             token = os.environ.get("ATLASSIAN_API_TOKEN") or click.prompt("Atlassian test-site API token", hide_input=True)
             client = Confluence(config, token)
+            # Apply and read-only use the same matrix so I can compare plan and observed state.
             results = configure_spaces(client, mapping, apply=bool(confirm_site))
             try:
                 demo_console.save(config.site, **{key:{"state":"verified" if ok else "present" if sid else "missing"} for key,(sid,ok) in results.items()})
@@ -405,12 +447,14 @@ def create_app():
             if confirm_site and not all(ok for _, ok in results.values()):
                 raise SetupError("Do not create content until both space matrices match.")
             if with_page:
+                # I publish only into Collaborative Workspace and target the named reviewer.
                 page_id = create_page(client, results["OXCOLLAB"][0], mapping["user-2"])
                 click.echo(f"Page ID {page_id}: API returned Morgan as the only direct reader.")
                 try:
                     demo_console.save(config.site, page={"state":"verified","id":page_id})
                 except OSError:
                     click.echo("Dashboard receipt not updated. Use the page ID printed above.")
+                # An allowlist readback is not proof of effective access or image rendering.
                 click.echo("Now prove effective access using separate Morgan and Riley sessions; also check the attachment renders.")
         except SetupError as exc:
             raise click.ClickException(str(exc))
@@ -423,4 +467,5 @@ def _client(config=None):
     return Confluence(config or Config.load(), os.environ.get("ATLASSIAN_API_TOKEN", ""))
 
 
+# Expose the same factory-created application to Flask CLI and the local server.
 app = create_app()

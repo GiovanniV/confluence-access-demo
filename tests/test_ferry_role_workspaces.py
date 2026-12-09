@@ -10,6 +10,8 @@ import demo_console
 
 class FerryRoleWorkspacesTests(TestCase):
     def test_live_role_views_are_distinct_and_share_one_review_url(self):
+        # I render all five desks from one fixture. The persona, work queue, and expected access
+        # change, but the direct and copied review URLs must stay identical.
         ids={"morgan":"morgan","riley":"riley","casey":"casey","avery":"avery","giovanni":"giovanni"}
         cfg={"presenter_login_emails":{r:f"{r}@example.test" for r in ids},
              "pilot_review_path":"/wiki/spaces/OXCOLLAB/pages/80",
@@ -36,6 +38,7 @@ class FerryRoleWorkspacesTests(TestCase):
                         self.assertIn(f'data-copy-url="{review}"',r.text)
                         self.assertIn(f'Expected for {role.title()}: {verdict}',r.text)
                         self.assertNotIn("$18,400",r.text)
+                        # I expose presenter controls only on the site steward's desk.
                         if role == "giovanni":
                             for href in ("/", "/accounts", "/code/flask", "/constellation", "/technical"):
                                 self.assertIn(f'href="{href}"',r.text)

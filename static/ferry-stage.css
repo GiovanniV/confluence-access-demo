@@ -1,97 +1,402 @@
 /* Giovanni Venegas · Design notes. I keep the requirements, business workflow, and code visible in the same layout while styling each permission outcome as a readable label. */
-.ferry{margin:0}
-.ferry *{box-sizing:border-box}
-.ferry main{margin:auto}
-.ferry .ferry-mast,.ferry .stage-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.ferry {
+  margin:0;
+}
+.ferry * {
+  box-sizing:border-box;
+}
+.ferry main {
+  margin:auto;
+}
+.ferry .ferry-mast,.ferry .stage-foot {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+}
 /* I keep the presenter navigation sticky and leave room for anchor targets beneath it. */
-.ferry .ferry-mast{position:sticky;top:0;z-index:5;background:var(--paper);padding:.75rem 0 1rem;border-bottom:1px solid var(--border)}
-.ferry :is(section,article)[id]{scroll-margin-top:7rem}
+.ferry .ferry-mast {
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:var(--paper);
+  padding:.75rem 0 1rem;
+  border-bottom:1px solid var(--border);
+}
+.ferry :is(section,article)[id] {
+  scroll-margin-top:7rem;
+}
 @media(max-width:720px){.ferry :is(section,article)[id]{scroll-margin-top:11rem}}
 @media print{.ferry .ferry-mast{position:static}}
-.ferry .ferry-brand{display:flex;gap:.85rem;align-items:center;text-decoration:none;font-weight:640}
-.ferry .ferry-brand img{width:clamp(5.8rem,10vw,7.5rem);height:auto;border-right:1px solid var(--border);padding-right:.6rem}
-.ferry .ferry-brand small{color:var(--secondary);font-weight:400}
-.ferry nav,.ferry .actions{display:flex;gap:.5rem .85rem;flex-wrap:wrap;align-items:center}
-.ferry nav a[aria-current]{text-decoration-thickness:.15rem;text-decoration-color:#f66b10}
-.ferry .stage-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.8fr);gap:clamp(1.2rem,5vw,4rem);align-items:center;padding:clamp(2rem,6vw,5rem) 0 1.7rem}
-.ferry .stage-compact{padding:clamp(1.7rem,4vw,3.2rem) 0 1.3rem}
-.ferry .stage-hero .lede{font-size:clamp(1rem,1.75vw,1.24rem);line-height:1.45;max-width:59ch}
-.ferry .stage-hero .eyebrow::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:#f66b10;display:inline-block;margin-right:.6rem}
-.ferry .stage-board{padding:1.15rem clamp(1rem,3vw,2rem);border:1px solid var(--border);border-top:4px solid #f66b10;background:var(--wash)}
-.ferry .stage-board li{margin:.45rem 0}
-.ferry .stage-hold{display:block;font:400 clamp(1.55rem,4vw,2.65rem)/1.05 Newsreader,Georgia,serif}
-.ferry .stage-board small{color:var(--secondary)}
-.ferry .button,.ferry button{font:inherit;cursor:pointer;text-decoration:none;display:inline-block;padding:.47rem .7rem;border-radius:2px;font-weight:590}
-.ferry .stage-section{margin:1.1rem 0;padding-top:1.3rem;border-top:1px solid var(--border)}
-.ferry .stage-steps,.ferry .role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.85rem}
-.ferry .stage-steps article,.ferry .role-card{padding:1.1rem;background:var(--white);border:1px solid var(--border);min-width:0}
-.ferry .stage-steps article h3{font-size:1.3rem;margin:.35rem 0}
-.ferry .role-card{scroll-margin:1rem}
-.ferry .role-card:target{outline:2px solid #a84200}
-.ferry .role-card h2,.ferry .role-top p{margin:.34rem 0}
+.ferry .ferry-brand {
+  display:flex;
+  gap:.85rem;
+  align-items:center;
+  text-decoration:none;
+  font-weight:640;
+}
+.ferry .ferry-brand img {
+  width:clamp(5.8rem,10vw,7.5rem);
+  height:auto;
+  border-right:1px solid var(--border);
+  padding-right:.6rem;
+}
+.ferry .ferry-brand small {
+  color:var(--secondary);
+  font-weight:400;
+}
+.ferry nav,.ferry .actions {
+  display:flex;
+  gap:.5rem .85rem;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.ferry nav a[aria-current] {
+  text-decoration-thickness:.15rem;
+  text-decoration-color:#f66b10;
+}
+/* I give the introduction two columns on a wide screen: the short brief and the presentation order. On a smaller display I stack them so the source links stay easy to reach. */
+.ferry .stage-hero {
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(0,.8fr);
+  gap:clamp(1.2rem,5vw,4rem);
+  align-items:center;
+  padding:clamp(2rem,6vw,5rem) 0 1.7rem;
+}
+.ferry .stage-compact {
+  padding:clamp(1.7rem,4vw,3.2rem) 0 1.3rem;
+}
+.ferry .stage-hero .lede {
+  font-size:clamp(1rem,1.75vw,1.24rem);
+  line-height:1.45;
+  max-width:59ch;
+}
+.ferry .stage-hero .eyebrow::before {
+  content:"";
+  width:.55rem;
+  height:.55rem;
+  border-radius:50%;
+  background:#f66b10;
+  display:inline-block;
+  margin-right:.6rem;
+}
+.ferry .stage-board {
+  padding:1.15rem clamp(1rem,3vw,2rem);
+  border:1px solid var(--border);
+  border-top:4px solid #f66b10;
+  background:var(--wash);
+}
+.ferry .stage-board li {
+  margin:.45rem 0;
+}
+.ferry .stage-hold {
+  display:block;
+  font:400 clamp(1.55rem,4vw,2.65rem)/1.05 Newsreader,Georgia,serif;
+}
+.ferry .stage-board small {
+  color:var(--secondary);
+}
+.ferry .button,.ferry button {
+  font:inherit;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-block;
+  padding:.47rem .7rem;
+  border-radius:2px;
+  font-weight:590;
+}
+.ferry .stage-section {
+  margin:1.1rem 0;
+  padding-top:1.3rem;
+  border-top:1px solid var(--border);
+}
+/* I let cards reflow based on available width. The original three business steps and five workspaces remain in document order. */
+.ferry .stage-steps,.ferry .role-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));
+  gap:.85rem;
+}
+.ferry .stage-steps article,.ferry .role-card {
+  padding:1.1rem;
+  background:var(--white);
+  border:1px solid var(--border);
+  min-width:0;
+}
+.ferry .stage-steps article h3 {
+  font-size:1.3rem;
+  margin:.35rem 0;
+}
+.ferry .role-card {
+  scroll-margin:1rem;
+}
+.ferry .role-card:target {
+  outline:2px solid #a84200;
+}
+.ferry .role-card h2,.ferry .role-top p {
+  margin:.34rem 0;
+}
 /* I allow long account labels to wrap and preserve the hide controls for screen sharing. */
-.ferry .role-identity{display:flex;align-items:baseline;flex-wrap:wrap;gap:.15rem .6rem;min-width:0}
-.ferry .role-identity .login-email{min-width:0;overflow-wrap:anywhere;font-size:.9rem}
-.ferry .login-link{text-decoration:underline;text-underline-offset:.19em}
-.ferry .login-email code{font:inherit}
-.ferry button.email-copy{font-size:.82rem;padding:.25rem .5rem}
-.ferry.hide-logins .login-email{display:none}
-.ferry .account-note{max-width:72ch;font-size:.93rem}
-.ferry .copy-status{min-height:1.15em}
+.ferry .role-identity {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:.15rem .6rem;
+  min-width:0;
+}
+.ferry .role-identity .login-email {
+  min-width:0;
+  overflow-wrap:anywhere;
+  font-size:.9rem;
+}
+.ferry .login-link {
+  text-decoration:underline;
+  text-underline-offset:.19em;
+}
+.ferry .login-email code {
+  font:inherit;
+}
+.ferry button.email-copy {
+  font-size:.82rem;
+  padding:.25rem .5rem;
+}
+/* This toggle only hides the login labels visually for a screen share. It is not a privacy or access-control mechanism. */
+.ferry.hide-logins .login-email {
+  display:none;
+}
+.ferry .account-note {
+  max-width:72ch;
+  font-size:.93rem;
+}
+.ferry .copy-status {
+  min-height:1.15em;
+}
 @media(max-width:720px){.ferry .stage-hero{grid-template-columns:1fr}.ferry .stage-hero h1{font-size:clamp(2.4rem,9vw,3.7rem)}}
 @media print{.ferry .login-email{display:none}}
 
 /* I keep the source scroll area separate from the notes and highlight the selected range clearly. */
-.ferry .code-tabs{margin:1rem 0}
-.ferry .code-tabs a[aria-current]{border-color:#a84200;background:#fae6ce;text-decoration:none}
-.ferry .source-demo{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(15rem,1fr);gap:.85rem;align-items:start}
-.ferry .source-excerpt,.ferry .source-notes{min-width:0;background:var(--white);border:1px solid var(--border);padding:1rem}
-.ferry .source-excerpt h3,.ferry .source-notes h3{margin:.2rem 0 .4rem}
-.ferry .code-file{font-size:.83rem;margin:.4rem 0 .7rem}
-.ferry .source-lines{max-height:min(57vh,32rem);overflow:auto;border:1px solid var(--border);background:#fcf8ef;padding:.55rem 0}
-.ferry .source-row{display:grid;grid-template-columns:3.3rem minmax(max-content,1fr);min-width:max-content;line-height:1.55}
-.ferry .source-row a{text-align:right;padding-right:.7rem;text-decoration:none;font-size:.8rem}
-.ferry .source-row code{white-space:pre;padding-right:.85rem;color:var(--ink);font-size:.83rem}
-.ferry .source-cue{background:#faedd9}
-.ferry .source-row.source-active,.ferry .source-row:target{background:#ffcea5;outline:1px solid #c36b2f;outline-offset:-1px}
-.ferry .source-notes article{border-top:1px solid var(--border);padding:.45rem 0}
-.ferry .source-notes h4{margin:.4rem 0 .3rem}
-.ferry .source-notes p{margin:.3rem 0 .55rem;font-size:.91rem}
-.ferry .stage-evidence{padding:.55rem;background:var(--wash)}
+.ferry .code-tabs {
+  margin:1rem 0;
+}
+.ferry .code-tabs a[aria-current] {
+  border-color:#a84200;
+  background:#fae6ce;
+  text-decoration:none;
+}
+.ferry .source-demo {
+  display:grid;
+  grid-template-columns:minmax(0,1.8fr) minmax(15rem,1fr);
+  gap:.85rem;
+  align-items:start;
+}
+.ferry .source-excerpt,.ferry .source-notes {
+  min-width:0;
+  background:var(--white);
+  border:1px solid var(--border);
+  padding:1rem;
+}
+.ferry .source-excerpt h3,.ferry .source-notes h3 {
+  margin:.2rem 0 .4rem;
+}
+.ferry .code-file {
+  font-size:.83rem;
+  margin:.4rem 0 .7rem;
+}
+.ferry .source-lines {
+  max-height:min(57vh,32rem);
+  overflow:auto;
+  border:1px solid var(--border);
+  background:#fcf8ef;
+  padding:.55rem 0;
+}
+.ferry .source-row {
+  display:grid;
+  grid-template-columns:3.3rem minmax(max-content,1fr);
+  min-width:max-content;
+  line-height:1.55;
+}
+/* A fixed number column makes each line an easy target. With a published commit, the number opens the matching GitHub line. */
+.ferry .source-row a {
+  text-align:right;
+  padding-right:.7rem;
+  text-decoration:none;
+  font-size:.8rem;
+}
+.ferry .source-row code {
+  white-space:pre;
+  padding-right:.85rem;
+  color:var(--ink);
+  font-size:.83rem;
+}
+/* I mark cue ranges with a subtle background and give the currently selected range a stronger outline. */
+.ferry .source-cue {
+  background:#faedd9;
+}
+.ferry .source-row.source-active,.ferry .source-row:target {
+  background:#ffcea5;
+  outline:1px solid #c36b2f;
+  outline-offset:-1px;
+}
+.ferry .source-notes article {
+  border-top:1px solid var(--border);
+  padding:.45rem 0;
+}
+.ferry .source-notes h4 {
+  margin:.4rem 0 .3rem;
+}
+.ferry .source-notes p {
+  margin:.3rem 0 .55rem;
+  font-size:.91rem;
+}
+.ferry .stage-evidence {
+  padding:.55rem;
+  background:var(--wash);
+}
 @media(max-width:860px){.ferry .source-demo{grid-template-columns:minmax(0,1fr)}}
-.ferry .role-crumb{margin-top:1rem}
-.ferry .role-boundary{padding:.8rem 1rem;border-left:3px solid #f66b10;background:var(--wash)}
-.ferry .role-task-grid article{border-top:3px solid var(--border)}
-.ferry .role-task-grid article:first-child{border-top-color:#f66b10}
+.ferry .role-crumb {
+  margin-top:1rem;
+}
+.ferry .role-boundary {
+  padding:.8rem 1rem;
+  border-left:3px solid #f66b10;
+  background:var(--wash);
+}
+.ferry .role-task-grid article {
+  border-top:3px solid var(--border);
+}
+.ferry .role-task-grid article:first-child {
+  border-top-color:#f66b10;
+}
 
 /* I distinguish the common restricted-review comparison from the role-specific tasks. */
-.ferry .review-test{display:flex;align-items:center;justify-content:space-between;gap:.7rem 1.2rem;flex-wrap:wrap;border:1px solid var(--border);border-left:4px solid #a84200;background:#fffaf0;padding:1rem 1.15rem}
-.ferry .review-test h2,.ferry .review-test p{margin:.28rem 0}
-.ferry .review-hint{font-size:.85rem}
-.ferry .review-result{display:inline-block;border:1px solid currentColor;padding:.16rem .45rem;border-radius:3px;color:#674a15;background:#fff1d7}
-.ferry .review-edit{color:#245841;background:#eef7ed}
-.ferry .review-denied{color:#8a382a;background:#fff0e9}
+.ferry .review-test {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.7rem 1.2rem;
+  flex-wrap:wrap;
+  border:1px solid var(--border);
+  border-left:4px solid #a84200;
+  background:#fffaf0;
+  padding:1rem 1.15rem;
+}
+.ferry .review-test h2,.ferry .review-test p {
+  margin:.28rem 0;
+}
+.ferry .review-hint {
+  font-size:.85rem;
+}
+/* I pair color with plain text so Edit, Read only, and Access denied are distinguishable without relying on color. */
+.ferry .review-result {
+  display:inline-block;
+  border:1px solid currentColor;
+  padding:.16rem .45rem;
+  border-radius:3px;
+  color:#674a15;
+  background:#fff1d7;
+}
+.ferry .review-edit {
+  color:#245841;
+  background:#eef7ed;
+}
+.ferry .review-denied {
+  color:#8a382a;
+  background:#fff0e9;
+}
 
-.ferry .proof-url code,.ferry .proof-email code{overflow-wrap:anywhere}
+.ferry .proof-url code,.ferry .proof-email code {
+  overflow-wrap:anywhere;
+}
 
 /* I keep work-purpose text and the expected access statement close to each live link. */
-.ferry .work-queue-summary{max-width:68ch}
-.ferry .role-task-grid article{display:flex;flex-direction:column;gap:.45rem}
-.ferry .role-task-grid article .tag,.ferry .role-task-grid article h3,.ferry .role-task-grid article p{margin:.12rem 0}
-.ferry .role-task-grid .work-access{border-top:1px solid var(--border);padding:.55rem 0 0;font-size:.86rem;color:var(--ink)}
-.ferry .role-task-grid article .actions{margin-top:auto;padding-top:.3rem}
+.ferry .work-queue-summary {
+  max-width:68ch;
+}
+.ferry .role-task-grid article {
+  display:flex;
+  flex-direction:column;
+  gap:.45rem;
+}
+.ferry .role-task-grid article .tag,.ferry .role-task-grid article h3,.ferry .role-task-grid article p {
+  margin:.12rem 0;
+}
+.ferry .role-task-grid .work-access {
+  border-top:1px solid var(--border);
+  padding:.55rem 0 0;
+  font-size:.86rem;
+  color:var(--ink);
+}
+.ferry .role-task-grid article .actions {
+  margin-top:auto;
+  padding-top:.3rem;
+}
 
-.ferry .home-summary ol{padding-left:1.2rem}
-.ferry .home-summary li{margin:.65rem 0}
-.ferry .home-intro{max-width:76ch}
+.ferry .home-summary ol {
+  padding-left:1.2rem;
+}
+.ferry .home-summary li {
+  margin:.65rem 0;
+}
+.ferry .home-intro {
+  max-width:76ch;
+}
 /* I keep the exercise evidence visually separate from the fictional business extension. */
-.ferry .requirement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.8rem;margin:1rem 0}
-.ferry .requirement-card{display:flex;flex-direction:column;gap:.38rem;background:var(--white);border:1px solid var(--border);border-top:3px solid #f66b10;min-width:0;padding:1rem}
-.ferry .requirement-card p,.ferry .requirement-card h3{margin:.1rem 0}
-.ferry .requirement-card .actions{margin-top:auto;padding-top:.4rem}
-.ferry .home-extension{border-top:3px solid #a84200;padding-top:1.4rem}
-.ferry .home-extension>.stage-steps{margin-top:1rem}
-.ferry .business-rule{display:flex;align-items:center;gap:.35rem 1rem;flex-wrap:wrap;border:1px solid var(--border);border-left:4px solid #a84200;padding:.62rem .8rem;margin:.85rem 0;background:var(--wash);color:var(--ink)}
+.ferry .requirement-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));
+  gap:.8rem;
+  margin:1rem 0;
+}
+.ferry .requirement-card {
+  display:flex;
+  flex-direction:column;
+  gap:.38rem;
+  background:var(--white);
+  border:1px solid var(--border);
+  border-top:3px solid #f66b10;
+  min-width:0;
+  padding:1rem;
+}
+.ferry .requirement-card p,.ferry .requirement-card h3 {
+  margin:.1rem 0;
+}
+.ferry .requirement-card .actions {
+  margin-top:auto;
+  padding-top:.4rem;
+}
+.ferry .home-extension {
+  border-top:3px solid #a84200;
+  padding-top:1.4rem;
+}
+.ferry .home-extension>.stage-steps {
+  margin-top:1rem;
+}
+.ferry .business-rule {
+  display:flex;
+  align-items:center;
+  gap:.35rem 1rem;
+  flex-wrap:wrap;
+  border:1px solid var(--border);
+  border-left:4px solid #a84200;
+  padding:.62rem .8rem;
+  margin:.85rem 0;
+  background:var(--wash);
+  color:var(--ink);
+}
 
-.ferry .home-next{display:flex;align-items:center;justify-content:space-between;gap:.55rem 1rem;flex-wrap:wrap;background:var(--wash);border:1px solid var(--border);padding:.68rem .85rem;margin:1rem 0 .1rem}
-.ferry .home-next p{margin:0;max-width:65ch}
+/* The next-step link follows the explanation instead of competing with it. That keeps the demo moving in order. */
+.ferry .home-next {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.55rem 1rem;
+  flex-wrap:wrap;
+  background:var(--wash);
+  border:1px solid var(--border);
+  padding:.68rem .85rem;
+  margin:1rem 0 .1rem;
+}
+.ferry .home-next p {
+  margin:0;
+  max-width:65ch;
+}

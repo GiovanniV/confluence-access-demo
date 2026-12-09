@@ -51,12 +51,14 @@
 <h3 id="excerpt-heading">{{ sample.title }}</h3>
 <p class="code-file"><code>{{ sample.file }}:{{ sample.start }}</code> · Current local source</p>
 <div class="source-lines" role="region" tabindex="0" aria-label="Python source code">
+{# I use the current file’s line number both in the visible excerpt and the pinned GitHub destination, while keeping the cue highlight local. #}
 {% for row in sample.code %}<div id="source-{{ row.number }}" class="source-row{% if row.cue %} source-cue{% endif %}"{% if row.cue %} data-cue="{{ row.cue }}"{% endif %}><a href="{% if sample.github %}{{ sample.github.split('#',1)[0] }}#L{{ row.number }}{% else %}#source-{{ row.number }}{% endif %}"{% if sample.github %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="Line {{ row.number }}{% if sample.github %} on GitHub{% endif %}">{{ row.number }}</a><code>{{ row.text }}</code></div>{% endfor %}
 </div>
 </section>
 {# The written explanations describe why I chose a boundary or verification step rather than paraphrasing only the syntax. #}
 <aside class="source-notes"><p class="tag">Integration notes</p><h3>Design decisions</h3>
 {% for cue in sample.cues %}<article><h4><a href="#source-{{ cue.first }}" data-code-jump="{{ cue.key }}">{{ cue.title }}</a></h4><p>{{ cue.description }}</p></article>{% endfor %}
+{# I label writeback as locally tested because running the read-only command does not prove that an actual Casey write ran. #}
 {% if sample.step == 'write' %}<p class="stage-evidence"><strong>Status:</strong> Tested locally. A live write requires Casey’s own scoped token and a Confluence readback.</p>{% endif %}
 <div class="actions"><a href="{{ url_for('code_step',step=sample.step) }}">Full source walkthrough →</a>{% if sample.github %}{{ source_link(source_ref(sample.step)) }}{% endif %}</div>
 {{ source_location(sample) }}

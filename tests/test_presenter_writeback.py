@@ -14,13 +14,17 @@ BODY = "<p>FICTIONAL CLIENT EXERCISE</p><p>Decision gate: Hold.</p><p>What chang
 CONFIG = {"pilot_playbook_path":"/wiki/spaces/OXCOLLAB/pages/77"}
 
 def page(version, body=BODY):
+    # I build only the version and storage-format content that the write path reads from a page.
     return {"id":"77","title":TITLE,"status":"current","version":{"number":version},"body":{"storage":{"value":body}}}
 
 class InspectorWritebackTests(unittest.TestCase):
     def client(self):
+        # I stub the sandbox client so I can inspect writes without changing a live page.
         return Mock(config=SimpleNamespace(site="sandbox.atlassian.net"))
 
     def test_versions_and_reads_back_escaped_event(self):
+        # I start at version three and read back version four. Angle brackets prove that operator
+        # notes remain text, not markup.
         client = self.client()
         client._api.side_effect = [page(3), page(4, BODY+"<p>Inspection event QA-029-01: &lt;hold&gt;</p>")]
         client._request.return_value = {"id":"77","version":{"number":4}}
@@ -33,6 +37,8 @@ class InspectorWritebackTests(unittest.TestCase):
         self.assertEqual(client.verify.call_count,2)
 
     def test_duplicate_and_restricted_target_do_not_write(self):
+        # I try a duplicate event ID and a restricted destination independently; neither should
+        # send a PUT.
         client = self.client()
         client._api.return_value = page(3,BODY+"<p>Inspection event QA-029-01:</p>")
         with self.assertRaisesRegex(SetupError,"already present"):

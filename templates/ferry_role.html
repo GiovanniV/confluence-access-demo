@@ -21,6 +21,7 @@
 <section class="stage-section review-test" id="restricted-review" aria-labelledby="review-test-title">
 <div><p class="tag">LIVE CONFLUENCE / SAME LINK FOR ALL FIVE ACCOUNTS</p>
 <h2 id="review-test-title">CR-017 · Restricted commercial review</h2>
+{# I label the result as expected. Flask has no knowledge of the Confluence session that ultimately opens the link. #}
 <p><strong class="review-result review-{{ review_access[2] }}">Expected for {{ role.name }}: {{ review_access[0] }}</strong></p>
 <p>{{ review_access[1] }}</p>
 </div>

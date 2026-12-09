@@ -10,6 +10,9 @@ The [local homepage](http://127.0.0.1:5002/#requirements) follows that same orde
 
 ## Code walkthrough
 
+The review notes are **inside the files**, not just visible in the Flask interface. For a quick look on GitHub: [Flask routes and CLI](app.py) · [Control desk data and REST readback](presenter_evidence.py) · [Control desk template](templates/presentation.html) · [Control desk design](docs/ferry-refit/01-control-desk.md) · [Presentation CSS](static/ferry-stage.css) · [Walkthrough tests](tests/test_code_walkthrough.py).
+
+
 | # | What I’m demonstrating | Source |
 | --- | --- | --- |
 | 1 | **Flask routes to the right view.** The home page, constellation, and five personal work queues provide context without signing anyone into Confluence. | [Flask routes](app.py) · [Role assignments and work queues](ferry_demo.py) · [Role template](templates/ferry_role.html) |

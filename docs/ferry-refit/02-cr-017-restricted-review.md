@@ -1,3 +1,5 @@
+<!-- Giovanni Venegas · I keep this synthetic proposal separate from the operational handoff. The review is the controlled record used to demonstrate the page restriction. -->
+
 # CR-017 · Review packet: Cascadia Belle boarding upgrade
 
 **Synthetic demo data. Intended direct reader: Morgan only.** This page is for evaluating a fictional scope change. It does not authorize real work.

@@ -14,112 +14,453 @@ body.oxalis{
   background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 /* The container width gives the code and evidence room at desktop sizes and a usable margin on small screens. */
-.oxalis main{max-width:1280px;padding:1.2rem clamp(1rem,3.2vw,3rem) 3rem}
-.oxalis h1{color:var(--ink);font-size:clamp(2.55rem,5.3vw,4.8rem);line-height:.99;letter-spacing:-.064em;text-wrap:balance;margin:.28em 0 .22em}
-.oxalis h2{color:var(--ink);letter-spacing:-.038em;line-height:1.12;font-size:clamp(1.37rem,2.4vw,2.12rem)}
-.oxalis h3{color:var(--ink);letter-spacing:-.024em}
-.oxalis p,.oxalis footer,.oxalis .hint,.oxalis .lede,.oxalis .meta,.oxalis .kicker,.oxalis .small{color:var(--secondary)}
-.oxalis a{color:var(--grape);text-underline-offset:.18em}
-.oxalis .eyebrow,.oxalis .tag{color:var(--grape);font-size:.77rem;letter-spacing:.115em;font-weight:800}
+.oxalis main {
+  max-width:1280px;
+  padding:1.2rem clamp(1rem,3.2vw,3rem) 3rem;
+}
+.oxalis h1 {
+  color:var(--ink);
+  font-size:clamp(2.55rem,5.3vw,4.8rem);
+  line-height:.99;
+  letter-spacing:-.064em;
+  text-wrap:balance;
+  margin:.28em 0 .22em;
+}
+.oxalis h2 {
+  color:var(--ink);
+  letter-spacing:-.038em;
+  line-height:1.12;
+  font-size:clamp(1.37rem,2.4vw,2.12rem);
+}
+.oxalis h3 {
+  color:var(--ink);
+  letter-spacing:-.024em;
+}
+.oxalis p,.oxalis footer,.oxalis .hint,.oxalis .lede,.oxalis .meta,.oxalis .kicker,.oxalis .small {
+  color:var(--secondary);
+}
+.oxalis a {
+  color:var(--grape);
+  text-underline-offset:.18em;
+}
+/* I use small labels to signal which kind of information the panel is looking at, without making those labels compete with headings. */
+.oxalis .eyebrow,.oxalis .tag {
+  color:var(--grape);
+  font-size:.77rem;
+  letter-spacing:.115em;
+  font-weight:800;
+}
 .oxalis .hero,.oxalis .shell-hero{
   border:1px solid var(--border);border-radius:0;
   background:var(--paper);
   padding:clamp(1.3rem,4vw,3.1rem);margin:1rem 0 1.25rem
 }
-.oxalis .hero h1{max-width:16ch}.oxalis .hero .lede{max-width:58ch;font-size:1.1rem}
-.oxalis .hero nav{margin:.85rem 0 0}.oxalis .site-strip{display:flex;gap:.7rem;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.86rem;color:var(--secondary)}
-.oxalis .site-strip strong{color:var(--ink);letter-spacing:-.015em}
-.oxalis .site-chip{background:#fff;border:1px solid var(--border);border-radius:99px;padding:.26rem .67rem;font-weight:620}
+.oxalis .hero h1 {
+  max-width:16ch;
+}
+.oxalis .hero .lede {
+  max-width:58ch;
+  font-size:1.1rem;
+}
+.oxalis .hero nav {
+  margin:.85rem 0 0;
+}
+.oxalis .site-strip {
+  display:flex;
+  gap:.7rem;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  font-size:.86rem;
+  color:var(--secondary);
+}
+.oxalis .site-strip strong {
+  color:var(--ink);
+  letter-spacing:-.015em;
+}
+.oxalis .site-chip {
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:99px;
+  padding:.26rem .67rem;
+  font-weight:620;
+}
 /* I style links and buttons consistently but keep their native semantics and a visible keyboard focus. */
 .oxalis .button,.oxalis button,.oxalis .actions a{
  background:var(--white);color:var(--grape);border:1px solid #c8bca6;border-radius:9px;font-weight:690
 }
-.oxalis button:hover,.oxalis .button:hover,.oxalis .actions a:hover,.oxalis nav a:hover{background:var(--lilac)}
-.oxalis .primary,.oxalis a.primary{background:#fae6ce;border-color:#f66b10;color:var(--ink)}
-.oxalis .primary:hover,.oxalis a.primary:hover{background:#ffcda2;color:var(--ink)}
-.oxalis a:focus-visible,.oxalis button:focus-visible,.oxalis summary:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
-.oxalis .jump,.oxalis .state-line,.oxalis .ribbon li,.oxalis pre{background:var(--wash);border-color:var(--border)}
-.oxalis .state-line{border-radius:10px}.oxalis .jump{padding:.8rem}
-.oxalis .card,.oxalis .stage,.oxalis .inspector,.oxalis .index,.oxalis .notes,.oxalis .source{background:var(--white);border:1px solid var(--border);border-radius:16px}
-.oxalis .card{box-shadow:0 8px 22px #12243a09}.oxalis .card .number{color:var(--grape)}
-.oxalis .note,.oxalis .notice,.oxalis .status{color:var(--amber)}
-.oxalis .status[data-state="ok"]{color:var(--green)}
-.oxalis code,.oxalis .range,.oxalis .line-number{color:#43305b}
-.oxalis input{accent-color:var(--grape)}
-.oxalis nav a[aria-current]{color:var(--ink)}
-.oxalis table thead{background:var(--lilac);color:#193f5d}
-.oxalis table tbody tr:nth-child(even){background:#fcf7ed}
-.oxalis th,.oxalis td{border-bottom-color:var(--border)}
-.oxalis.ox-dashboard main>section:not(.hero){background:var(--white);border:1px solid var(--border);border-radius:0;box-shadow:0 6px 25px #28213006}
-.oxalis.ox-dashboard aside,.oxalis.ox-proof aside{background:#faf5e9;border:1px solid #ead9b9;border-left:4px solid #ad7a2c;border-radius:10px}
-.oxalis.ox-dashboard .quick-grid .card:nth-child(2),.oxalis.ox-dashboard .quick-grid .card:nth-child(4){background:#fdfaf2}
-.oxalis.ox-dashboard .hero nav a:not(.primary){background:#ffffffbf;border-color:#d8cebb}
-.oxalis.ox-proof .card h2 a{color:var(--ink)}
-.oxalis.ox-proof .grid .card:first-child{background:#f4fbf7}
-.oxalis.ox-proof .grid .card:nth-child(2){background:#fffbf3}
-.oxalis.ox-proof .grid .card:nth-child(3){background:#fbf4e7}
-.oxalis.ox-code .panelhead{background:#f5ecda;border-color:var(--border)}
-.oxalis.ox-code .panelhead h2{font-size:1rem}
-.oxalis.ox-code .source-scroll{background:#fafaf7;color:#25231e}
-.oxalis.ox-code .line code{color:#25231e}
-.oxalis.ox-code .line-number{color:#5a5264}
-.oxalis.ox-code .cue{background:#fbf7ed;border-color:var(--border)}
-.oxalis.ox-code .c01{--cue:#285c5d;--tint:#e5f4ef}
-.oxalis.ox-code .c02{--cue:#934400;--tint:#fae6ce}
-.oxalis.ox-code .c03{--cue:#754714;--tint:#fff1db}
-.oxalis.ox-code .line.active,.oxalis.ox-code .line:target{background:var(--tint,var(--lilac-strong));outline:2px solid var(--cue,var(--purple));outline-offset:-2px}
-.oxalis.ox-code .cue.active{border-color:var(--cue);background:var(--tint)}
-.oxalis.ox-map .map{background:radial-gradient(ellipse at 25% 25%,#fff9e8,#f0e3cf 70%);border-color:#d8cebb}
-.oxalis.ox-map .node{background:#fff;box-shadow:0 2px 12px #38205815;border-color:currentColor}
-.oxalis.ox-map .node[aria-pressed=true]{background:#fae6ce}
-.oxalis.ox-map .local{color:#2a625b}.oxalis.ox-map .identity{color:#315c88}.oxalis.ox-map .space{color:#8d4a24}.oxalis.ox-map .proof{color:#855516}
-.oxalis.ox-map .receipt{background:#faf5e9;border-color:#bc8a3b;color:var(--amber)}
-.oxalis .external::after{color:inherit}.oxalis .button[hidden]{display:none}
+.oxalis button:hover,.oxalis .button:hover,.oxalis .actions a:hover,.oxalis nav a:hover {
+  background:var(--lilac);
+}
+.oxalis .primary,.oxalis a.primary {
+  background:#fae6ce;
+  border-color:#f66b10;
+  color:var(--ink);
+}
+.oxalis .primary:hover,.oxalis a.primary:hover {
+  background:#ffcda2;
+  color:var(--ink);
+}
+/* My focus treatment is intentionally visible on navigation links, buttons, and expandable sections for keyboard use. */
+.oxalis a:focus-visible,.oxalis button:focus-visible,.oxalis summary:focus-visible {
+  outline:3px solid var(--purple);
+  outline-offset:3px;
+}
+.oxalis .jump,.oxalis .state-line,.oxalis .ribbon li,.oxalis pre {
+  background:var(--wash);
+  border-color:var(--border);
+}
+.oxalis .state-line {
+  border-radius:10px;
+}
+.oxalis .jump {
+  padding:.8rem;
+}
+.oxalis .card,.oxalis .stage,.oxalis .inspector,.oxalis .index,.oxalis .notes,.oxalis .source {
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:16px;
+}
+.oxalis .card {
+  box-shadow:0 8px 22px #12243a09;
+}
+.oxalis .card .number {
+  color:var(--grape);
+}
+.oxalis .note,.oxalis .notice,.oxalis .status {
+  color:var(--amber);
+}
+.oxalis .status[data-state="ok"] {
+  color:var(--green);
+}
+.oxalis code,.oxalis .range,.oxalis .line-number {
+  color:#43305b;
+}
+.oxalis input {
+  accent-color:var(--grape);
+}
+.oxalis nav a[aria-current] {
+  color:var(--ink);
+}
+.oxalis table thead {
+  background:var(--lilac);
+  color:#193f5d;
+}
+.oxalis table tbody tr:nth-child(even) {
+  background:#fcf7ed;
+}
+.oxalis th,.oxalis td {
+  border-bottom-color:var(--border);
+}
+.oxalis.ox-dashboard main>section:not(.hero) {
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:0;
+  box-shadow:0 6px 25px #28213006;
+}
+.oxalis.ox-dashboard aside,.oxalis.ox-proof aside {
+  background:#faf5e9;
+  border:1px solid #ead9b9;
+  border-left:4px solid #ad7a2c;
+  border-radius:10px;
+}
+.oxalis.ox-dashboard .quick-grid .card:nth-child(2),.oxalis.ox-dashboard .quick-grid .card:nth-child(4) {
+  background:#fdfaf2;
+}
+.oxalis.ox-dashboard .hero nav a:not(.primary) {
+  background:#ffffffbf;
+  border-color:#d8cebb;
+}
+.oxalis.ox-proof .card h2 a {
+  color:var(--ink);
+}
+.oxalis.ox-proof .grid .card:first-child {
+  background:#f4fbf7;
+}
+.oxalis.ox-proof .grid .card:nth-child(2) {
+  background:#fffbf3;
+}
+.oxalis.ox-proof .grid .card:nth-child(3) {
+  background:#fbf4e7;
+}
+/* The code viewer keeps a light background with readable line numbers and a stronger mark on the active cue. */
+.oxalis.ox-code .panelhead {
+  background:#f5ecda;
+  border-color:var(--border);
+}
+.oxalis.ox-code .panelhead h2 {
+  font-size:1rem;
+}
+.oxalis.ox-code .source-scroll {
+  background:#fafaf7;
+  color:#25231e;
+}
+.oxalis.ox-code .line code {
+  color:#25231e;
+}
+.oxalis.ox-code .line-number {
+  color:#5a5264;
+}
+.oxalis.ox-code .cue {
+  background:#fbf7ed;
+  border-color:var(--border);
+}
+.oxalis.ox-code .c01 {
+  --cue:#285c5d;
+  --tint:#e5f4ef;
+}
+.oxalis.ox-code .c02 {
+  --cue:#934400;
+  --tint:#fae6ce;
+}
+.oxalis.ox-code .c03 {
+  --cue:#754714;
+  --tint:#fff1db;
+}
+.oxalis.ox-code .line.active,.oxalis.ox-code .line:target {
+  background:var(--tint,var(--lilac-strong));
+  outline:2px solid var(--cue,var(--purple));
+  outline-offset:-2px;
+}
+.oxalis.ox-code .cue.active {
+  border-color:var(--cue);
+  background:var(--tint);
+}
+.oxalis.ox-map .map {
+  background:radial-gradient(ellipse at 25% 25%,#fff9e8,#f0e3cf 70%);
+  border-color:#d8cebb;
+}
+.oxalis.ox-map .node {
+  background:#fff;
+  box-shadow:0 2px 12px #38205815;
+  border-color:currentColor;
+}
+.oxalis.ox-map .node[aria-pressed=true] {
+  background:#fae6ce;
+}
+.oxalis.ox-map .local {
+  color:#2a625b;
+}
+.oxalis.ox-map .identity {
+  color:#315c88;
+}
+.oxalis.ox-map .space {
+  color:#8d4a24;
+}
+.oxalis.ox-map .proof {
+  color:#855516;
+}
+.oxalis.ox-map .receipt {
+  background:#faf5e9;
+  border-color:#bc8a3b;
+  color:var(--amber);
+}
+.oxalis .external::after {
+  color:inherit;
+}
+.oxalis .button[hidden] {
+  display:none;
+}
 @media(max-width:690px){.oxalis main{padding:1rem}.oxalis .hero,.oxalis .shell-hero{border-radius:0}.oxalis h1{font-size:clamp(2.25rem,9.3vw,3.3rem)}}
+/* I keep the printed presentation legible without relying on the screen background. */
 @media print{body.oxalis,.oxalis .hero,.oxalis .shell-hero{background:white}.oxalis .source-scroll{background:white}}
 
 /* I host only the licensed fonts used by the presentation so the local demo does not require an external font service. */
-@font-face{font-family:Figtree;src:url("fonts/figtree-variable.ttf") format("truetype");font-style:normal;font-weight:300 800;font-display:swap}
-@font-face{font-family:Newsreader;src:url("fonts/newsreader-variable.ttf") format("truetype");font-style:normal;font-weight:300 800;font-display:swap}
+@font-face {
+  font-family:Figtree;
+  src:url("fonts/figtree-variable.ttf") format("truetype");
+  font-style:normal;
+  font-weight:300 800;
+  font-display:swap;
+}
+@font-face {
+  font-family:Newsreader;
+  src:url("fonts/newsreader-variable.ttf") format("truetype");
+  font-style:normal;
+  font-weight:300 800;
+  font-display:swap;
+}
 /* Cream canvas, ink editorial type, orange markers. Brand reference: Oxalis Atlassian partner page. */
-body.oxalis{font-family:Figtree,"Helvetica Neue",Arial,sans-serif}
-.oxalis h1,.oxalis h2,.oxalis .brief-title{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.03em}
-.oxalis h1{line-height:1.04;font-size:clamp(2.5rem,5.65vw,5rem)}
-.oxalis h2{font-size:clamp(1.55rem,2.8vw,2.4rem)}
-.oxalis .site-strip{padding:.65rem 0 1rem;border-bottom:1px solid var(--border)}
-.oxalis .site-chip{background:transparent;border-radius:0;border-color:var(--border)}
-.oxalis .mast-label{font-weight:400;color:var(--secondary)}
-.oxalis .hero,.oxalis .shell-hero{border:0;border-bottom:1px solid var(--border);padding:clamp(1.5rem,4.6vw,4rem) 0 1.4rem}
-.oxalis .hero-layout{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(1rem,5vw,5rem);align-items:center}
-.oxalis .hero h1{max-width:19ch}
-.oxalis .hero .lede{border-top:1px solid var(--border);padding-top:1rem;margin-top:1.4rem}
-.oxalis .hero nav{margin:1.7rem 0 0}
-.oxalis .eyebrow,.oxalis .tag{font-weight:650;letter-spacing:.11em}
-.oxalis .hero .eyebrow::before,.oxalis .shell-hero .eyebrow::before,.oxalis .shell-hero .tag::before,.oxalis .client-hero .tag::before{content:"";width:.58rem;height:.58rem;background:#f66b10;border-radius:50%;display:inline-block;margin-right:.65rem;box-shadow:0 0 0 .2rem #f9c39c;vertical-align:.05em}
-.oxalis .hero-brief{border:1px solid var(--border);background:var(--wash);padding:clamp(1.1rem,3.2vw,2.5rem);border-top:3px solid #f66b10}
-.oxalis .brief-title{font-size:clamp(1.7rem,3.9vw,3.3rem);line-height:1.02;color:var(--ink);margin:.5rem 0 1rem}
-.oxalis .brief-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.2rem,1fr));gap:.7rem;border-top:1px solid var(--border);padding-top:1rem;font-size:.86rem}
-.oxalis .brief-facts strong{display:block;font-size:1.65rem;font-weight:500}
-.oxalis .button,.oxalis button,.oxalis .actions a,.oxalis nav a,.oxalis .card,.oxalis .state-line{border-radius:2px}
-.oxalis .primary:hover,.oxalis a.primary:hover{background:#ffcda2;color:var(--ink)}
+body.oxalis {
+  font-family:Figtree,"Helvetica Neue",Arial,sans-serif;
+}
+.oxalis h1,.oxalis h2,.oxalis .brief-title {
+  font-family:Newsreader,Georgia,serif;
+  font-weight:400;
+  letter-spacing:-.03em;
+}
+.oxalis h1 {
+  line-height:1.04;
+  font-size:clamp(2.5rem,5.65vw,5rem);
+}
+.oxalis h2 {
+  font-size:clamp(1.55rem,2.8vw,2.4rem);
+}
+.oxalis .site-strip {
+  padding:.65rem 0 1rem;
+  border-bottom:1px solid var(--border);
+}
+.oxalis .site-chip {
+  background:transparent;
+  border-radius:0;
+  border-color:var(--border);
+}
+.oxalis .mast-label {
+  font-weight:400;
+  color:var(--secondary);
+}
+.oxalis .hero,.oxalis .shell-hero {
+  border:0;
+  border-bottom:1px solid var(--border);
+  padding:clamp(1.5rem,4.6vw,4rem) 0 1.4rem;
+}
+.oxalis .hero-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);
+  gap:clamp(1rem,5vw,5rem);
+  align-items:center;
+}
+.oxalis .hero h1 {
+  max-width:19ch;
+}
+.oxalis .hero .lede {
+  border-top:1px solid var(--border);
+  padding-top:1rem;
+  margin-top:1.4rem;
+}
+.oxalis .hero nav {
+  margin:1.7rem 0 0;
+}
+.oxalis .eyebrow,.oxalis .tag {
+  font-weight:650;
+  letter-spacing:.11em;
+}
+.oxalis .hero .eyebrow::before,.oxalis .shell-hero .eyebrow::before,.oxalis .shell-hero .tag::before,.oxalis .client-hero .tag::before {
+  content:"";
+  width:.58rem;
+  height:.58rem;
+  background:#f66b10;
+  border-radius:50%;
+  display:inline-block;
+  margin-right:.65rem;
+  box-shadow:0 0 0 .2rem #f9c39c;
+  vertical-align:.05em;
+}
+.oxalis .hero-brief {
+  border:1px solid var(--border);
+  background:var(--wash);
+  padding:clamp(1.1rem,3.2vw,2.5rem);
+  border-top:3px solid #f66b10;
+}
+.oxalis .brief-title {
+  font-size:clamp(1.7rem,3.9vw,3.3rem);
+  line-height:1.02;
+  color:var(--ink);
+  margin:.5rem 0 1rem;
+}
+.oxalis .brief-facts {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(6.2rem,1fr));
+  gap:.7rem;
+  border-top:1px solid var(--border);
+  padding-top:1rem;
+  font-size:.86rem;
+}
+.oxalis .brief-facts strong {
+  display:block;
+  font-size:1.65rem;
+  font-weight:500;
+}
+.oxalis .button,.oxalis button,.oxalis .actions a,.oxalis nav a,.oxalis .card,.oxalis .state-line {
+  border-radius:2px;
+}
+.oxalis .primary:hover,.oxalis a.primary:hover {
+  background:#ffcda2;
+  color:var(--ink);
+}
 @media(max-width:760px){.oxalis .hero-layout{grid-template-columns:1fr}.oxalis .hero nav{gap:.45rem}.oxalis .hero nav a{padding:.35rem .5rem}}
 
-.oxalis .mast-identity{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.95rem;min-width:0}
-.oxalis .mast-identity .ox-logo{display:inline-flex;align-items:center;border-right:1px solid var(--border);padding-right:.95rem}
-.oxalis .mast-identity .ox-logo__svg{display:block;width:clamp(6.4rem,10vw,8.1rem);height:auto}
-.oxalis .mast-identity .mast-label{display:block;font-size:.8rem;line-height:1.25;margin-top:.15rem}
+.oxalis .mast-identity {
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.95rem;
+  min-width:0;
+}
+.oxalis .mast-identity .ox-logo {
+  display:inline-flex;
+  align-items:center;
+  border-right:1px solid var(--border);
+  padding-right:.95rem;
+}
+.oxalis .mast-identity .ox-logo__svg {
+  display:block;
+  width:clamp(6.4rem,10vw,8.1rem);
+  height:auto;
+}
+.oxalis .mast-identity .mast-label {
+  display:block;
+  font-size:.8rem;
+  line-height:1.25;
+  margin-top:.15rem;
+}
 
-.oxalis .oxalis-wordmark{font-weight:780;font-size:1.38rem;letter-spacing:-.045em;line-height:1.2}
+.oxalis .oxalis-wordmark {
+  font-weight:780;
+  font-size:1.38rem;
+  letter-spacing:-.045em;
+  line-height:1.2;
+}
 
 /* I keep the file and line visible and copyable without requiring VS Code or another external program. */
-.oxalis .editor-helper{padding:.65rem .85rem;margin:.75rem 0;border:1px solid var(--border);background:var(--wash)}
-.oxalis .editor-helper p{font-size:.88rem;margin:.2rem 0 .42rem}
-.oxalis .editor-location{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
-.oxalis .editor-location input{max-width:100%;min-width:0;padding:.38rem .48rem;color:var(--ink);background:#fff;border:1px solid var(--border);font:inherit;font-family:monospace}
-.oxalis .editor-location button{padding:.38rem .5rem;font:inherit;font-size:.86rem;cursor:pointer}
-.oxalis .editor-helper [role=status]:empty{display:none}
+.oxalis .editor-helper {
+  padding:.65rem .85rem;
+  margin:.75rem 0;
+  border:1px solid var(--border);
+  background:var(--wash);
+}
+.oxalis .editor-helper p {
+  font-size:.88rem;
+  margin:.2rem 0 .42rem;
+}
+.oxalis .editor-location {
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+  flex-wrap:wrap;
+}
+.oxalis .editor-location input {
+  max-width:100%;
+  min-width:0;
+  padding:.38rem .48rem;
+  color:var(--ink);
+  background:#fff;
+  border:1px solid var(--border);
+  font:inherit;
+  font-family:monospace;
+}
+.oxalis .editor-location button {
+  padding:.38rem .5rem;
+  font:inherit;
+  font-size:.86rem;
+  cursor:pointer;
+}
+.oxalis .editor-helper [role=status]:empty {
+  display:none;
+}
 
-.oxalis .editor-link{font-size:.88em;font-weight:680;color:var(--purple);text-underline-offset:.15em}
-.oxalis .actions .editor-link{padding:.3rem .5rem}
+.oxalis .editor-link {
+  font-size:.88em;
+  font-weight:680;
+  color:var(--purple);
+  text-underline-offset:.15em;
+}
+.oxalis .actions .editor-link {
+  padding:.3rem .5rem;
+}
 
-.oxalis .source-link-label{font-size:.88em;white-space:nowrap}
+/* The GitHub label makes it clear that the link opens the published source, not another demo view. */
+.oxalis .source-link-label {
+  font-size:.88em;
+  white-space:nowrap;
+}

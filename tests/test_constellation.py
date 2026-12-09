@@ -13,6 +13,7 @@ import constellation
 
 class ConstellationTests(TestCase):
     def test_stage_loads_local_assets_and_six_story_steps(self):
+        # I check that the assets work locally and that the graph follows the six steps I use to tell the ferry story.
         with app.test_client() as client:
             page = client.get("/constellation")
             self.assertEqual(page.status_code, 200)
@@ -21,12 +22,14 @@ class ConstellationTests(TestCase):
             for asset in ("constellation.js", "constellation.css"):
                 with client.get("/static/" + asset) as asset_response:
                     self.assertEqual(asset_response.status_code, 200)
+        # I inspect the same serialized graph model the browser uses to render the route map.
         graph = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', page.text).group(1))
         self.assertEqual(graph["guide"], ["inspection","desk","evidence","review","acceptance","proof"])
         self.assertIn("/accounts", [a["url"] for a in graph["nodes"]["proof"]["actions"]])
         self.assertIn("Casey’s read/no-edit check", graph["nodes"]["acceptance"]["evidence"])
 
     def test_live_links_are_configured_and_proof_reuses_the_review_url(self):
+        # I provide only three confirmed destinations here. The story and the proof stop must use the same review URL, and an unconfigured stop has no external link.
         demo = "https://test-demo.atlassian.net/wiki/"
         urls = {"review": demo+"review", "shift": demo+"shift", "qa": demo+"qa"}
         graph = constellation.model({"story": urls}, {})
@@ -37,8 +40,10 @@ class ConstellationTests(TestCase):
         self.assertFalse(any(a["external"] for n in constellation.model({}, {})["nodes"].values() for a in n["actions"]))
 
     def test_access_view_branches_by_space_and_distinguishes_proof(self):
+        # I make the permission boundaries visible in the map: two spaces, their own content, and separate reported and pending evidence.
         with app.test_client() as client, client.get("/constellation?view=access") as page:
             self.assertEqual(page.status_code, 200)
+            # I keep the active navigation state and the selected graph in agreement.
             self.assertIn('view=access" aria-current="page"', page.text)
             self.assertIn('Confluence Access Constellation', page.text)
             graph = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', page.text).group(1))
@@ -51,6 +56,7 @@ class ConstellationTests(TestCase):
         self.assertIn("Pending live proof", graph["nodes"]["register"]["evidence"])
 
     def test_access_links_use_local_configuration(self):
+        # I supply just the review path so the test catches any fabricated register link or accidental fallback to the wrong graph.
         url = "https://test-demo.atlassian.net/wiki/review"
         graph = constellation.model({"story": {"review": url}}, {}, "access")
         self.assertEqual([a["url"] for a in graph["nodes"]["private"]["actions"] if a["external"]], [url])
@@ -58,6 +64,7 @@ class ConstellationTests(TestCase):
         self.assertEqual(constellation.model({}, {}, "unknown")["view"], "ferry")
 
     def test_each_stop_has_presenter_cues_and_an_annotated_code_link(self):
+        # I open both maps and make sure every stop has a narrative, a practical detail, and a code link I can open during the presentation.
         with app.test_client() as client:
             for view in ("ferry", "access"):
                 html = client.get("/constellation", query_string={"view": view}).text

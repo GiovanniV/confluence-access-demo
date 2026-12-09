@@ -26,8 +26,10 @@
 {# This snapshot is selected, sanitized content from the approved shared desk. Its version and timestamp explain when it was read. #}
 <section class="release-panel" aria-labelledby="desk">
 <p class="tag">02 · Shared source</p><h2 id="desk">What the Confluence control desk says</h2>
+{# I render only the shared excerpts Flask has validated. If there is no stored receipt, the live Confluence link remains the source of truth and I leave the dataset empty. #}
 {% if evidence %}
 <p>Captured from Confluence · {{ evidence.captured }} · {% if evidence.version %}version {{ evidence.version }} · {% endif %}{{ evidence.method }}. This excerpt does not update automatically.</p>
+{# I keep the observed field labels beside their values. Jinja escapes these excerpts as ordinary text; it does not insert the Confluence HTML body. #}
 <dl>{% for label, line in evidence.excerpts.items() %}<dt>{{ label }}</dt><dd>{{ line }}</dd>{% endfor %}</dl>
 {% else %}
 <p>No verified local readback yet. Open the source page for its current contents.</p>
@@ -37,6 +39,7 @@
 <section class="release-panel" aria-labelledby="proof">
 <p class="tag">03 · Real access check</p><h2 id="proof">One commercial review link, two Confluence sessions</h2>
 <p>Open the same link as Morgan and Riley to show what Confluence enforces. The presenter never copies or displays the review body. Don’t claim Morgan-only access until the real sessions and direct-reader list have been checked.</p>
+{# I pass only the known review URL. This template never embeds the commercial body, regardless of the Chrome profile. #}
 {% if review %}<a class="button primary" href="{{ review }}" target="_blank" rel="noopener">Open the restricted review in Confluence ↗</a>{% endif %}
 </section>
 </main></body></html>

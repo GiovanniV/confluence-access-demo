@@ -13,17 +13,22 @@ from confluence import CHECK, CURRENT, INVITE, Config, Confluence, SetupError
 
 class UserManagementTests(unittest.TestCase):
     def setUp(self):
+        # I create one synthetic administrator and four synthetic standard slots with a mock
+        # opener, so no request reaches Atlassian.
         self.c = Config("dedicated-test.atlassian.net", "12345678-0000-0000-0000-000000000001",
                         "test-id", "admin@example.test", tuple(f"user-{i}@example.test" for i in range(1, 5)))
         self.client = Confluence(self.c, "fake", opener=Mock())
 
     def test_wrong_cloud_stops_before_authenticated_call(self):
+        # I return a wrong cloud ID and prove the public tenant check is the only request made.
         with patch.object(self.client, "_json", return_value={"cloudId": "other"}) as fn:
             with self.assertRaises(SetupError):
                 self.client.invite(1)
             fn.assert_called_once_with(f"https://{self.c.site}/_edge/tenant_info", authenticated=False)
 
     def test_wrong_admin_identity_blocks_invites(self):
+        # I let the site match but return the wrong caller to show that matching the tenant alone
+        # is insufficient.
         with patch.object(self.client, "_json", return_value={"cloudId": self.c.cloud_id}):
             with patch.object(self.client, "_api", return_value={"accountId": "other"}) as fn:
                 with self.assertRaises(SetupError):
@@ -31,6 +36,7 @@ class UserManagementTests(unittest.TestCase):
                 fn.assert_called_once_with(CURRENT)
 
     def test_existing_access_skips_invite(self):
+        # I model an active user and require the access check to skip a redundant invitation.
         with patch.object(self.client, "verify"), patch.object(self.client, "_api", return_value={
             "emailsWithoutAccess": [], "invalidEmails": []
         }) as fn:
@@ -38,6 +44,8 @@ class UserManagementTests(unittest.TestCase):
             fn.assert_called_once_with(CHECK, {"emails": [self.c.standard_emails[0]]})
 
     def test_live_write_is_only_one_standard_user_and_not_proof_of_activation(self):
+        # I keep the selected slot without access on readback. Sending one invitation is not
+        # evidence that it was accepted.
         email = self.c.standard_emails[1]
         with patch.object(self.client, "verify"), patch.object(self.client, "_api", side_effect=[
             {"emailsWithoutAccess": [email], "invalidEmails": []},
@@ -47,6 +55,8 @@ class UserManagementTests(unittest.TestCase):
             fn.assert_called_with(INVITE, {"emails": [email]})
 
     def test_preview_and_home_work_without_credentials(self):
+        # I run without credentials so I can confirm preview stays offline and setup still lists
+        # all five roles.
         result = app.test_cli_runner().invoke(args=["invite-user", "1"])
         self.assertEqual(result.exit_code, 0)
         self.assertIn("No request sent.", result.output)
@@ -56,6 +66,7 @@ class UserManagementTests(unittest.TestCase):
             self.assertIn(label.encode(), page.data)
 
     def test_invalid_access_shape_stops_write(self):
+        # I return a malformed access check and stop before the invitation endpoint.
         with patch.object(self.client, "verify"), patch.object(self.client, "_api", return_value={}) as fn:
             with self.assertRaises(SetupError):
                 self.client.invite(1)

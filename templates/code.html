@@ -24,6 +24,7 @@
 <section class="source" aria-label="Annotated source code">
 <div class="panelhead"><h2>Source code</h2></div>
 <div class="source-scroll" tabindex="0" aria-label="Scrollable Python source">
+{# The line number has one job: open the exact published line. The local row ID is kept separately for the in-page highlight. #}
 {% for line in sample.code %}<div class="line{% if line.cue %} c{{ line.cue }}{% endif %}" id="L{{ line.number }}"{% if line.cue %} data-cue="{{ line.cue }}"{% endif %}><a class="line-number" href="{% if sample.github %}{{ sample.github.split('#',1)[0] }}#L{{ line.number }}{% else %}#L{{ line.number }}{% endif %}"{% if sample.github %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="Line {{ line.number }}{% if sample.github %} on GitHub{% endif %}">{{ line.number }}</a><code>{{ line.text if line.text else ' ' }}</code></div>{% endfor %}
 </div></section>
 {# I label the difference between intended behavior and what I actually checked in the live sandbox. #}
@@ -52,6 +53,7 @@ for(const note of document.querySelectorAll('[data-jump]')){
     event.preventDefault();history.pushState(null,'',note.hash);findCue(true);
   });
 }
+// I handle direct links and history locally so sharing a highlighted excerpt does not require another API call.
 window.addEventListener('hashchange',()=>findCue(true));findCue(true);
 </script>
 </main><script defer src="{{ url_for('static',filename='source-editor.js') }}"></script></body></html>

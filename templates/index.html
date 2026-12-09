@@ -102,6 +102,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <p><b>Say:</b> “The group shows who is on the team. Confluence decides who can see the page. I’m using two signed-in profiles to prove that.”</p>
 <div class="actions">{% if nav.links.get('refit_group') %}{{ external("Open the live group’s Members tab","refit_group") }}{% else %}{{ external("Open the Groups directory","groups") }}{% endif %}<a class="button" href="{{ url_for('accounts') }}#morgan">Open the same-link browser test</a></div></article>
 
+{# I separate the read-only API command from the Admin screen because a site-access check cannot verify administrator rights. #}
 <details id="api-users"><summary>2.1 / User management API</summary>
 <p><strong>Read-only, token required.</strong> This command checks site-access status. It does not prove that accounts accepted their invites or that the expected account is an administrator.</p>
 {{ command("users-check",".venv/bin/python -m flask --app app user-status") }}
@@ -109,12 +110,14 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <p>{{ external("Open the verified user directory","users") }} {{ source_link(source_ref('verify')) }}</p>
 </details>
 
+{# I preserve the group API diagnostics, but I point to the verified Admin Members view when the group endpoint returns 401. #}
 <details id="api-group"><summary>2.2 / Group membership API</summary>
 <p><strong>Read-only, token required.</strong> This command compares actual membership to the expected roster. It returned 401 in rehearsal. The live Members tab, not this API call, verified all four members and the administrator’s exclusion.</p>
 {{ command("group-check",".venv/bin/python -m flask --app app group-management --live-check") }}
 <p>{{ external("Open the live group roster","refit_group") }} {{ source_link(source_ref('group')) }}</p>
 </details>
 
+{# The workspace preview says what I intend to grant. The live check is separate and can report a mismatch without modifying the site. #}
 <details id="api-spaces"><summary>2.3 / Workspace permissions API</summary>
 <p><strong>Read-only, token required.</strong> This command compares live assignments with the planned matrix. It returned 401 in rehearsal, so the full role matrix is still unverified. The offline <a href="#preview">workspace preview</a> shows the intended policy only.</p>
 {{ command("workspace-check",".venv/bin/python -m flask --app app workspace-management --live-check") }}

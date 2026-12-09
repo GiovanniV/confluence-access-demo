@@ -1,6 +1,10 @@
+<!-- Giovanni Venegas · I keep this synthetic register separate from editable crew notes. The design calls for standard users to read, with no edit rights; the intended role is not proof of Casey’s live result. -->
+
 # BW-417 · Acceptance and evidence register
 
 **Fictional exercise. Status: Not accepted.** The site steward maintains this record. Standard test users may read, but not edit, the Restricted Workspace.
+
+<!-- I use this table to make the required evidence and the current state visible in the same record. A pending owner decision cannot look like completed acceptance. -->
 
 | Gate | Evidence required | Current state |
 |---|---|---|

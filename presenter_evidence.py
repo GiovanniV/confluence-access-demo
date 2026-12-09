@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from confluence import SetupError
 from release_scenario import playbook_link
 
+# ── Scope: one published page, three shareable fields ─────────────────────
 # I limit the readback to the shared fictional control desk. The private review remains a signed-in Confluence link.
 TITLE = "M/V Cascadia Belle | Refit control desk"
 MARKER = "FICTIONAL CLIENT EXERCISE"
@@ -27,6 +28,7 @@ EXCERPTS = (
 class DeskText(HTMLParser):
     def __init__(self):
         super().__init__()
+        # I collect text fragments and track nested elements that I intentionally ignore.
         self.lines = []
         self.skip = 0
 
@@ -34,6 +36,7 @@ class DeskText(HTMLParser):
         # I discard embedded code and frame content; it is not part of the decision evidence.
         if tag in {"script", "style", "iframe", "object"}:
             self.skip += 1
+        # A visible line break also ends a potential field value.
         if not self.skip and tag == "br":
             self.lines.append("\n")
 
@@ -46,6 +49,7 @@ class DeskText(HTMLParser):
 
     def handle_data(self, data):
         if not self.skip:
+            # Appending text here does not preserve markup attributes or executable HTML.
             self.lines.append(data)
 
 
@@ -66,6 +70,7 @@ def extract(text):
     return result
 
 
+# ── Read boundary: approved destination, live identity, published version ──
 def fetch_desk(client, source_config):
     # I derive the destination from the configured sandbox, not an arbitrary page ID supplied by a browser.
     url = playbook_link(source_config, client.config.site)
@@ -74,6 +79,8 @@ def fetch_desk(client, source_config):
         raise SetupError("No approved Collaborative Workspace control desk is configured.")
     # I make a normal authenticated READ only after constraining the destination to the shared workspace.
     page_id = path.rsplit("/", 1)[-1]
+    # I check the current identity before requesting the page rather than relying
+    # on the apparent role shown in the Flask demo.
     client.verify()
     page = client._api(f"/wiki/api/v2/pages/{page_id}?body-format=storage")
     # The page ID, title, publication state, and version tie the readback to the intended source.
@@ -86,14 +93,18 @@ def fetch_desk(client, source_config):
     parser = DeskText()
     parser.feed(body)
     excerpts = extract("".join(parser.lines))
+    # The full body stays in the integration layer for a versioned update; only
+    # the approved fields are selected for the presenter snapshot.
     return url, page_id, version, body, excerpts
 
 
+# ── Write boundary: one synthetic event and a fresh verification read ──────
 def write_inspector_event(client, source_config, event_id, note):
     """Append one synthetic CRM event with the inspector's own credential."""
     # I accept only a synthetic inspection event ID and a short, single-line status note.
     if not re.fullmatch(r"QA-029-[0-9]{2}", event_id):
         raise SetupError("Use an event ID in the form QA-029-01.")
+    # Keeping the note to one short line makes the handoff easy to find on readback.
     if not note or len(note) > 400 or any(ord(c) < 32 for c in note):
         raise SetupError("Supply a single synthetic status note of up to 400 characters.")
     # I use the inspector-scoped client passed in by the CLI; there is no fallback to an admin credential.
@@ -104,6 +115,8 @@ def write_inspector_event(client, source_config, event_id, note):
         raise SetupError("That event ID is already present. No update sent.")
     # I escape user-supplied text and PUT the next page version so the update is versioned in Confluence.
     updated = body + f"<p><strong>{marker}</strong> {escape(note)}</p>"
+    # I send the existing title and full storage body with the appended event,
+    # plus the next version so the change is visible in Confluence history.
     output = client._request(f"/wiki/api/v2/pages/{page_id}", {
         "id":page_id, "status":"current", "title":TITLE,
         "body":{"representation":"storage","value":updated},
@@ -112,15 +125,19 @@ def write_inspector_event(client, source_config, event_id, note):
     # I validate the write response, then independently verify the version and event marker with a fresh GET.
     if str(output.get("id")) != page_id or (output.get("version") or {}).get("number") != version+1:
         raise SetupError("Publication not confirmed. Inspect Confluence before retrying.")
+    # I distinguish an accepted response from a published result that is visible
+    # in a separate API read of the same page with the same identity.
     _, _, observed_version, observed_body, _ = fetch_desk(client, source_config)
     if observed_version < version+1 or marker not in observed_body:
         raise SetupError("The event was not confirmed on readback. Inspect Confluence before retrying.")
     return observed_version
 
 
+# ── Presenter cache: local evidence, never a live permission decision ──────
 def refresh(client, source_config, dest=LOCAL):
     # I write only the timestamped, approved fields locally; this branch never changes Confluence.
     url, _, version, _, excerpts = fetch_desk(client, source_config)
+    # The timestamp and version let me identify which published revision I am showing.
     data = {"url":url, "captured":datetime.now(timezone.utc).isoformat(timespec="minutes"),
             "method":"Confluence REST", "version":version, "excerpts":excerpts}
     # I write a temporary sibling file and replace the snapshot atomically so Flask cannot render partial JSON.
@@ -130,6 +147,7 @@ def refresh(client, source_config, dest=LOCAL):
             pending = Path(fp.name)
             json.dump(data, fp)
         pending.replace(dest)
+    # I remove the temporary file even if the atomic replacement failed.
     finally:
         if pending is not None:
             pending.unlink(missing_ok=True)
@@ -142,6 +160,7 @@ def snapshot(source_config, site, dest=LOCAL):
     if not url or not re.fullmatch(r"/wiki/spaces/OXCOLLAB/pages/[0-9]+", urlsplit(url).path):
         return {}
     try:
+        # A browser refresh reads this file only; it does not send a token to Confluence.
         data = json.loads(dest.read_text())
         # I constrain field names, lengths and source before displaying a snapshot. It is not a live feed.
         excerpts = data["excerpts"]
