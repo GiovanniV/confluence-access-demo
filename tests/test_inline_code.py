@@ -206,6 +206,9 @@ class InlineCodeTests(TestCase):
             for label in ("01 · Walkthrough", "02 · Live Proof", "03 · Engineering"):
                 self.assertIn(label, main_nav)
             self.assertNotIn("Technical setup", main_nav)
+            self.assertIn('href="/constellation">3D Constellation</a>', main_nav)
+            self.assertIn('<section id="visual-walkthrough"', home)
+            self.assertIn('href="/constellation?view=ferry">Open the ferry workflow map</a>', home)
             self.assertIn('<details id="reference-walkthrough" class="demo-disclosure">', home)
             self.assertNotIn('class="source-demo"', home)
             self.assertIn('class="source-demo"', client.get("/?code=read").text)

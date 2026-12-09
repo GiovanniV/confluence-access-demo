@@ -26,9 +26,9 @@ a page restriction are separate design choices.
 <div><dt>Restricted review</dt><dd>One standard reviewer read the page and diagram. I retained Edit as the author; the other three standard users were denied.</dd></div>
 </dl>
 </section>
-<details id="visual-walkthrough" class="demo-disclosure"><summary>Optional: architecture and ferry maps</summary>
-<div class="actions"><a href="{{ url_for('constellation_page',view='access') }}">Confluence requirements and evidence</a><a href="{{ url_for('constellation_page',view='ferry') }}">Ferry workflow and six decisions</a></div>
-</details>
+<section id="visual-walkthrough" class="demo-disclosure" aria-label="3D constellation maps">
+<div class="actions"><a class="button" href="{{ url_for('constellation_page') }}">Open the Confluence constellation</a><a href="{{ url_for('constellation_page',view='ferry') }}">Open the ferry workflow map</a></div>
+</section>
 <details id="appendix" class="demo-disclosure"><summary>Appendix: backup rehearsal and client examples</summary>
 <p>These local examples explain the design. They do not prove what a signed-in Confluence account can access.</p>
 <div class="actions"><a href="{{ url_for('release_walkthrough') }}">Offline ferry rehearsal</a><a href="{{ url_for('client_simulation',slug='insurance') }}">Insurance example</a><a href="{{ url_for('client_simulation',slug='public-sector') }}">Public-sector example</a><a href="{{ url_for('accounts') }}">Original account setup directory</a></div>

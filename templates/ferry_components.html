@@ -23,7 +23,8 @@ focused on the work a person actually does.
 <a href="{{ url_for('index') }}"{% if current == 'home' %} aria-current="page"{% endif %}>01 · Walkthrough</a>
 <a href="{{ url_for('proof') }}"{% if current in ('proof','accounts') %} aria-current="page"{% endif %}>02 · Live Proof</a>
 <a href="{{ url_for('technical_console') }}#run"{% if current == 'technical' %} aria-current="page"{% endif %}>03 · Engineering</a>
-<a class="demo-source-shortcut" href="{{ url_for('code_step',step='read') }}"{% if current == 'code' %} aria-current="page"{% endif %}>Integration code</a>
+<a class="demo-source-shortcut" href="{{ url_for('constellation_page') }}"{% if current == 'map' %} aria-current="location"{% endif %}>3D Constellation</a>
+<a href="{{ url_for('code_step',step='read') }}"{% if current == 'code' %} aria-current="page"{% endif %}>Integration code</a>
 </nav>
 {%- endmacro %}
 {% macro presenter_nav(current) -%}
