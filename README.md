@@ -87,15 +87,21 @@ how to verify it.
   and directed how the administrator and standard users would be shown. I
   added personas and shaped the proof around a simple comparison: use the same
   page URL as Morgan and Riley, then show space administration separately.
-- **Presentation design:** I brought in the constellation idea from earlier
-  modernization work and directed the move from a static walkthrough to an
-  interactive map. I then asked for clickable source highlights and notes
+- **Original constellation design and code:** I designed and hand-coded the
+  original interactive constellation in Three.js for an earlier modernization
+  demo. I developed it as a reusable component for showing how systems and
+  their relationships fit together. For this exercise, I directed the
+  adaptation of my original design and interaction patterns to Confluence
+  users, groups, spaces, and permissions.
+- **Code walkthrough:** I asked for clickable source highlights and notes
   alongside the code so I could explain each decision at the line that
   implements it.
 
 **Implementation:** I used ChatGPT to turn my direction and review feedback
 into changes to the Flask app, Confluence client, interface, automated tests,
-and documentation. I led the decisions and reviewed the work as it evolved.
+and documentation. That included adapting my constellation for this exercise
+as a standalone JavaScript and Canvas implementation. The original Three.js
+component was my own work; it is not bundled in this repository.
 The local tests exercise the implementation; live permission results are
 verified separately in signed-in Confluence sessions.
 
