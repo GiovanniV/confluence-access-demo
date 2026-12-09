@@ -1,4 +1,5 @@
 from unittest import TestCase
+from unittest.mock import patch
 from app import app
 import demo_console
 
@@ -89,3 +90,18 @@ class InlineCodeTests(TestCase):
                 self.assertIn(".venv/bin/python -m flask --app app " + command, body)
                 self.assertIn("Copy command", body)
         self.assertIn("revealCommandTarget", setup)
+
+    def test_source_locations_open_pinned_github_when_configured(self):
+        with patch.object(demo_console, "repository", return_value={"url": "https://github.com/example/source", "sha": "a" * 40}):
+            with app.test_client() as client:
+                ref = demo_console.source_ref("page")
+                self.assertTrue(ref["external"])
+                self.assertEqual(ref["url"], demo_console.source("page")["github"])
+                self.assertTrue(ref["url"].startswith("https://github.com/example/source/blob/" + "a" * 40 + "/workspace_management.py#L"))
+                self.assertIn(ref["url"], client.get("/").text)
+                self.assertIn(ref["url"], client.get("/proof").text)
+                self.assertIn(ref["url"], client.get("/constellation?view=access").text)
+        with patch.object(demo_console, "repository", return_value={}):
+            ref = demo_console.source_ref("page")
+            self.assertFalse(ref["external"])
+            self.assertEqual(ref["url"], "/code/page#source-location")

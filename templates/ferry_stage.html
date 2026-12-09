@@ -52,7 +52,7 @@
 <aside class="source-notes"><p class="tag">Integration notes</p><h3>Design decisions</h3>
 {% for cue in sample.cues %}<article><h4><a href="#source-{{ cue.first }}" data-code-jump="{{ cue.key }}">{{ cue.title }}</a></h4><p>{{ cue.description }}</p></article>{% endfor %}
 {% if sample.step == 'write' %}<p class="stage-evidence"><strong>Status:</strong> Tested locally. A live write requires Casey’s own scoped token and a Confluence readback.</p>{% endif %}
-<div class="actions"><a href="{{ url_for('code_step',step=sample.step) }}">Full source walkthrough →</a></div>
+<div class="actions"><a href="{{ url_for('code_step',step=sample.step) }}">Full source walkthrough →</a>{% if sample.github %}{{ source_link(source_ref(sample.step)) }}{% endif %}</div>
 {{ source_location(sample) }}
 </aside>
 </div>

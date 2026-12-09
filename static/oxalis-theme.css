@@ -115,3 +115,5 @@ body.oxalis{font-family:Figtree,"Helvetica Neue",Arial,sans-serif}
 
 .oxalis .editor-link{font-size:.88em;font-weight:680;color:var(--purple);text-underline-offset:.15em}
 .oxalis .actions .editor-link{padding:.3rem .5rem}
+
+.oxalis .source-link-label{font-size:.88em;white-space:nowrap}

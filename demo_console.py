@@ -173,13 +173,21 @@ def _source_position(step):
     return path, lines, offset
 
 
+def _published_source(name, line):
+    repo = repository()
+    return f"{repo['url']}/blob/{repo['sha']}/{name}#L{line}" if repo.get("sha") else ""
+
+
 def source_ref(step):
-    """Project-relative source location for an allowlisted integration example."""
+    """Return a pinned GitHub source link, or the local excerpt when offline."""
     if step not in SOURCE:
         return None
     path, _, offset = _source_position(step)
-    return {"label": f"{path.relative_to(ROOT).as_posix()}:{offset + 1}",
-            "url": f"/code/{step}#source-location"}
+    name = path.relative_to(ROOT).as_posix()
+    line = offset + 1
+    published = _published_source(name, line)
+    return {"label": f"{name}:{line}", "url": published or f"/code/{step}#source-location",
+            "external": bool(published)}
 
 
 def source(step):
@@ -201,8 +209,7 @@ def source(step):
         for j in range(begin,end+1):
             by_line[j] = key
     code = [{"number":offset+j+1,"text":line,"cue":by_line.get(j,"")} for j,line in enumerate(excerpt)]
-    repo = repository()
-    github = f"{repo['url']}/blob/{repo['sha']}/{name}#L{offset+1}" if repo.get("sha") else ""
+    github = _published_source(name, offset + 1)
     return {"title":title,"file":name,"start":offset+1,"lines":"\n".join(lines[offset:offset+length]),
             "quick_open":f"{name}:{offset+1}","github":github,
             "code":code,"cues":annotations,"step":step}

@@ -21,7 +21,7 @@ The [local homepage](http://127.0.0.1:5002/#requirements) follows that same orde
 
 **With Flask running locally:** [Presenter home](http://127.0.0.1:5002/) · [Annotated integration code](http://127.0.0.1:5002/code/flask) · [Technical source index](http://127.0.0.1:5002/technical#source) · [Terminal demo](http://127.0.0.1:5002/technical#run) · [Confluence access map](http://127.0.0.1:5002/constellation?view=access) · [Live access comparison](http://127.0.0.1:5002/proof)
 
-The links in the source table work directly on GitHub. The local links require a running checkout. The requirements cards link to the relevant copyable API commands. Technical Setup, constellation stops, and the live comparison show the project-relative file and line so I can find the source in any editor. The annotated views also link to the matching published lines on GitHub. The public checkout does not contain the sandbox settings, account emails, tokens, or private review content.
+The links in the source table work directly on GitHub. The local links require a running checkout. The requirements cards link to the relevant copyable API commands. Technical Setup, constellation stops, and the live comparison show the project-relative file and line and link directly to that line in the published GitHub commit. The annotated walkthrough stays available locally and serves as the fallback if no GitHub commit is configured. The public checkout does not contain the sandbox settings, account emails, tokens, or private review content.
 
 ## Customer scenario: Cascadia Belle ferry refit
 

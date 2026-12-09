@@ -157,7 +157,8 @@ def model(navigation, repo, view="ferry", *, source_ref=None):
         actions.append({"label": "Integration code", "url": "/code/" + step, "external": False})
         if source_ref:
             ref = source_ref(step)
-            actions.append({"label": ref["label"], "url": ref["url"], "external": False})
+            label = ref["label"] + (" · GitHub" if ref["external"] else "")
+            actions.append({"label": label, "url": ref["url"], "external": ref["external"]})
         actions.append({"label": "Terminal demo" if key == "site" else ("See it in the ferry story" if is_access else "See the Confluence access layer"), "url": alternate, "external": False})
         items[key] = {
             "short": short, "actor": actor, "artifact": artifact, "narrative": narrative, "detail": detail,

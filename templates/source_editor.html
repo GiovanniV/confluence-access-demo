@@ -6,5 +6,5 @@
 {%- endmacro %}
 
 {% macro source_link(ref) -%}
-{% if ref %}<a class="editor-link" href="{{ ref.url }}" aria-label="Open annotated source for {{ ref.label }}"><code>{{ ref.label }}</code></a>{% endif %}
+{% if ref %}<a class="editor-link" href="{{ ref.url }}"{% if ref.external %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ ref.label }} on {{ 'GitHub' if ref.external else 'the local source walkthrough' }}"><code>{{ ref.label }}</code>{% if ref.external %} <span class="source-link-label">GitHub ↗</span>{% endif %}</a>{% endif %}
 {%- endmacro %}
