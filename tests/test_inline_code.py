@@ -88,7 +88,7 @@ class InlineCodeTests(TestCase):
         for label in ("ENVIRONMENT SETUP", "USER MANAGEMENT", "GROUP MANAGEMENT", "SPACE CONFIGURATION", "RESTRICTED CONTENT"):
             self.assertIn(label, baseline)
         self.assertIn("not one account total", baseline)
-        self.assertIn("Casey’s no-Edit check still need live verification", baseline)
+        self.assertIn("QA inspector’s no-Edit check still need live verification", baseline)
 
     def test_source_locations_match_annotated_source(self):
         # I follow links from every presentation entry point without exposing presenter controls

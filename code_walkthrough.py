@@ -69,7 +69,7 @@ CUES = {
     "page": (
         ("01", "Prevent a duplicate on retry", "I reserve a local page record before I send the create request. If the connection drops after Confluence receives it, I inspect the existing page instead of blindly creating a second copy.", '# Reserve this run', 'ledger.write_text(page_id'),
         ("02", "Attach and embed a real image", "Only after the staging reader list is verified do I attach the CR-017 decision-path PNG and write the review body. I verify the new page version before narrowing the reader list.", 'attachments = client._request(', 'raise SetupError("Versioned page update'),
-        ("03", "Allow one reader, then prove it", "I remove the staging author grant, leave Morgan as the only direct reader, and confirm the returned list. For the panel, I open the same URL as the commercial reviewer (Morgan) and the shift brief editor (Riley). The API result tells me what was configured; the two sessions tell me what users actually see.", 'data = client._request(path, read_policy((viewer,)),', 'raise SetupError("The API response did not confirm'),
+        ("03", "Allow one reader, then prove it", "I remove the staging author grant, leave the commercial reviewer (Morgan) as the only direct reader, and confirm the returned list. For the panel, I open the same URL as the commercial reviewer (Morgan) and the shift brief editor (Riley). The API result tells me what was configured; the two sessions tell me what users actually see.", 'data = client._request(path, read_policy((viewer,)),', 'raise SetupError("The API response did not confirm'),
     ),
 }
 
@@ -119,7 +119,7 @@ ENGINEERING_EVIDENCE = {
     'group': {
         'title': 'Verify who is on the team without assuming page access',
         'takeaway': 'I compare the four approved names against the actual roster. I add only missing members on a confirmed apply and never silently remove unexpected members.',
-        'verified': 'Atlassian Admin showed Avery, Morgan, Riley, and Casey in the group, with Giovanni excluded. The live REST lookup returned 401.',
+        'verified': 'Atlassian Admin showed all four standard users in the group, with the site administrator excluded. The live REST lookup returned 401.',
         'action_label': 'Open the group evidence and commands',
         'action_url': '/technical#api-group',
         'test_file': 'tests/test_group_management.py',
@@ -143,7 +143,7 @@ ENGINEERING_EVIDENCE = {
     'page': {
         'title': 'Prove the restriction with one URL and five accounts',
         'takeaway': 'I keep the review separate from the crew’s work, then open the same link as five people so the signed-in account is the only thing that changes.',
-        'verified': 'Morgan read the review and diagram. Giovanni retained author Edit; Avery, Riley, and Casey were denied.',
+        'verified': 'The commercial reviewer (Morgan) read the review and diagram. The author (Giovanni) retained Edit; the other three accounts were denied.',
         'action_label': 'Open the five-account live proof',
         'action_url': '/proof',
         'test_file': 'tests/test_workspace_management.py',

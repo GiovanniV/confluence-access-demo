@@ -40,7 +40,7 @@ class FerryRoleWorkspacesTests(TestCase):
                         verdict = {"morgan": "Read only", "giovanni": "Can edit"}.get(role, "Access denied")
                         self.assertIn(f'href="{review}"',r.text)
                         self.assertIn(f'data-copy-url="{review}"',r.text)
-                        self.assertIn(f'Expected for {role.title()}: {verdict}',r.text)
+                        self.assertRegex(r.text, rf'Expected for {role.title()} \([^)]+\): {verdict}')
                         self.assertNotIn("$18,400",r.text)
                         # I expose presenter controls only on the site steward's desk.
                         if role == "giovanni":

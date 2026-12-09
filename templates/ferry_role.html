@@ -15,8 +15,8 @@ prevents them from seeing.
 {% else %}<header class="ferry-mast member-mast"><span class="ferry-brand">North Pier Shipyard <small>· Cascadia Belle refit</small></span><span class="tag">TEAM WORKSPACE</span></header>{% endif %}
 <header class="stage-hero stage-compact">
 <div><p class="eyebrow">{{ workspace.desk }}</p>
-<h1>Welcome, {{ role.name }}</h1>
-<p class="role-type">{{ role.account_type }} · {{ role.role }}</p>
+<h1>Welcome, {{ role.name }} · {{ role.role }}</h1>
+<p class="role-type">{{ role.account_type }}</p>
 <p class="lede">{{ workspace.context }}</p><div class="actions"><a class="button primary" href="#role-work">Open your work queue ↓</a> <a href="#role-case-study">Read your case study ↓</a>{% if is_presenter %}<a class="button" href="{{ url_for('index',code=workspace.code) }}#implementation">Show the related Flask code</a>{{ source_link(source_ref(workspace.code)) }}{% endif %}</div></div>
 <aside class="stage-board"><p class="tag">{{ workspace.case }}</p><strong class="stage-hold">{{ workspace.status }}</strong><div class="role-identity"><strong>{{ role.label }}</strong><div class="login-email">{% if role.email %}<code>{{ role.email }}</code>{% else %}<small>Login email not configured</small>{% endif %}</div></div>
 <p>{{ role.account_type }}</p>
@@ -28,7 +28,7 @@ prevents them from seeing.
 <p class="eyebrow">CASCADIA BELLE CASE STUDY · {{ role.name|upper }}</p>
 <h2 id="role-case-title">{{ workspace.case_study.title }}</h2>
 <div class="ferry-case-grid">
-<div><h3>{{ role.name }}’s part of the job</h3><p>{{ workspace.case_study.work }}</p></div>
+<div><h3>What the {{ role.role|lower }} does</h3><p>{{ workspace.case_study.work }}</p></div>
 <div><h3>What this account can access</h3><p>{{ workspace.case_study.access }}</p></div>
 <div><h3>Where access stops</h3><p>{{ workspace.case_study.limit }}</p></div>
 </div>
@@ -38,7 +38,7 @@ prevents them from seeing.
 <div><p class="tag">LIVE CONFLUENCE / SAME LINK FOR ALL FIVE ACCOUNTS</p>
 <h2 id="review-test-title">CR-017 · Restricted commercial review</h2>
 {# I label the result as expected. Flask has no knowledge of the Confluence session that ultimately opens the link. #}
-<p><strong class="review-result review-{{ review_access[2] }}">Expected for {{ role.name }}: {{ review_access[0] }}</strong></p>
+<p><strong class="review-result review-{{ review_access[2] }}">Expected for {{ role.name }} ({{ role.role|lower }}): {{ review_access[0] }}</strong></p>
 <p>{{ review_access[1] }}</p>
 </div>
 <div class="actions">{% if review_url %}{{ target({'review':review_url},'review','Open CR-017 in Confluence',true) }}{{ copy({'review':review_url},'review','Copy the same CR-017 link') }}{% else %}<small>No local sandbox URL configured for CR-017.</small>{% endif %}</div>

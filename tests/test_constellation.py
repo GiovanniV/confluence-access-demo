@@ -30,7 +30,7 @@ class ConstellationTests(TestCase):
         graph = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', page.text).group(1))
         self.assertEqual(graph["guide"], ["inspection","desk","evidence","review","acceptance","proof"])
         self.assertIn("/accounts", [a["url"] for a in graph["nodes"]["proof"]["actions"]])
-        self.assertIn("Casey’s read/no-edit check", graph["nodes"]["acceptance"]["evidence"])
+        self.assertIn("QA inspector’s read/no-edit check", graph["nodes"]["acceptance"]["evidence"])
 
     def test_live_links_are_configured_and_proof_reuses_the_review_url(self):
         # I provide only three confirmed destinations here. The story and the proof stop must use the same review URL, and an unconfigured stop has no external link.
@@ -94,7 +94,7 @@ class ConstellationTests(TestCase):
                 if path == "/constellation":
                     self.assertEqual(graph["view"], "access")
                     self.assertEqual(graph["guide"][:2], ["site", "roster"])
-                    self.assertIn("Giovanni is the site administrator and is excluded.", graph["nodes"]["roster"]["explanation"])
+                    self.assertIn("The site administrator (Giovanni) is excluded.", graph["nodes"]["roster"]["explanation"])
                 for role, outcome in (("giovanni", "Can edit"), ("morgan", "Read only"),
                                       ("riley", "Access denied"), ("avery", "Access denied"),
                                       ("casey", "Access denied")):

@@ -15,7 +15,7 @@ shared outcome doesn't hide individual checks.
 {% set access = graph.view == "access" %}
 <header class="shell-hero map-hero">
   <div><p class="eyebrow">{{ "01 / OXALIS REQUIREMENTS · GIOVANNI VENEGAS" if access else "02 / LIVE SCENARIO · BLUEWATER FERRY LINES · FICTIONAL CLIENT" }}</p><h1>{{ "Confluence Access Constellation" if access else "Cascadia Belle Constellation" }}</h1>
-  <p class="lede">{{ "Start with the dedicated sandbox, one administrator and four standard accounts. Then check group membership, the two spaces, and the restricted page before moving to the ferry scenario." if access else "An unexpected refit finding puts part of the job on hold. Follow what the crew keeps doing, what Morgan reviews, and why acceptance waits." }}</p></div>
+  <p class="lede">{{ "Start with the dedicated sandbox, one administrator and four standard accounts. Then check group membership, the two spaces, and the restricted page before moving to the ferry scenario." if access else "An unexpected refit finding puts part of the job on hold. Follow what the crew keeps doing, what commercial reviewer (Morgan) reviews, and why acceptance waits." }}</p></div>
   <div class="map-metrics" aria-label="Key facts">{% if access %}<span><strong>05</strong> demo accounts</span><span><strong>02</strong> workspace policies</span><span><strong>01</strong> restricted review</span>{% else %}<span><strong>02</strong> QA checks passed</span><span><strong>01</strong> owner decision open</span><span><strong>HOLD</strong> changed work only</span>{% endif %}</div>
 </header>
 <nav class="view-switch" aria-label="Constellation views"><a href="{{ url_for('constellation_page', view='access') }}"{% if access %} aria-current="page"{% endif %}>01 · Confluence requirements</a><a href="{{ url_for('constellation_page', view='ferry') }}"{% if not access %} aria-current="page"{% endif %}>02 · Ferry workflow · live scenario</a></nav>
@@ -63,7 +63,7 @@ shared outcome doesn't hide individual checks.
 {# I show every identity against the same page. The labels describe the rehearsed outcomes, not a new browser check. #}
 <section class="index map-accounts" aria-labelledby="map-accounts-title">
 <h2 id="map-accounts-title">Five accounts. One Confluence page.</h2>
-<p>CR-017 outcomes from the signed-in rehearsal. Giovanni retained author Edit, so this proves one standard reader plus the author, not one account total.</p>
+<p>CR-017 outcomes from the signed-in rehearsal. Site administrator (Giovanni) retained author Edit, so this proves one standard reader plus the author, not one account total.</p>
 <ul>{% for persona, outcome in account_checks %}<li data-role="{{ persona.id }}"><a href="{{ url_for('proof') }}#{{ persona.id }}">{{ persona.label }}</a><span>{{ persona.account_type }}</span><strong>{{ outcome[0] }}</strong>{% if not access %}<p>{{ responsibilities[persona.id] }}</p>{% endif %}</li>{% endfor %}</ul>
 <p><a href="{{ url_for('proof') }}">Run the five-account live proof →</a>{% if access %} · <a href="{{ url_for('constellation_page',view='ferry') }}">Next: Ferry workflow →</a>{% endif %}</p>
 </section>

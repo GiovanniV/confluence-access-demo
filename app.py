@@ -300,12 +300,12 @@ def create_app():
                               "Program intake", "Readiness review", "Release approval"),
         }
         personas = {
-            "morgan": ("Morgan · designated reviewer", "Expected: brief and embedded image visible",
-                       "Morgan can edit in Collaborative Workspace and is the only intended reader of the review brief."),
-            "riley": ("Riley · content author", "Expected: brief unavailable",
-                      "Riley can edit in Collaborative Workspace but is not on the brief’s reader list."),
-            "avery": ("Avery · space administrator", "Expected: space settings available",
-                      "Avery administers Collaborative Workspace but is not directly on the brief’s reader list."),
+            "morgan": ("Designated reviewer (Morgan)", "Expected: brief and embedded image visible",
+                       "The designated reviewer can edit in Collaborative Workspace and is the only intended reader of the review brief."),
+            "riley": ("Content author (Riley)", "Expected: brief unavailable",
+                      "The content author can edit in Collaborative Workspace but is not on the brief’s reader list."),
+            "avery": ("Space administrator (Avery)", "Expected: space settings available",
+                      "The space administrator manages Collaborative Workspace but is not directly on the brief’s reader list."),
         }
         # I validate the narrative switch before selecting a view. It does not change the signed-in Confluence account.
         persona = request.args.get("as", "morgan")

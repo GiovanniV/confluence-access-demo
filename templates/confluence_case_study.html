@@ -35,19 +35,19 @@
 <dl>
 <div><dt>Requirement</dt><dd>Create a group with the four standard users and exclude the administrator.</dd></div>
 <div><dt>What I built</dt><dd>A command that compares the expected roster with current membership and, on confirmed apply, adds only missing members.</dd></div>
-<div><dt>How I proved it</dt><dd>The live Admin Members tab showed Avery, Morgan, Riley, and Casey, with Giovanni excluded. The group REST check returned 401 in rehearsal; the Admin roster is the proof, not the failed API call.</dd></div>
+<div><dt>How I proved it</dt><dd>The live Admin Members tab showed workspace lead (Avery), commercial reviewer (Morgan), shift brief editor (Riley), and QA inspector (Casey), with the site administrator (Giovanni) excluded. The group REST check returned 401 in rehearsal; the Admin roster is the proof, not the failed API call.</dd></div>
 </dl><div class="actions">{{ code('group','Group reconciliation code') }} {{ terminal('api-group') }} {% if admin_links.get('refit_group') %}<a href="{{ admin_links.refit_group }}" target="_blank" rel="noopener noreferrer">Live group Members tab ↗</a>{% endif %}</div></li>
 <li id="req-spaces"><h3>2.3 · Collaborative and Restricted spaces</h3>
 <dl>
 <div><dt>Requirement</dt><dd>One space for team collaboration and one where standard users can read but not edit.</dd></div>
-<div><dt>What I built</dt><dd>A planned permissions matrix with a separate readback. Avery is the intended Collaborative space admin; the other standard users contribute. Giovanni is the intended Restricted space admin; all four standard users are intended to be read-only.</dd></div>
-<div><dt>How I proved it</dt><dd>Both spaces exist. The shift brief editor (Riley) opened the shared shift brief in Edit. The full role matrix is still open: recheck Avery’s effective space role and Casey’s read/no-Edit result in Restricted.</dd></div>
+<div><dt>What I built</dt><dd>A planned permissions matrix with a separate readback. Workspace lead (Avery) is the intended Collaborative space admin; the other standard users contribute. Site administrator (Giovanni) is the intended Restricted space admin; all four standard users are intended to be read-only.</dd></div>
+<div><dt>How I proved it</dt><dd>Both spaces exist. The shift brief editor (Riley) opened the shared shift brief in Edit. The full role matrix is still open: recheck the workspace lead’s effective space role and the QA inspector’s read/no-Edit result in Restricted.</dd></div>
 </dl><div class="actions">{{ code('roles','Role matrix code') }} {{ terminal('api-spaces') }} <a href="{{ url_for('constellation_page',view='access') }}#collaborative">Space policies on the map</a></div></li>
 <li id="req-page"><h3>2.4 · Page with an image and a named reader</h3>
 <dl>
 <div><dt>Requirement</dt><dd>Publish a page with an embedded image and restrict access to one specified user.</dd></div>
 <div><dt>What I built</dt><dd>A create-and-restrict path that checks the staging audience, embeds a diagram, and reads back the final restriction. The demo also offers one CR-017 link for all five accounts.</dd></div>
-<div><dt>How I proved it</dt><dd>In the live comparison, Morgan read the page and its diagram; Avery, Riley, and Casey were denied. Giovanni retained author Edit, so the live result is one standard reader plus the author, not one account total.</dd></div>
+<div><dt>How I proved it</dt><dd>In the live comparison, commercial reviewer (Morgan) read the page and its diagram; workspace lead (Avery), shift brief editor (Riley), and QA inspector (Casey) were denied. Site administrator (Giovanni) retained author Edit, so the live result is one standard reader plus the author, not one account total.</dd></div>
 </dl><div class="actions">{{ code('page','Page restriction code') }} {{ terminal('api-content') }} <a href="{{ url_for('proof') }}">Same-link proof for all five accounts</a></div></li>
 </ol>
 </div>

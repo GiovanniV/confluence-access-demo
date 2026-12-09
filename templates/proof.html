@@ -14,7 +14,7 @@ denial on one commercial page isn't denial of normal team work.
 <div><p class="eyebrow">GIOVANNI’S PRESENTER DESK / LIVE TEST</p>
 <h1>One page. Five accounts.</h1>
 <p class="lede">Open the same CR-017 review in five signed-in Chrome profiles. The review author can edit, the named reviewer can read, and the three other standard users see the lock screen. Each card shows the role and account name.</p>
-<div class="actions">{{ copy(live,'review','Copy the same CR-017 link') }}{{ target(live,'review','Open CR-017 in this profile',true) }}<a class="button" href="{{ url_for('role_workspace',role='giovanni') }}">Back to Giovanni’s desk</a></div>
+<div class="actions">{{ copy(live,'review','Copy the same CR-017 link') }}{{ target(live,'review','Open CR-017 in this profile',true) }}<a class="button" href="{{ url_for('role_workspace',role='giovanni') }}">Back to the site administrator’s desk (Giovanni)</a></div>
 {% if live.get('review') %}<p class="proof-url"><code id="page-url">{{ live.review }}</code></p>{% else %}<p>No live page link is available yet. Configure the CR-017 sandbox link before rehearsing.</p>{% endif %}
 <p class="copy-status" role="status" aria-live="polite"></p></div>
 <aside class="stage-board"><p class="tag">PANEL TALK TRACK</p><p>“I’m opening the exact same URL in all five profiles. The only thing I change is the signed-in account. Confluence, not Flask, decides what they can do.”</p><small>Use separate Chrome profiles. Opening a new tab does not switch accounts.</small></aside>

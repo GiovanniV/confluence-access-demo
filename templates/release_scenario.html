@@ -44,14 +44,14 @@ signed-in person was actually allowed to do.
 {# The presentation withholds the synthetic brief in the denied state. The production-style proof is still the identical Confluence link tested under real accounts. #}
 <h2 id="artifact-title">{{ view.title }}</h2>
 {% if view.access == "Denied" %}
-<p><strong>Access denied.</strong> This page’s reader list names Morgan only. Being able to edit the workspace, or administer it, is not the same as being on that list.</p>
+<p><strong>Access denied.</strong> This page’s reader list names commercial reviewer (Morgan) only. Being able to edit the workspace, or administer it, is not the same as being on that list.</p>
 <a href="{{ url_for('release_walkthrough', artifact='playbook', **{'as': role}) }}#artifact">Open the control desk with this same role →</a>
 {% else %}
 <p>{{ view.summary }}</p>
 {% if artifact == 'ticket' %}
 <div class="ticket-strip" aria-label="Illustrative Jira issue status"><span>Discrepancy logged</span><span>Owner decision</span><strong>Acceptance on hold</strong><span>QA sign-off</span></div>
 {% elif artifact == 'playbook' %}
-<div class="handoff-strip"><span><b>01 · Riley</b>Update the rollout plan</span><span><b>02 · Casey</b>Record test evidence</span><span><b>03 · Avery</b>Lead the release review</span></div>
+<div class="handoff-strip"><span><b>01 · Shift brief editor (Riley)</b>Update the rollout plan</span><span><b>02 · QA inspector (Casey)</b>Record test evidence</span><span><b>03 · Workspace lead (Avery)</b>Lead the release review</span></div>
 {% elif artifact == 'brief' %}
 <figure class="review-visual">
 <svg viewBox="0 0 720 120" role="img" aria-labelledby="review-image-label">
@@ -71,9 +71,9 @@ signed-in person was actually allowed to do.
 <h2 id="talk-heading">What I’d show the client</h2>
 <ol>
 <li>Start with BW-417. I’d put the owner, acceptance criteria, and next handoff in Jira so nobody has to ask where the work stands.</li>
-<li>Switch to Riley in the control desk and then open the commercial review packet. Riley can contribute to the release without seeing the private review details.</li>
-<li>Open the same brief as Morgan. Then switch to Avery and show that managing the shared space does not put Avery on the page’s reader list.</li>
-<li>Finish as Casey in the evidence record. Casey can verify what was decided but can’t rewrite it. The site steward maintains the record.</li>
+<li>Switch to shift brief editor (Riley) in the control desk and then open the commercial review packet. Shift brief editor (Riley) can contribute to the release without seeing the private review details.</li>
+<li>Open the same brief as commercial reviewer (Morgan). Then switch to workspace lead (Avery) and show that managing the shared space does not put workspace lead (Avery) on the page’s reader list.</li>
+<li>Finish as QA inspector (Casey) in the evidence record. QA inspector (Casey) can verify what was decided but can’t rewrite it. The site steward maintains the record.</li>
 <li>Create the next page in the same workspace and confirm the workspace defaults. Add a page-level restriction only if the new page needs a narrower audience. Test again under the real user accounts before calling it enforced.</li>
 </ol>
 </section>

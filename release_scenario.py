@@ -45,23 +45,23 @@ ARTIFACTS = {
         {role: "View example" for role in ROLES},
         "An inspection found that a mounting condition differs from the bid drawing. The changed work is on hold; unaffected work continues.",
         (("Workflow", "Discrepancy logged → Owner decision → QA evidence → Acceptance"),
-         ("Next handoff", "Avery routes the change to the owner. Riley tells the next shift what can still proceed."),
-         ("Acceptance criteria", "Record the owner disposition and approved revision; Casey confirms the QA evidence matches that revision."))),
+         ("Next handoff", "The workspace lead (Avery) routes the change to the owner. The shift brief editor (Riley) tells the next shift what can still proceed."),
+         ("Acceptance criteria", "Record the owner disposition and approved revision; the QA inspector (Casey) confirms the evidence matches that revision."))),
     # The shared control desk contains the work boundary and next owner, not commercial terms.
     "playbook": Artifact(
         "M/V Cascadia Belle | Refit control desk", "Confluence · Collaborative Workspace", COLLABORATIVE,
         "Keep the next shift moving without exposing commercial figures or mistaking a status note for approval.",
-        (("Shift brief · Riley", "Document the work that is paused and the unaffected work that can proceed."),
-         ("Inspection evidence · Casey", "Two checks passed. One unresolved decision handoff keeps acceptance on hold."),
-         ("Decision owner · Avery", "Record the next owner and decision reference in BW-417 before moving the item to acceptance."))),
+        (("Shift brief editor (Riley)", "Document the work that is paused and the unaffected work that can proceed."),
+         ("QA inspector (Casey)", "Two checks passed. One unresolved decision handoff keeps acceptance on hold."),
+         ("Workspace lead (Avery)", "Record the next owner and decision reference in BW-417 before moving the item to acceptance."))),
     # I isolate the fictional estimate and owner choice here to make the page-level permission boundary concrete.
     "brief": Artifact(
         PAGE_TITLE, "Confluence · Collaborative Workspace · Page restriction",
-        {"morgan": "View"}, "Morgan is the only intended direct reader of this confidential-in-context, entirely fictional change packet.",
+        {"morgan": "View"}, "The commercial reviewer (Morgan) is the only intended direct reader of this confidential-in-context, entirely fictional change packet.",
         (("Reviewer-only finding", "Observation O-024 shows a discrepancy with bid reference BRD-12 Rev B. It affects only the changed work in BW-417."),
          ("Option A · Approve revised scope", "Synthetic estimate: $18,400 and one additional shift. The owner must provide a written disposition before work advances."),
          ("Option B · Defer the changed item", "Keep unaffected work on schedule, record the item as deferred, and route it for a separately approved window."),
-         ("Safe summary for the team", "Changed work remains on hold pending owner disposition. Unaffected work continues; Avery owns the next handoff."))),
+         ("Safe summary for the team", "Changed work remains on hold pending owner disposition. Unaffected work continues; the workspace lead (Avery) owns the next handoff."))),
     # I distinguish a reader’s ability to verify evidence from an administrator’s ability to maintain the controlled record.
     "record": Artifact(
         "BW-417 · Acceptance and evidence register", "Confluence · Restricted Workspace",
@@ -69,7 +69,7 @@ ARTIFACTS = {
         "The team reads the decision and its evidence without rewriting the controlled record.",
         (("Disposition", "Not accepted. Two sample inspection checks passed; the owner handoff remains unresolved."),
          ("Evidence required", "Record the owner decision, the approved revision, QA-029 and the acceptance outcome. Do not reproduce private pricing."),
-         ("Permission rationale", "Casey can verify the state; the site steward maintains the acceptance record."))),
+         ("Permission rationale", "The QA inspector (Casey) can verify the state; the site steward maintains the acceptance record."))),
 }
 
 
