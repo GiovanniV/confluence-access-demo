@@ -1,4 +1,6 @@
+/* Giovanni Venegas · Design notes. I centralize colors, type, focus treatments and surface styling. The candidate presentation theme has no effect on Confluence behavior. */
 /* Presentation theme only. No change to Confluence behavior or evidence. */
+/* These scoped tokens maintain the visual language without altering permission state. */
 body.oxalis{
   color-scheme:light;
   --paper:#faf4e5;--white:#fff;--ink:#13252a;--secondary:#465556;
@@ -11,6 +13,7 @@ body.oxalis{
   --a:#245c63;--b:#674193;--c:#7b4b19;
   background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
+/* The container width gives the code and evidence room at desktop sizes and a usable margin on small screens. */
 .oxalis main{max-width:1280px;padding:1.2rem clamp(1rem,3.2vw,3rem) 3rem}
 .oxalis h1{color:var(--ink);font-size:clamp(2.55rem,5.3vw,4.8rem);line-height:.99;letter-spacing:-.064em;text-wrap:balance;margin:.28em 0 .22em}
 .oxalis h2{color:var(--ink);letter-spacing:-.038em;line-height:1.12;font-size:clamp(1.37rem,2.4vw,2.12rem)}
@@ -27,6 +30,7 @@ body.oxalis{
 .oxalis .hero nav{margin:.85rem 0 0}.oxalis .site-strip{display:flex;gap:.7rem;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.86rem;color:var(--secondary)}
 .oxalis .site-strip strong{color:var(--ink);letter-spacing:-.015em}
 .oxalis .site-chip{background:#fff;border:1px solid var(--border);border-radius:99px;padding:.26rem .67rem;font-weight:620}
+/* I style links and buttons consistently but keep their native semantics and a visible keyboard focus. */
 .oxalis .button,.oxalis button,.oxalis .actions a{
  background:var(--white);color:var(--grape);border:1px solid #c8bca6;border-radius:9px;font-weight:690
 }
@@ -74,6 +78,7 @@ body.oxalis{
 @media(max-width:690px){.oxalis main{padding:1rem}.oxalis .hero,.oxalis .shell-hero{border-radius:0}.oxalis h1{font-size:clamp(2.25rem,9.3vw,3.3rem)}}
 @media print{body.oxalis,.oxalis .hero,.oxalis .shell-hero{background:white}.oxalis .source-scroll{background:white}}
 
+/* I host only the licensed fonts used by the presentation so the local demo does not require an external font service. */
 @font-face{font-family:Figtree;src:url("fonts/figtree-variable.ttf") format("truetype");font-style:normal;font-weight:300 800;font-display:swap}
 @font-face{font-family:Newsreader;src:url("fonts/newsreader-variable.ttf") format("truetype");font-style:normal;font-weight:300 800;font-display:swap}
 /* Cream canvas, ink editorial type, orange markers. Brand reference: Oxalis Atlassian partner page. */
@@ -106,6 +111,7 @@ body.oxalis{font-family:Figtree,"Helvetica Neue",Arial,sans-serif}
 
 .oxalis .oxalis-wordmark{font-weight:780;font-size:1.38rem;letter-spacing:-.045em;line-height:1.2}
 
+/* I keep the file and line visible and copyable without requiring VS Code or another external program. */
 .oxalis .editor-helper{padding:.65rem .85rem;margin:.75rem 0;border:1px solid var(--border);background:var(--wash)}
 .oxalis .editor-helper p{font-size:.88rem;margin:.2rem 0 .42rem}
 .oxalis .editor-location{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}

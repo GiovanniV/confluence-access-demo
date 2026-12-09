@@ -1,8 +1,13 @@
-"""Fictional release exercise. This data never calls Jira or Confluence."""
+"""Synthetic release scenario used by the presenter and provisioning example.
+
+I use a single fictional packet for both the local walkthrough and the draft
+Confluence storage body. These definitions do not call Jira or Confluence,
+and the local role switch is not a permission check."""
 from dataclasses import dataclass
 from html import escape
 import re
 
+# I use stable role aliases here to explain responsibilities without publishing actual account IDs or addresses.
 ROLES = {
     "giovanni": ("Giovanni", "admin-user", "Site Steward", "Set the access model and maintain the release evidence template."),
     "avery": ("Avery", "user-1", "Workspace Lead", "Own the collaborative workspace and keep the rollout moving."),
@@ -12,6 +17,7 @@ ROLES = {
 }
 
 
+# I group display content and the illustrative role matrix into a frozen record so the scenario views do not reassign its fields.
 @dataclass(frozen=True)
 class Artifact:
     title: str
@@ -21,12 +27,15 @@ class Artifact:
     entries: tuple
 
 
+# This is the expected space-level model. A page-level restriction can still remove ordinary access to the private brief.
 COLLABORATIVE = {"giovanni": "Administer", "avery": "Administer", "morgan": "Edit", "riley": "Edit", "casey": "Edit"}
 PAGE_TITLE = "CR-017 | Cascadia Belle change review"
 WORK_PACKAGE = "BW-417"
 CASE_SOURCE = "https://oxalis.io/case-study-navigating-complex-repairs-vigor-industrial-technology-journey/"
 
+# I show a four-part workflow: the work order, shared coordination, private review, and the acceptance record.
 ARTIFACTS = {
+    # The ticket illustrates the handoff and acceptance criteria; it does not represent a Jira record created by the application.
     "ticket": Artifact(
         "BW-417 · Accessible boarding refit", "Jira · illustrative issue",
         {role: "View example" for role in ROLES},
@@ -34,12 +43,14 @@ ARTIFACTS = {
         (("Workflow", "Discrepancy logged → Owner decision → QA evidence → Acceptance"),
          ("Next handoff", "Avery routes the change to the owner. Riley tells the next shift what can still proceed."),
          ("Acceptance criteria", "Record the owner disposition and approved revision; Casey confirms the QA evidence matches that revision."))),
+    # The shared control desk contains the work boundary and next owner, not commercial terms.
     "playbook": Artifact(
         "M/V Cascadia Belle | Refit control desk", "Confluence · Collaborative Workspace", COLLABORATIVE,
         "Keep the next shift moving without exposing commercial figures or mistaking a status note for approval.",
         (("Shift brief · Riley", "Document the work that is paused and the unaffected work that can proceed."),
          ("Inspection evidence · Casey", "Two checks passed. One unresolved decision handoff keeps acceptance on hold."),
          ("Decision owner · Avery", "Record the next owner and decision reference in BW-417 before moving the item to acceptance."))),
+    # I isolate the fictional estimate and owner choice here to make the page-level permission boundary concrete.
     "brief": Artifact(
         PAGE_TITLE, "Confluence · Collaborative Workspace · Page restriction",
         {"morgan": "View"}, "Morgan is the only intended direct reader of this confidential-in-context, entirely fictional change packet.",
@@ -47,6 +58,7 @@ ARTIFACTS = {
          ("Option A · Approve revised scope", "Synthetic estimate: $18,400 and one additional shift. The owner must provide a written disposition before work advances."),
          ("Option B · Defer the changed item", "Keep unaffected work on schedule, record the item as deferred, and route it for a separately approved window."),
          ("Safe summary for the team", "Changed work remains on hold pending owner disposition. Unaffected work continues; Avery owns the next handoff."))),
+    # I distinguish a reader’s ability to verify evidence from an administrator’s ability to maintain the controlled record.
     "record": Artifact(
         "BW-417 · Acceptance and evidence register", "Confluence · Restricted Workspace",
         {role: "Administer" if role == "giovanni" else "View" for role in ROLES},
@@ -60,8 +72,10 @@ ARTIFACTS = {
 def review_storage(image_name):
     """Convert the same fictional review packet used below to Confluence storage."""
     brief = ARTIFACTS["brief"]
+    # I escape labels and values before building the table, so scenario text is stored as text rather than markup.
     rows = "".join(f"<tr><th>{escape(label)}</th><td>{escape(value)}</td></tr>"
                    for label, value in brief.entries)
+    # I use Confluence storage markup to reference the attached image. The upload itself is handled elsewhere.
     return (
         "<p><strong>Candidate exercise · fictional ferry operator · synthetic data.</strong></p>"
         "<h2>Decision gate: hold changed work</h2>"
@@ -76,11 +90,13 @@ def review_storage(image_name):
 def present(artifact, role):
     """The local persona switch illustrates the matrix; it is not authentication."""
     item = ARTIFACTS[artifact]
+    # An omitted role is denied in this illustration. I omit the body from a denied scenario response, without claiming a real permission check.
     access = item.access.get(role, "Denied")
     return {"title": item.title, "location": item.location, "access": access,
             "summary": item.summary if access != "Denied" else None,
             "entries": item.entries if access != "Denied" else ()}
 
+# I compose an HTTPS URL only after validating both the tenant hostname and the expected page path shape.
 def playbook_link(config, site):
     path = config.get("pilot_playbook_path")
     if (isinstance(site, str) and re.fullmatch(r"[a-z0-9-]+\.atlassian\.net", site)
@@ -90,5 +106,5 @@ def playbook_link(config, site):
 
 
 def review_link(config, site):
-    # Link only. Never read, import, or re-serve the review body from Flask.
+    # I link to the review without reading, importing, or re-serving its body from Flask.
     return playbook_link({"pilot_playbook_path": config.get("pilot_review_path")}, site)

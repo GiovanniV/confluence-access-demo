@@ -1,3 +1,5 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
+{# This older local scenario illustrates the ferry workflow and policy choices. It is explicitly a simulation, not an authenticated mirror of Confluence. #}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ferry refit walkthrough | Oxalis take-home</title>
@@ -23,6 +25,7 @@
 </nav>
 <section class="release-panel" aria-labelledby="persona-heading">
 <p class="tag">Choose a demo identity</p>
+{# I change persona context for explanation only; no token or session is created. #}
 <h2 id="persona-heading">Same work, different responsibilities</h2>
 <nav aria-label="Demo identities" class="choices">
 {% for key, persona in roles.items() %}
@@ -33,6 +36,7 @@
 </section>
 <article id="artifact" class="release-panel" aria-labelledby="artifact-title">
 <div class="artifact-bar"><p class="tag">{{ view.location }}</p><span class="access-pill" data-access="{{ view.access }}">Simulated access: {{ view.access }}</span></div>
+{# The presentation withholds the synthetic brief in the denied state. The production-style proof is still the identical Confluence link tested under real accounts. #}
 <h2 id="artifact-title">{{ view.title }}</h2>
 {% if view.access == "Denied" %}
 <p><strong>Access denied.</strong> This page’s reader list names Morgan only. Being able to edit the workspace, or administer it, is not the same as being on that list.</p>

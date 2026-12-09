@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I test invitation safeguards before any change to the test roster. All identities and HTTP responses in these fixtures are synthetic.
+"""
+
 """Tests use synthetic identities and never call Atlassian. Initial scaffold generated with ChatGPT."""
 import unittest
 from unittest.mock import Mock, patch

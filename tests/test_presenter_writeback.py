@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I test the inspector's versioned write and readback from a fake client. These tests do not represent a live sandbox write.
+"""
+
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock

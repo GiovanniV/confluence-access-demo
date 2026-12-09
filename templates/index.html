@@ -1,4 +1,6 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
 {% from 'source_editor.html' import source_link %}
+{# I keep the technical material in one place: annotated source, the original requirements, copyable commands, and the evidence each command can actually produce. #}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }}</title><style>
@@ -20,8 +22,11 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 </div>
 <nav aria-label="Walkthrough sections"><a href="#setup">01 Environment</a><a href="#users">02.1 Users</a><a href="#group">02.2 Group</a><a href="#spaces">02.3 Spaces</a><a href="#content">02.4 Page</a><a href="{{ url_for('proof') }}">Live proof</a><a href="{{ url_for('client_simulation') }}" >Client simulations</a><a href="{{ url_for('release_walkthrough') }}" >Ferry refit scenario</a><a href="{{ url_for('presenter') }}">Present the inspector handoff</a><a class="primary" href="{{ url_for('constellation_page') }}">3D constellation</a></nav></header>
 {% macro external(label, key) %}{% if nav.links.get(key) %}<a class="button external" href="{{ nav.links[key] }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>{% endif %}{% endmacro %}
+{# An API receipt is a saved observation, not a promise that the current browser role can access the page. I hide the direct URL when none was confirmed. #}
 {% macro receipt(key, label) %}{% set item=nav["items"][key] %}<div class="state-line" data-receipt="{{ key }}"><strong>{{ label }}</strong><br><span class="status">{{ item.status }}</span><time>{{ item.get("at","") }}</time><a class="button external" {% if item.url %}href="{{ item.url }}"{% else %}hidden{% endif %} target="_blank" rel="noopener noreferrer">Open {{ label }}</a></div>{% endmacro %}
+{# The browser copies command text; it does not run a terminal or handle a token. #}
 {% macro command(id, value) %}<div class="copyrow"><pre><code id="{{ id }}">{{ value }}</code></pre><button type="button" data-copy="{{ id }}">Copy command</button></div>{% endmacro %}
+{# This is the source index. I keep the published GitHub tree and code excerpts separate from commands that can change the sandbox. #}
 <section id="source" aria-labelledby="source-heading">
 <div class="tag">IMPLEMENTATION / PYTHON · FLASK · CONFLUENCE REST</div>
 <h2 id="source-heading">Application source code</h2>
@@ -63,7 +68,8 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <ul class="ribbon"><li>Collaborative Workspace</li><li>One named reader: Morgan</li><li>Synthetic content + attached PNG</li></ul>
 <p>I’m sharing a design-review brief with Morgan. Riley can edit other pages in this workspace, but shouldn’t be able to open this one. I’ll use the same link in two signed-in sessions to show the difference.</p><ol class="instructions"><li>In Collaborative, show Riley editing an ordinary synthetic test page. Do not try to edit the restricted brief as Riley.</li><li>Copy the brief’s URL into Morgan’s signed-in profile and show the image. Open the identical URL as Riley and show the denial.</li><li>Switch to Restricted as a standard user and show that the space can be read but editing is unavailable.</li></ol>
 <details><summary>What counts as proof?</summary><p>Morgan opens the page and sees the embedded image. Riley opens the same URL and is denied. Avery’s ability to administer permissions is separate from direct membership on the page’s reader list.</p></details>
-</section><section id="run"><a class="return" href="#top">↑ Control panel</a><div class="tag">VS CODE · RUN OF SHOW</div><h2>VS Code terminal demo</h2>
+</section>{# The main walkthrough is read-only or offline. I keep provisioning behind a clearly labeled reference disclosure so it is not mistaken for a demo step. #}
+<section id="run"><a class="return" href="#top">↑ Control panel</a><div class="tag">VS CODE · RUN OF SHOW</div><h2>VS Code terminal demo</h2>
 <p>Open <strong>Terminal → New Terminal</strong> in the Oxalis project. Keep the server running in its own terminal. Copy one command at a time. These use <code>.venv/bin/python</code> because this Mac doesn’t have a bare <code>python</code> command.</p>
 <article class="card"><div class="tag">01 · START HERE · NO TOKEN</div><h3>Check that the terminal is ready</h3>
 {{ command("terminal-check",".venv/bin/python -m flask --app app --help") }}
@@ -115,6 +121,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <p><a href="#spaces">Workspace permission design</a> · {{ source_link(source_ref('roles')) }}</p>
 </details>
 
+{# The page-provisioning reference is a write command for a fresh sandbox. It is separate from the actual browser access evidence. #}
 <details id="api-content"><summary>2.4 / Page, embedded diagram, and restriction API</summary>
 <p><strong>Provisioning command, writes to the sandbox.</strong> The code creates the page, attaches the diagram, and verifies the reader list. This is a reference for a fresh sandbox, not a command to run against the existing demo. The published CR-017 comparison was verified separately in signed-in Confluence profiles.</p>
 {{ command("page-command",".venv/bin/python -m flask --app app workspace-management --confirm-site YOUR-SANDBOX.atlassian.net --create-page") }}
@@ -128,6 +135,8 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <p class="hint">Receipts above update automatically when the terminal records a result. Direct workspace and page links appear only after the matching resource is confirmed. The page receipt records its allowlist at publish time, not a new access test. Reload an Atlassian tab to see current server state.</p>
 <noscript><p class="noscript">Refresh this page manually to pick up new verification receipts.</p></noscript>
 </section><footer>Local walkthrough · Flask + Confluence Cloud REST API{% if repo.url %} · <a href="{{ repo.url }}" rel="noopener noreferrer" target="_blank">Source on GitHub ↗</a>{% endif %}</footer></main>
+{# A deep link from the requirements opens the exact disclosure and scrolls to it. Copy buttons act only on the associated code element. #}
+{# The local status request updates the recorded evidence without caching or writing to Atlassian. A failed refresh leaves the last observation visible. #}
 <script>
 function revealCommandTarget() {
   const target = document.getElementById(location.hash.slice(1));

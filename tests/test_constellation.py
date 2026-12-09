@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I verify both maps from the same presentation data without contacting Confluence. Valid local links appear only when configured.
+"""
+
 import json
 import re
 from unittest import TestCase

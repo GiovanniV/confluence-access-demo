@@ -1,5 +1,7 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
 {% from 'ferry_components.html' import head, mast, target, copy %}
 {% from 'source_editor.html' import source_location, source_link %}
+{# I lead with the assignment, use the ferry case to put the requirements in context, then link the design to source code. The home page is a navigation aid and not the permission boundary. #}
 {{ head("Oxalis take-home · Confluence access and ferry refit") }}
 <body class="oxalis ferry"><main>
 {{ mast('home', has_local_logo) }}
@@ -10,6 +12,7 @@
 <div class="actions"><a class="button primary" href="#requirements">01 · Exercise requirements ↓</a><a class="button" href="#run">02 · North Pier Shipyard ↓</a><a class="button" href="#implementation">03 · Integration code ↓</a></div></div>
 <aside class="stage-board home-summary"><p class="tag">PRESENTATION OVERVIEW</p><ol><li><a href="#requirements">The exercise and its evidence</a></li><li><a href="#run">The North Pier Shipyard workflow</a></li><li><a href="#implementation">The Flask and Confluence code</a></li></ol><small>Confluence enforces permissions. Flask presents the workflow, links, and integration code.</small></aside>
 </header>
+{# I distinguish the successful API read, the roster checked in Atlassian Admin, and the role evidence from real sessions. The commands and code links are supporting material, not proof by themselves. #}
 <section id="requirements" class="stage-section" aria-labelledby="requirements-title">
 <p class="tag">01 / THE ORIGINAL ASSIGNMENT</p><h2 id="requirements-title">What I configured and how I verified it</h2>
 <p class="home-intro">I kept the sandbox separate from production. The REST API confirmed the caller and read the shared desk. Atlassian Admin showed the group membership, and separate Confluence sessions showed who could open the review. The space-role checks below are still open.</p>
@@ -22,6 +25,7 @@
 </div>
 <div class="home-next"><p>I used these same access boundaries to solve a day-to-day problem: a crew needed to keep working while the owner reviewed a change.</p><a class="button primary" href="#run">Next: North Pier Shipyard ↓</a></div>
 </section>
+{# The fictional ferry case extends the assignment: the crew keeps working on unaffected items while the owner reviews the confidential change. #}
 <section id="run" class="stage-section home-extension" aria-labelledby="business-title">
 <div class="stage-heading"><p class="tag">02 / BUSINESS EXTENSION · FICTIONAL CLIENT</p><h2 id="business-title">North Pier Shipyard: keep the refit moving</h2></div>
 <p class="home-intro">Bluewater Ferry Lines sent the Cascadia Belle to North Pier Shipyard for a boarding upgrade. Casey found that the mounting condition did not match the bid drawing. Two evidence checks passed; the owner still had to decide what to do about the changed scope. I used the Confluence setup to keep unaffected work moving without sharing the commercial proposal or releasing an unapproved change.</p>
@@ -34,6 +38,7 @@
 </div>
 <div class="home-next"><p>I kept inspection evidence, crew instructions, and commercial approval separate so each person had what they needed to do their job.</p><a class="button primary" href="#implementation">Next: Integration code ↓</a></div>
 </section>
+{# I reuse the same source allowlist as the dedicated code pages. File numbers identify actual lines and the cue links highlight the relevant local excerpt. #}
 <section id="implementation" class="stage-section" aria-labelledby="implementation-title">
 <p class="tag">03 / IMPLEMENTATION · ANNOTATED SOURCE</p>
 <h2 id="implementation-title">What I built in Flask</h2>
@@ -46,9 +51,10 @@
 <h3 id="excerpt-heading">{{ sample.title }}</h3>
 <p class="code-file"><code>{{ sample.file }}:{{ sample.start }}</code> · Current local source</p>
 <div class="source-lines" role="region" tabindex="0" aria-label="Python source code">
-{% for row in sample.code %}<div id="source-{{ row.number }}" class="source-row{% if row.cue %} source-cue{% endif %}"{% if row.cue %} data-cue="{{ row.cue }}"{% endif %}><a href="#source-{{ row.number }}" aria-label="Line {{ row.number }}">{{ row.number }}</a><code>{{ row.text }}</code></div>{% endfor %}
+{% for row in sample.code %}<div id="source-{{ row.number }}" class="source-row{% if row.cue %} source-cue{% endif %}"{% if row.cue %} data-cue="{{ row.cue }}"{% endif %}><a href="{% if sample.github %}{{ sample.github.split('#',1)[0] }}#L{{ row.number }}{% else %}#source-{{ row.number }}{% endif %}"{% if sample.github %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="Line {{ row.number }}{% if sample.github %} on GitHub{% endif %}">{{ row.number }}</a><code>{{ row.text }}</code></div>{% endfor %}
 </div>
 </section>
+{# The written explanations describe why I chose a boundary or verification step rather than paraphrasing only the syntax. #}
 <aside class="source-notes"><p class="tag">Integration notes</p><h3>Design decisions</h3>
 {% for cue in sample.cues %}<article><h4><a href="#source-{{ cue.first }}" data-code-jump="{{ cue.key }}">{{ cue.title }}</a></h4><p>{{ cue.description }}</p></article>{% endfor %}
 {% if sample.step == 'write' %}<p class="stage-evidence"><strong>Status:</strong> Tested locally. A live write requires Casey’s own scoped token and a Confluence readback.</p>{% endif %}

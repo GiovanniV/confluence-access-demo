@@ -4,7 +4,7 @@
 
 I built this presentation around one question: **How can a shipyard keep the crew working without giving everyone access to the commercial decision?** The Flask app presents the workflow and shows the Python behind it. Confluence enforces access in the live sandbox.
 
-**GitHub reading order:** [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal)
+**GitHub reading order:** [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal) · [Configuration notes](docs/configuration.md)
 
 The [local homepage](http://127.0.0.1:5002/#requirements) follows that same order: the assigned sandbox and access requirements first, then the fictional North Pier Shipyard extension.
 
@@ -89,7 +89,7 @@ For a deliberate live write on the dedicated sandbox, add `--confirm-site YOUR-S
 | Interactive access map | [constellation model](constellation.py), [local JavaScript](static/constellation.js) |
 | Live proof checklist | [proof runner template](templates/proof.html), [tests](tests/) |
 
-The source is intended for inspection. The presenter runs the dashboard on localhost; this repository does not host the application or contain the real test-tenant configuration.
+I added first-person design and review notes inside the Python modules, Flask/Jinja templates, browser scripts, stylesheets, and configuration example. They describe the inputs, what each boundary protects, and what the checks do and do not prove. In the annotated views, a line number opens the exact published line on GitHub. The source is intended for inspection. The presenter runs the dashboard on localhost; this repository does not host the application or contain the real test-tenant configuration.
 
 ## Requirement and verification
 

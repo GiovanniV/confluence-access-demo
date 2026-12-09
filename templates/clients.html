@@ -1,3 +1,5 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
+{# I keep the optional client examples separate from the graded ferry scenario. These examples reuse the presentation pattern and do not create tenants, authenticate users, or prove live permissions. #}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ scenario[0] }} | Oxalis client simulations</title>
@@ -15,10 +17,12 @@
 {% for key, case in scenarios.items() %}<a href="{{ url_for('client_simulation', slug=key) }}"{% if slug == key %} aria-current="page"{% endif %}>{{ case[0] }} <small>{{ case[1] }}</small></a>{% endfor %}
 </nav>
 <div class="client-grid">
-<section aria-labelledby="walkthrough"><p class="tag">01 · Tell the story</p><h2 id="walkthrough">From intake to approval</h2>
+<section aria-labelledby="walkthrough"><p class="tag">01 · Tell the story</p>{# I describe the business handoff first so the access example has a purpose. #}
+<h2 id="walkthrough">From intake to approval</h2>
 <ol>{% for step in scenario[4:] %}<li>{{ step }}</li>{% endfor %}</ol>
 <p>“I keep the working space collaborative, then restrict the review brief to the person who needs to see it.”</p></section>
-<section aria-labelledby="access"><p class="tag">02 · Rehearse the access check</p><h2 id="access">Same brief, different access</h2>
+<section aria-labelledby="access"><p class="tag">02 · Rehearse the access check</p>{# The selected persona changes the explanation only. Actual authorization belongs to the signed-in Confluence session. #}
+<h2 id="access">Same brief, different access</h2>
 <nav class="choices" aria-label="Simulated persona">
 {% for key, info in personas.items() %}<a href="{{ url_for('client_simulation', slug=slug, **{'as': key}) }}#access"{% if persona == key %} aria-current="true"{% endif %}>{{ info[0].split(' · ')[0] }}</a>{% endfor %}
 </nav>

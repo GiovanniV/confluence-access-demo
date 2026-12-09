@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I exercise both permission models and staged publication against fake API data, including cases where I must stop instead of widening access.
+"""
+
 import tempfile
 import unittest
 from pathlib import Path

@@ -1,3 +1,5 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
+{# I use one interactive map to tell the ferry story and a second to explain where each access rule lives. Both use synthetic business data and links to the live test tenant where configured. #}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ "Confluence Access Constellation" if graph.view == "access" else "Cascadia Belle Constellation" }} | Oxalis</title>
@@ -12,10 +14,12 @@
   <div class="map-metrics" aria-label="Key facts">{% if access %}<span><strong>05</strong> demo accounts</span><span><strong>02</strong> workspace policies</span><span><strong>01</strong> restricted review</span>{% else %}<span><strong>02</strong> QA checks passed</span><span><strong>01</strong> owner decision open</span><span><strong>HOLD</strong> changed work only</span>{% endif %}</div>
 </header>
 <nav class="view-switch" aria-label="Constellation views"><a href="{{ url_for('constellation_page', view='ferry') }}"{% if not access %} aria-current="page"{% endif %}>01 · Ferry workflow</a><a href="{{ url_for('constellation_page', view='access') }}"{% if access %} aria-current="page"{% endif %}>02 · Confluence access</a></nav>
+{# The numbered list is the accessible route through the same six stops; the canvas is not the only navigation. #}
 <section class="index run-strip" aria-labelledby="stops">
 <div class="run-title"><h2 id="stops">{{ "Permission layers" if access else "Refit timeline" }}</h2><p>Six stops from discovery to sign-off.</p></div>
 <ol class="rail" aria-label="All six stops">{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><button type="button" data-step="{{ key }}"{% if loop.first %} aria-pressed="true"{% endif %}><b>{{ node.order }}</b><span>{{ node.short }}</span></button></li>{% endfor %}</ol>
 </section>
+{# The chart shows relationships. The selected-stop panel carries the decision, its evidence, and the source links. #}
 <div class="scene">
 <section class="stage" aria-label="{{ 'Rotatable Confluence access map' if access else 'Rotatable ferry-refit story map' }}">
 <div class="stagehead"><div><p class="eyebrow">{{ "SITE → SPACE → PAGE" if access else "CASCADIA BELLE / REFIT ROUTE" }}</p><h2>{{ "Where access is decided" if access else "From discovery to acceptance" }}</h2></div><div class="controls"><button id="left" type="button" aria-label="Rotate left">↶</button><button id="right" type="button" aria-label="Rotate right">↷</button><button id="reset" type="button">Reset view</button></div></div>
@@ -39,6 +43,7 @@
 <details><summary>Full walkthrough</summary><ol>{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><strong>{{ node.label }} · {{ node.actor }}</strong><p>{{ node.narrative }}</p><p>{{ node.detail }}</p>{% for action in node.actions %}<a href="{{ action.url }}"{% if action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ action.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ol></details>
 </section>
 <footer>Fictional case inspired by Oxalis’s public shipyard work. The map guides the presentation; the signed-in Confluence sessions prove the access result.</footer>
+{# Flask serializes an approved model with tojson. JavaScript renders that supplied data and never reads browser credentials. #}
 <script id="model" type="application/json">{{ graph|tojson }}</script>
 <script src="{{ url_for('static', filename='constellation.js') }}" defer></script>
 </main></body></html>

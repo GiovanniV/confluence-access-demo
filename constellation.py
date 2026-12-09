@@ -1,6 +1,11 @@
-"""Cascadia Belle presentation map. Live links are supplied by local configuration."""
+"""Cascadia Belle story and access maps for the screen-share walkthrough.
+
+I separate the work sequence from the permissions structure. Both maps use
+the same fictional evidence and validated live destinations, but neither map
+assigns a role or tests access."""
 
 # order, title, visual category, 3D position, presenter cue, evidence boundary, local links
+# I place these stops along the handoff from the first inspection finding through acceptance and proof.
 NODES = {
     "inspection": (
         "01", "Inspection finding", "local", (-2.66, 1.05, -.18),
@@ -39,6 +44,7 @@ NODES = {
         (("Open the five-account checklist", "/accounts"), ("Run the live access comparison", "/proof")),
     ),
 }
+# Each edge gives the next reason to advance. I distinguish the work flow, permission boundaries, and proof.
 EDGES = (
     ("inspection", "desk", "record the discrepancy and hold", "flow"),
     ("desk", "evidence", "hand off the shared operational record", "flow"),
@@ -46,6 +52,7 @@ EDGES = (
     ("review", "acceptance", "keep acceptance on hold until the decision and QA evidence match", "permission"),
     ("acceptance", "proof", "compare the effective permissions under real accounts", "proof"),
 )
+# I reference only the validated local link map. A public clone can still render the story offline.
 DESTINATIONS = {
     "inspection": (("Open QA-029 evidence in Confluence", "qa"),),
     "desk": (("Open the live control desk", "desk"),),
@@ -56,6 +63,7 @@ DESTINATIONS = {
 }
 
 
+# I use a second map for the tenant, space, and page permission layers rather than mixing them with the work chronology.
 ACCESS = {
     "site": ("01", "Confluence test site", "identity", (0, 2, .2),
              "One administrator and four standard demo users. Confluence checks the actual signed-in account, not the role label shown in Flask.",
@@ -76,6 +84,7 @@ ACCESS = {
                  "The release remains on hold while the owner decision is open. Casey’s effective access is a separate signed-in check.",
                  "Pending live proof: Casey’s acceptance register read/no-edit check.", (("Open the live access comparison", "/proof"),)),
 }
+# These links explain the relationship between layers. They do not imply one page inherits unrestricted access from a space.
 ACCESS_EDGES = (
     ("site", "collaborative", "create a shared space", "flow"),
     ("site", "restricted", "create an administrator-managed space", "permission"),
@@ -83,6 +92,7 @@ ACCESS_EDGES = (
     ("collaborative", "private", "restrict this page separately from the space", "permission"),
     ("restricted", "register", "verify read without edit", "proof"),
 )
+# I list only useful live evidence for each permission stop; unsupported or missing links disappear.
 ACCESS_DESTINATIONS = {
     "collaborative": (("Open the live refit control desk", "desk"),),
     "shared": (("Open the live control desk", "desk"), ("Open QA-029", "qa"), ("Open SHIFT-04", "shift")),
@@ -130,6 +140,7 @@ PRESENTER = {
         'I separated acceptance from the crew’s editable work. The owner’s open decision keeps the release on hold.',
         'The intended result for Casey is read without Edit. That remains a separate signed-in check, not an assumption based on a visible link.', '/constellation?view=ferry#acceptance'),
 }
+# I reuse the same annotated source catalog for both maps so each narrative stop opens the relevant implementation.
 CODE_BY_STOP = {
     "inspection": "read", "desk": "flask", "evidence": "write", "review": "page",
     "acceptance": "roles", "proof": "page", "site": "verify", "collaborative": "roles",
@@ -139,6 +150,7 @@ CODE_BY_STOP = {
 
 def model(navigation, repo, view="ferry", *, source_ref=None):
     """Return one presenter map; live destinations come from validated local configuration."""
+    # I use the ferry chronology by default, even if the URL contains an unrecognized view name.
     is_access = view == "access"
     definitions = ACCESS if is_access else NODES
     edges = ACCESS_EDGES if is_access else EDGES
@@ -146,6 +158,7 @@ def model(navigation, repo, view="ferry", *, source_ref=None):
     story = navigation.get("story", {})
     items = {}
     for key, (order, label, layer, point, explanation, evidence, shortcuts) in definitions.items():
+        # I expose only destinations already validated by the route and omit unconfigured sandbox pages.
         actions = [
             {"label": text, "url": story[slug], "external": True}
             for text, slug in destinations.get(key, ())
@@ -153,16 +166,20 @@ def model(navigation, repo, view="ferry", *, source_ref=None):
         ]
         actions.extend({"label": text, "url": url, "external": False} for text, url in shortcuts)
         short, actor, artifact, narrative, detail, alternate = PRESENTER[key]
+        # I keep the local explanation and, when configured, the published source location linked from the same step.
         step = CODE_BY_STOP[key]
         actions.append({"label": "Integration code", "url": "/code/" + step, "external": False})
         if source_ref:
             ref = source_ref(step)
-            label = ref["label"] + (" · GitHub" if ref["external"] else "")
-            actions.append({"label": label, "url": ref["url"], "external": ref["external"]})
+            # The filename labels the source action, never the story stop itself.
+            source_label = ref["label"] + (" · GitHub" if ref["external"] else "")
+            actions.append({"label": source_label, "url": ref["url"], "external": ref["external"]})
+        # I cross-link from the story to its matching access rule, and use the terminal anchor for the sandbox setup stop.
         actions.append({"label": "Terminal demo" if key == "site" else ("See it in the ferry story" if is_access else "See the Confluence access layer"), "url": alternate, "external": False})
         items[key] = {
             "short": short, "actor": actor, "artifact": artifact, "narrative": narrative, "detail": detail,
             "order": order, "label": label, "layer": layer, "point": point,
             "explanation": explanation, "evidence": evidence, "actions": actions,
         }
+    # I return the insertion order as the guided route, with coordinates and actions available for exploration.
     return {"nodes": items, "edges": edges, "guide": tuple(definitions), "view": "access" if is_access else "ferry"}

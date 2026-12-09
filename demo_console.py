@@ -1,9 +1,14 @@
-"""Screen-share navigation and sanitized, time-stamped API readbacks."""
+"""Sanitized receipts and line-exact code navigation for the technical demo.
+
+I keep the evidence cache local and tie it to the matching sandbox. The
+browser can show a receipt or its code, but neither can stand in for the
+signed-in Confluence permissions proof."""
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import quote
 from uuid import UUID
+import ast
 import json
 import re
 
@@ -12,21 +17,24 @@ from confluence import SetupError
 from group_management import GROUP, GROUPS, pages
 from workspace_management import lookup_space, configure_spaces, SPACES
 
+# I resolve project paths relative to this module so the CLI and Flask routes work regardless of the caller’s working directory.
 ROOT = Path(__file__).resolve().parent
 STATE = ROOT / ".demo-status.local.json"
+# This fixed catalog is the only set of functions I expose. Request values choose a topic, never a filename or line range.
 SOURCE = {
-    "verify": ("confluence.py", "def verify(", 15, "Verify the test tenant and caller"),
-    "flask": ("app.py", 'def presenter():', 12, "Flask presenter route"),
-    "read": ("presenter_evidence.py", "def fetch_desk(", 19, "Read the shared desk from Confluence"),
-    "write": ("presenter_evidence.py", "def write_inspector_event(", 23, "Write an inspector handoff and read it back"),
-    "roles": ("workspace_management.py", "def role_assignments(", 23, "Assign and verify workspace roles"),
-    "rest": ("confluence.py", "def _json(", 44, "Send a controlled Confluence REST request"),
-    "group": ("group_management.py", "def reconcile(", 74, "Reconcile group membership"),
-    "spaces": ("workspace_management.py", "def configure_spaces(", 52, "Create private spaces and check permissions"),
-    "page": ("workspace_management.py", "def create_page(", 68, "Stage the restriction, then publish CR-017"),
+    "verify": ("confluence.py", "def verify(", "Verify the test tenant and caller"),
+    "flask": ("app.py", 'def presenter():', "Flask presenter route"),
+    "read": ("presenter_evidence.py", "def fetch_desk(", "Read the shared desk from Confluence"),
+    "write": ("presenter_evidence.py", "def write_inspector_event(", "Write an inspector handoff and read it back"),
+    "roles": ("workspace_management.py", "def role_assignments(", "Assign and verify workspace roles"),
+    "rest": ("confluence.py", "def _json(", "Send a controlled Confluence REST request"),
+    "group": ("group_management.py", "def reconcile(", "Reconcile group membership"),
+    "spaces": ("workspace_management.py", "def configure_spaces(", "Create private spaces and check permissions"),
+    "page": ("workspace_management.py", "def create_page(", "Stage the restriction, then publish CR-017"),
 }
 
 
+# A fresh checkout can render the walkthrough without receipts or private settings. I accept only a JSON object and fall back when it is absent or malformed.
 def read_json(path):
     try:
         data = json.loads(path.read_text())
@@ -35,6 +43,7 @@ def read_json(path):
         return {}
 
 
+# I validate the dedicated site hostname and organization UUID before constructing navigation links. An invalid organization disables Admin links but not valid Confluence links.
 def tenant():
     data = read_json(ROOT / "config.local.json")
     host = data.get("site", "")
@@ -47,15 +56,18 @@ def tenant():
     return host, org
 
 
+# I refuse to interpret receipts from a different site as proof for the current sandbox.
 def current(site):
     saved = read_json(STATE)
     return saved if site and saved.get("site") == site else {}
 
 
+# I merge only the checks that just ran and give them a UTC timestamp. Existing records keep their original timestamps.
 def save(site, **updates):
     saved = current(site)
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     saved.update({"site":site, **{k:{**v,"at":stamp} for k,v in updates.items()}})
+    # I replace the receipt atomically so the Flask reader does not see a partially written JSON file. The temporary file is placed beside its destination.
     with NamedTemporaryFile(mode="w", dir=STATE.parent, prefix=".demo-state-", delete=False) as temp:
         tmp = Path(temp.name)
         try:
@@ -66,6 +78,7 @@ def save(site, **updates):
             tmp.unlink(missing_ok=True)
 
 
+# I build same-sandbox Confluence links and separate Atlassian Admin links; navigation is not a permission grant.
 def links(site, org):
     if not site:
         return {}
@@ -77,9 +90,11 @@ def links(site, org):
     return result
 
 
+# I turn local receipts into clear screen-share states and omit links when their identifiers cannot be trusted.
 def view():
     site, org = tenant()
     saved, navigation = current(site), links(site,org)
+    # I can provide an Admin Members link from validated local configuration without claiming the REST group check passed.
     if navigation.get("groups"):
         configured = read_json(ROOT / "config.local.json").get("presenter_group_id")
         try:
@@ -88,6 +103,7 @@ def view():
             pass
         else:
             navigation["refit_group"] = f"{navigation['groups']}/{group_id}?tab=members"
+    # I start with an explicit unverified state. Only a matching receipt can replace it.
     expected = {
         "group": {"status":"Not verified yet"},
         "OXCOLLAB": {"status":"Not verified yet"},
@@ -105,10 +121,12 @@ def view():
             group_id = record.get("id")
             if navigation.get("groups") and isinstance(group_id,str) and re.fullmatch(r"[0-9a-fA-F-]{36}",group_id) and state in {"verified","mismatch"}:
                 row["url"] = f"{navigation['groups']}/{group_id}?tab=members"
+        # I keep existence distinct from validation of that space’s access matrix.
         elif key in SPACES:
             row["status"] = {"verified":"Space and access verified","present":"Space exists; access not verified","missing":"Not listed at last API check","error":"Could not verify"}.get(state,"Not verified yet")
             if state in {"verified","present"} and site:
                 row["url"] = f"https://{site}/wiki/spaces/{key}/overview"
+        # The page receipt describes the publication-time readback, not a current result for each signed-in account.
         elif state == "verified":
             page_id = str(record.get("id"))
             if site and re.fullmatch(r"[1-9][0-9]{0,24}",page_id):
@@ -117,10 +135,12 @@ def view():
     return {"links":navigation, "items":expected}
 
 
+# I locate the exact group and compare all pages of member results against the four configured accounts, excluding the site administrator.
 def group_readback(client, mapping):
     match = [row for row in pages(client,GROUPS) if row.get("name") == GROUP]
     if not match:
         return {"state":"missing"}
+    # I cannot prove the roster if the group name is ambiguous or the record has no usable ID.
     if len(match) != 1 or not isinstance(match[0].get("id"),str) or not match[0]["id"]:
         return {"state":"error"}
     gid = match[0]["id"]
@@ -131,6 +151,7 @@ def group_readback(client, mapping):
     return {"state":"verified" if exact else "mismatch","id":gid}
 
 
+# I verify the caller first and read the group and space states independently. A failure on one endpoint does not become a successful check on another.
 def refresh(client,mapping):
     client.verify()
     values = {}
@@ -143,6 +164,7 @@ def refresh(client,mapping):
             values[key] = {"state":"present" if lookup_space(client,key) else "missing"}
         except SetupError:
             values[key] = {"state":"error"}
+    # I verify space assignments separately from existence. This is a read-only pass; a mismatch is not automatically corrected.
     if any(values[key]["state"] == "present" for key in SPACES):
         try:
             outcomes = configure_spaces(client,mapping,apply=False)
@@ -165,14 +187,16 @@ def repository():
             "sha":sha.lower() if isinstance(sha,str) and re.fullmatch(r"[a-fA-F0-9]{40}",sha) else ""}
 
 
+# I resolve the declaration in the allowlisted file, then use the same starting line for both the display and its source link.
 def _source_position(step):
-    name, needle, _, _ = SOURCE[step]
+    name, needle, _ = SOURCE[step]
     path = ROOT / name
     lines = path.read_text().splitlines()
     offset = next(i for i, line in enumerate(lines) if needle in line)
     return path, lines, offset
 
 
+# I include the published commit SHA in each line link so GitHub does not silently move the target when main advances.
 def _published_source(name, line):
     repo = repository()
     return f"{repo['url']}/blob/{repo['sha']}/{name}#L{line}" if repo.get("sha") else ""
@@ -193,11 +217,18 @@ def source_ref(step):
 def source(step):
     if step not in SOURCE:
         return None
-    name, _, length, title = SOURCE[step]
+    name, _, title = SOURCE[step]
     _, lines, offset = _source_position(step)
-    excerpt = lines[offset:offset+length]
+    # I bound the excerpt to this allowlisted function rather than a fixed
+    # line count. Adding comments cannot cut off a cue or expose the next function.
+    tree = ast.parse("\n".join(lines))
+    function = next(node for node in ast.walk(tree)
+                    if isinstance(node, ast.FunctionDef) and node.lineno == offset + 1)
+    excerpt = lines[offset:function.end_lineno]
+    # I match each note to its source anchors, then use the same line map to highlight the excerpt and label the note.
     annotations, by_line = [], {}
     for key, title_text, description, first, last in CUES.get(step, ()):
+        # I require consecutive lines for multi-line anchors so similar statements elsewhere cannot become the highlight.
         parts = first.splitlines()
         begin = next((j for j in range(len(excerpt) - len(parts) + 1)
                       if all(part in excerpt[j+k] for k, part in enumerate(parts))), None)
@@ -210,6 +241,6 @@ def source(step):
             by_line[j] = key
     code = [{"number":offset+j+1,"text":line,"cue":by_line.get(j,"")} for j,line in enumerate(excerpt)]
     github = _published_source(name, offset + 1)
-    return {"title":title,"file":name,"start":offset+1,"lines":"\n".join(lines[offset:offset+length]),
+    return {"title":title,"file":name,"start":offset+1,"lines":"\n".join(excerpt),
             "quick_open":f"{name}:{offset+1}","github":github,
             "code":code,"cues":annotations,"step":step}

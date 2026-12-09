@@ -1,3 +1,5 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
+{# I show the project-relative filename and line so the presenter can find the code without relying on an editor protocol. #}
 {% macro source_location(sample) -%}
 <div class="editor-helper" id="source-location">
 <div class="editor-location"><label for="source-file-line"><strong>Source file and line</strong></label><input id="source-file-line" type="text" size="25" readonly value="{{ sample.quick_open }}"><button type="button" data-editor-copy>Copy file and line</button></div>
@@ -5,6 +7,7 @@
 </div>
 {%- endmacro %}
 
+{# When a verified commit is configured, this label opens the actual published file at the relevant line. Otherwise it stays on the local allowlisted excerpt. #}
 {% macro source_link(ref) -%}
 {% if ref %}<a class="editor-link" href="{{ ref.url }}"{% if ref.external %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ ref.label }} on {{ 'GitHub' if ref.external else 'the local source walkthrough' }}"><code>{{ ref.label }}</code>{% if ref.external %} <span class="source-link-label">GitHub ↗</span>{% endif %}</a>{% endif %}
 {%- endmacro %}

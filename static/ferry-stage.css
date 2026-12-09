@@ -1,7 +1,9 @@
+/* Giovanni Venegas · Design notes. I keep the requirements, business workflow, and code visible in the same layout while styling each permission outcome as a readable label. */
 .ferry{margin:0}
 .ferry *{box-sizing:border-box}
 .ferry main{margin:auto}
 .ferry .ferry-mast,.ferry .stage-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+/* I keep the presenter navigation sticky and leave room for anchor targets beneath it. */
 .ferry .ferry-mast{position:sticky;top:0;z-index:5;background:var(--paper);padding:.75rem 0 1rem;border-bottom:1px solid var(--border)}
 .ferry :is(section,article)[id]{scroll-margin-top:7rem}
 @media(max-width:720px){.ferry :is(section,article)[id]{scroll-margin-top:11rem}}
@@ -27,6 +29,7 @@
 .ferry .role-card{scroll-margin:1rem}
 .ferry .role-card:target{outline:2px solid #a84200}
 .ferry .role-card h2,.ferry .role-top p{margin:.34rem 0}
+/* I allow long account labels to wrap and preserve the hide controls for screen sharing. */
 .ferry .role-identity{display:flex;align-items:baseline;flex-wrap:wrap;gap:.15rem .6rem;min-width:0}
 .ferry .role-identity .login-email{min-width:0;overflow-wrap:anywhere;font-size:.9rem}
 .ferry .login-link{text-decoration:underline;text-underline-offset:.19em}
@@ -38,6 +41,7 @@
 @media(max-width:720px){.ferry .stage-hero{grid-template-columns:1fr}.ferry .stage-hero h1{font-size:clamp(2.4rem,9vw,3.7rem)}}
 @media print{.ferry .login-email{display:none}}
 
+/* I keep the source scroll area separate from the notes and highlight the selected range clearly. */
 .ferry .code-tabs{margin:1rem 0}
 .ferry .code-tabs a[aria-current]{border-color:#a84200;background:#fae6ce;text-decoration:none}
 .ferry .source-demo{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(15rem,1fr);gap:.85rem;align-items:start}
@@ -60,6 +64,7 @@
 .ferry .role-task-grid article{border-top:3px solid var(--border)}
 .ferry .role-task-grid article:first-child{border-top-color:#f66b10}
 
+/* I distinguish the common restricted-review comparison from the role-specific tasks. */
 .ferry .review-test{display:flex;align-items:center;justify-content:space-between;gap:.7rem 1.2rem;flex-wrap:wrap;border:1px solid var(--border);border-left:4px solid #a84200;background:#fffaf0;padding:1rem 1.15rem}
 .ferry .review-test h2,.ferry .review-test p{margin:.28rem 0}
 .ferry .review-hint{font-size:.85rem}
@@ -69,6 +74,7 @@
 
 .ferry .proof-url code,.ferry .proof-email code{overflow-wrap:anywhere}
 
+/* I keep work-purpose text and the expected access statement close to each live link. */
 .ferry .work-queue-summary{max-width:68ch}
 .ferry .role-task-grid article{display:flex;flex-direction:column;gap:.45rem}
 .ferry .role-task-grid article .tag,.ferry .role-task-grid article h3,.ferry .role-task-grid article p{margin:.12rem 0}
@@ -78,6 +84,7 @@
 .ferry .home-summary ol{padding-left:1.2rem}
 .ferry .home-summary li{margin:.65rem 0}
 .ferry .home-intro{max-width:76ch}
+/* I keep the exercise evidence visually separate from the fictional business extension. */
 .ferry .requirement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.8rem;margin:1rem 0}
 .ferry .requirement-card{display:flex;flex-direction:column;gap:.38rem;background:var(--white);border:1px solid var(--border);border-top:3px solid #f66b10;min-width:0;padding:1rem}
 .ferry .requirement-card p,.ferry .requirement-card h3{margin:.1rem 0}

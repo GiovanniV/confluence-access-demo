@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I exercise the real Flask response to verify home navigation, terminal anchors, and published source links without exposing local configuration.
+"""
+
 from unittest import TestCase
 from unittest.mock import patch
 from app import app
@@ -100,6 +105,12 @@ class InlineCodeTests(TestCase):
                 self.assertTrue(ref["url"].startswith("https://github.com/example/source/blob/" + "a" * 40 + "/workspace_management.py#L"))
                 self.assertIn(ref["url"], client.get("/").text)
                 self.assertIn(ref["url"], client.get("/proof").text)
+                sample = demo_console.source("page")
+                start = sample["start"]
+                for page in (client.get("/code/page").text, client.get("/?code=page").text):
+                    self.assertIn(f"workspace_management.py#L{start + 1}", page)
+                    self.assertIn(f'aria-label="Line {start + 1} on GitHub"', page)
+
                 self.assertIn(ref["url"], client.get("/constellation?view=access").text)
         with patch.object(demo_console, "repository", return_value={}):
             ref = demo_console.source_ref("page")

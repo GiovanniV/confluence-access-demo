@@ -1,13 +1,17 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
 {% from 'ferry_components.html' import head, mast, target, copy %}
+{# I use this roster only to get the presenter to the right role view and the right Confluence account. Selecting a link never changes the signed-in identity. #}
 {{ head("Five Chrome accounts · Confluence access proof") }}
 <body class="oxalis ferry" data-account-deck><main>
 {{ mast('accounts', has_local_logo) }}
 <header class="stage-hero stage-compact">
 <div><p class="eyebrow">LIVE PROOF / SEPARATE CHROME PROFILES</p><h1>Five accounts. One review URL.</h1>
 <p class="lede">Match the email to the Atlassian avatar in each window. Copy the destination, switch to that Chrome profile, and paste it into the address bar. Click the email next to a name to open that demo workspace. Links use the <strong>current</strong> Chrome profile.</p>
-<div class="actions">{{ copy(live,'review','Copy canonical CR-017 link') }}<button id="toggle-logins" type="button" aria-pressed="false">Hide login emails</button></div></div>
+<div class="actions">{{ copy(live,'review','Copy canonical CR-017 link') }}{# For a screen share, the email display can be hidden without changing or signing out of any account. #}
+<button id="toggle-logins" type="button" aria-pressed="false">Hide login emails</button></div></div>
 <aside class="stage-board"><p class="tag">THE 30-SECOND PROOF</p><strong class="stage-hold">Morgan → Riley</strong><ol><li>Same CR-017 URL</li><li>Read-only versus locked</li><li>Riley opens Edit on SHIFT-04</li></ol><small>Flask does not sign you in or switch Chrome profiles.</small></aside>
 </header>
+{# The email labels come from ignored local settings. Each role uses the same protected review URL, not an account-specific page. #}
 <section id="accounts" class="stage-section" aria-label="Test account cards">
 <div class="role-grid">
 {% for row in roles %}<article id="{{ row.id }}" class="role-card">

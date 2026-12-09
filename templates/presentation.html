@@ -1,4 +1,6 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
 {% from 'source_editor.html' import source_link %}
+{# I separate the live Confluence links from the dated REST snapshot. The presentation can show shared facts without retrieving the restricted commercial review into Flask. #}
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>North Pier Shipyard · Inspectors’ handoff</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='oxalis-theme.css') }}">
@@ -12,6 +14,7 @@
 <p class="lede">Bluewater Ferry Lines brought the Cascadia Belle in for an accessible boarding upgrade. A discrepancy discovered during inspection put the changed work on hold. The rest of the shift did not need to stop.</p>
 {% if desk %}<a class="button primary" href="{{ desk }}" target="_blank" rel="noopener">Open the current control desk in Confluence ↗</a>{% endif %} {{ source_link(source_ref('read')) }}
 </header>
+{# The handoff records who owns evidence, crew instructions and the next decision. #}
 <section class="release-panel" aria-labelledby="handoff">
 <p class="tag">01 · Inspector handoff</p><h2 id="handoff">Two checks passed. One handoff is still open.</h2>
 <div class="handoff-strip"><span><b>Casey · QA</b>Records the inspection evidence and flags the missing handoff.</span><span><b>Riley · Shift brief</b>Tells the next shift what can proceed, without private commercial details.</span><span><b>Avery · Decision owner</b>Routes the scope change to the owner and records their disposition.</span></div>
@@ -20,6 +23,7 @@
 {% if shift_page %}<a class="button" href="{{ shift_page }}" target="_blank" rel="noopener">Open SHIFT-04 next-shift brief ↗</a>{% endif %}
 </div>
 </section>
+{# This snapshot is selected, sanitized content from the approved shared desk. Its version and timestamp explain when it was read. #}
 <section class="release-panel" aria-labelledby="desk">
 <p class="tag">02 · Shared source</p><h2 id="desk">What the Confluence control desk says</h2>
 {% if evidence %}
@@ -29,6 +33,7 @@
 <p>No verified local readback yet. Open the source page for its current contents.</p>
 {% endif %}
 </section>
+{# The same review link goes to Confluence. Only Confluence can establish what a real role sees. #}
 <section class="release-panel" aria-labelledby="proof">
 <p class="tag">03 · Real access check</p><h2 id="proof">One commercial review link, two Confluence sessions</h2>
 <p>Open the same link as Morgan and Riley to show what Confluence enforces. The presenter never copies or displays the review body. Don’t claim Morgan-only access until the real sessions and direct-reader list have been checked.</p>

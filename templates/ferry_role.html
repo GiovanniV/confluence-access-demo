@@ -1,7 +1,10 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
 {% from 'source_editor.html' import source_link %}
 {% from 'ferry_components.html' import head, mast, target, copy %}
+{# I give each role a work queue for its own job. This view labels expected access; only the destination Confluence session can establish actual access. #}
 {{ head(role.name ~ ' · ' ~ workspace.desk) }}
 <body class="oxalis ferry" data-account-deck><main>
+{# The presenter version keeps the broader navigation; a team role sees only its work surface and the common CR-017 test link. #}
 {% if is_presenter %}{{ mast('accounts', has_local_logo) }}
 <nav class="role-crumb" aria-label="Workspace navigation"><a href="{{ url_for('accounts') }}">← All five accounts</a><a href="{{ url_for('constellation_page',view='access') }}">See the Confluence access map</a></nav>
 {% else %}<header class="ferry-mast member-mast"><span class="ferry-brand">North Pier Shipyard <small>· Cascadia Belle refit</small></span><span class="tag">TEAM WORKSPACE</span></header>{% endif %}
@@ -14,6 +17,7 @@
 {% if role.email %}<button type="button" class="login-email email-copy" data-copy-email="{{ role.email }}">Copy email</button>{% endif %}
 <button type="button" id="toggle-logins" aria-pressed="false">Hide login emails</button></aside>
 </header>
+{# This is the same URL for all five accounts. I only render an expectation and a link here, never the restricted content. #}
 <section class="stage-section review-test" id="restricted-review" aria-labelledby="review-test-title">
 <div><p class="tag">LIVE CONFLUENCE / SAME LINK FOR ALL FIVE ACCOUNTS</p>
 <h2 id="review-test-title">CR-017 · Restricted commercial review</h2>
@@ -22,6 +26,7 @@
 </div>
 <div class="actions">{% if review_url %}{{ target({'review':review_url},'review','Open CR-017 in Confluence',true) }}{{ copy({'review':review_url},'review','Copy the same CR-017 link') }}{% else %}<small>No local sandbox URL configured for CR-017.</small>{% endif %}</div>
 </section>
+{# The queue explains the business purpose and expected permission separately; a missing URL never becomes a guessed destination. #}
 <section class="stage-section" id="role-work" aria-labelledby="role-work-title"><p class="tag">WORK QUEUE / {{ role.name|upper }}</p><h2 id="role-work-title">{{ workspace.focus }}</h2>
 <p class="work-queue-summary">{{ workspace.summary }}</p>
 <div class="stage-steps role-task-grid">

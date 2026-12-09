@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I test group reconciliation against a fake API so membership, no-op retries, and refusal to touch unauthorized accounts can be checked safely.
+"""
+
 import unittest
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit

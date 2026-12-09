@@ -1,11 +1,14 @@
+/* Giovanni Venegas · Design notes. I present the handoff, shared evidence, and access comparisons in separate panels so the story and its proof do not get confused. */
 .ox-release .shell-hero h1{max-width:17ch}
 .ox-release .shell-hero .lede{max-width:66ch}
+/* I make the steps readable as an ordered path, with a visible current section. */
 .ox-release .release-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.65rem;margin:1.25rem 0}
 .ox-release .release-flow a{display:flex;flex-direction:column;gap:.35rem;padding:.8rem 1rem;border:1px solid var(--border);border-top:3px solid var(--border);background:var(--white);text-decoration:none}
 .ox-release .release-flow a[aria-current]{border-top-color:#f66b10;background:var(--wash)}
 .ox-release .release-flow small{letter-spacing:.07em;text-transform:uppercase}
 .ox-release .release-panel{background:var(--white);border:1px solid var(--border);margin:1rem 0;padding:clamp(1rem,3vw,2rem)}
 .ox-release .release-panel h2{margin-top:.3rem}
+/* I keep page actions adjacent to the record and make the denied state recognizable in text and color. */
 .ox-release .artifact-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
 .ox-release .artifact-bar .tag{margin:0}
 .ox-release .access-pill{background:var(--wash);border:1px solid var(--border);padding:.3rem .6rem;font-weight:650}
@@ -14,6 +17,7 @@
 .ox-release dt,.ox-release dd{padding:.65rem .3rem;border-top:1px solid var(--border);margin:0}
 .ox-release dt{font-weight:650}
 .ox-release li{margin-bottom:.5rem}
+/* I stack field labels and values when the available width cannot support two columns. */
 @media(max-width:560px){.ox-release dl{display:block}.ox-release dd{border-top:0;padding-top:0}.ox-release ol{padding-left:1.35rem}}
 
 .ox-release .demo-evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.8rem}

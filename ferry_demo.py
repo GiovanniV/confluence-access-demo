@@ -1,7 +1,13 @@
-"""Local presenter navigation, not an Atlassian session or permissions service."""
+"""Local persona navigation for the North Pier Shipyard demo.
+
+I keep the fictional story and the account-specific work queues together. A
+work queue tells me what to present; the actual Confluence session still
+decides whether the reader can open or edit the selected artifact."""
 import re
 from release_scenario import playbook_link
 
+# I bind each story artifact to a specific configured page key and expected space.
+# This keeps acceptance evidence in Restricted and the operational pages in Collaborative.
 SOURCES = {
     "desk": ("pilot_playbook_path", "OXCOLLAB", "Refit control desk"),
     "qa": ("pilot_qa_path", "OXCOLLAB", "QA-029 · Inspector evidence"),
@@ -10,6 +16,8 @@ SOURCES = {
     "acceptance": ("pilot_acceptance_path", "OXRESTRICT", "BW-417 · Acceptance register"),
 }
 
+# I use the same persona IDs in the roster, role URLs, and work queues.
+# The verdict and presentation cue describe what the demonstrator should check.
 ROLES = (
     ("morgan", "Morgan", "Design reviewer", "READ · COMMERCIAL REVIEW",
      "Open CR-017, show the estimate and decision diagram, and point out that there is no Edit button.",
@@ -29,10 +37,12 @@ ROLES = (
 )
 
 
+# I only render an approved path under the configured tenant. An absent or mismatched path produces no live link.
 def story_links(config, site):
     links = {}
     for name, (key, space, _) in SOURCES.items():
         path = config.get(key)
+        # I constrain the page ID and space before handing the path to the common Atlassian URL validator.
         if isinstance(path, str) and re.fullmatch(fr"/wiki/spaces/{space}/pages/[1-9][0-9]{{0,24}}", path):
             href = playbook_link({"pilot_playbook_path":path}, site)
             if href:
@@ -40,10 +50,13 @@ def story_links(config, site):
     return links
 
 
+# Local login addresses are optional aids for choosing the right Chrome profile.
+# I do not treat an address displayed here as authentication or read it from the URL.
 def role_cards(config):
     identities = config.get("presenter_login_emails", {})
     if not isinstance(identities, dict):
         identities = {}
+    # I omit malformed addresses rather than showing arbitrary data from an invalid config.
     def email(role):
         value = identities.get(role, "")
         return value if isinstance(value,str) and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",value) else ""
@@ -61,7 +74,10 @@ REVIEW_ACCESS = {
 }
 
 
+# Each desk groups the pages and actions that support a particular proof.
+# The explicit access notes distinguish tested behavior from expectations still awaiting a session check.
 WORKSPACES = {
+    # I show the restricted proposal under the named reader and keep shared instructions on their own page.
     "morgan": {
         "desk": "Commercial review desk", "focus": 'Commercial decision packet',
         "status": "Decision pending", "case": "CR-017",
@@ -74,6 +90,7 @@ WORKSPACES = {
         "proof": "Open CR-017 as Morgan. Show the proposal and diagram and the absence of Edit. Open the identical URL in Riley’s profile to prove the contrast.",
         "code": "page",
     },
+    # This desk proves a contributor can edit the shift brief without gaining access to commercial detail.
     "riley": {
         "desk": "Next-shift dispatch desk", "focus": 'Shift instructions and work boundaries',
         "status": "Changed work on hold", "case": "SHIFT-04",
@@ -86,6 +103,7 @@ WORKSPACES = {
         "proof": "Show the lock screen on CR-017 while signed in as Riley. Then return to SHIFT-04 and show Edit without changing it during the access test.",
         "code": "page",
     },
+    # I separate inspection evidence from the controlled register and keep the read-only check marked pending.
     "casey": {
         "desk": "Inspection and evidence desk", "focus": 'Inspection evidence and acceptance',
         "status": "2 passed · 1 open", "case": "QA-029",
@@ -98,6 +116,7 @@ WORKSPACES = {
         "proof": "Confirm Casey can read the acceptance register and has no Edit control before presenting that as proven. The CRM-style writeback is separate and requires Casey’s own scoped token.",
         "code": "write",
     },
+    # I show workspace coordination separately from the commercial reviewer’s direct page grant.
     "avery": {
         "desk": "Workspace lead desk", "focus": 'Owner decision and crew coordination',
         "status": "Owner handoff due", "case": "BW-417",
@@ -111,6 +130,7 @@ WORKSPACES = {
         "proof": "Demonstrate normal denial on CR-017. Separately confirm this exact account can manage the Collaborative Workspace before describing the role as verified.",
         "code": "roles",
     },
+    # I keep author edit access and site administration distinct from the named reviewer’s proof.
     "giovanni": {
         "desk": "Site steward desk", "focus": 'Review ownership and access verification',
         "status": "Author access · admin check", "case": "OXALIS SANDBOX",

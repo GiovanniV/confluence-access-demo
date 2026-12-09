@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I verify that every note highlights real source, and that caller identity is never presented as proof of administrator authority.
+"""
+
 from unittest import TestCase
 
 from app import app

@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I test what the technical console publishes, especially that unverified resources and arbitrary source paths stay hidden.
+"""
+
 """Control panel links, publication receipts, and source-route constraints."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

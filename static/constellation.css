@@ -1,3 +1,4 @@
+/* Giovanni Venegas · Design notes. I separate the chart, selectable beacons, and inspector panel so the map remains readable and keyboard-operable even when the viewport is narrow. */
 :root{color-scheme:dark;--background:#090f1e;--panel:#101b31;--line:#354057;--text:#f1f5ff;--soft:#b9c8df;--mint:#8df1d6;--blue:#8dbaff;--violet:#c6a7ff;--gold:#ffd184}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 72% 0,#243557 0,transparent 48%),var(--background);color:var(--text);font:16px/1.5 system-ui,sans-serif}
 main{max-width:1320px;margin:auto;padding:1.6rem 1.25rem 3rem}nav,.legend,.controls,.pager,.actions,.rail{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}nav{justify-content:space-between}a{color:var(--mint)}h1{font-size:clamp(2.6rem,6vw,5rem);line-height:1.02;letter-spacing:-.06em;margin:.25rem 0}h2{line-height:1.15;margin:.3rem 0 .75rem}.eyebrow{font-size:.78rem;color:var(--mint);font-weight:770;letter-spacing:.12em}.lede,p,footer{color:var(--soft)}.legend{margin:1.05rem 0}.legend span{border:1px solid currentColor;border-radius:999px;padding:.18rem .64rem;font-size:.84rem}.local{color:var(--mint)}.identity{color:var(--blue)}.space{color:var(--violet)}.proof{color:var(--gold)}
@@ -11,6 +12,7 @@ button,.actions a{border:1px solid var(--line);border-radius:8px;background:#1c2
 @media(max-width:530px){.ox-map .node span{display:none}.ox-map .map{height:245px}.ox-map .stagehead{flex-wrap:wrap}}
 
 /* A harbor navigation chart: numbered beacons, bearing lines, and a route wake. */
+/* I visibly distinguish the ferry workflow and access graph while keeping the two switches in the same place. */
 .ox-map .view-switch{justify-content:flex-start;gap:.35rem;padding:.35rem;width:fit-content;border-radius:99px;border:1px solid #cabfb1;background:#f7f0e9;margin:1.15rem 0}
 .ox-map .view-switch a{text-decoration:none;padding:.5rem .9rem;border-radius:99px;font-weight:750;color:#343342}
 .ox-map .view-switch a[aria-current=page]{color:#fff;background:#223748}
@@ -21,6 +23,7 @@ button,.actions a{border:1px solid var(--line);border-radius:8px;background:#1c2
 .ox-map .map::after{content:'BW-417  /  NAVIGATION CHART';bottom:.8rem;right:1rem}
 .ox-map .map--access::after{content:'SITE  /  SPACE  /  PAGE'}
 .oxalis.ox-map #map .node{flex-direction:column;gap:.32rem;border:none;background:none;box-shadow:none;outline:none;padding:0;line-height:1;min-width:0;min-height:0}
+/* I use numbered beacons, not color alone, to identify points in the chart. */
 .ox-map .map .node b{display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;font-size:.8rem;background:#102839;color:var(--beacon);box-shadow:0 0 0 1px var(--beacon),0 0 0 5px #102839aa,0 0 20px #091422;border:2px solid #273d4d}
 .ox-map .map .node span{position:absolute;top:calc(100% + .45rem);left:50%;transform:translateX(-50%);width:max-content;color:#fff;white-space:normal;text-align:center;max-width:7rem;font-weight:700;font-size:clamp(.7rem,1vw,.81rem);line-height:1.2;text-shadow:0 2px 5px #06111e,0 1px 3px #06111e}
 .ox-map .map .node.local{--beacon:#8ef7ee}.ox-map .map .node.space{--beacon:#d7c1ff}.ox-map .map .node.proof{--beacon:#ffe1a6}.ox-map .map .node.identity{--beacon:#a5e1ff}
@@ -41,6 +44,7 @@ button,.actions a{border:1px solid var(--line);border-radius:8px;background:#1c2
 .ox-map .run-title{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.25rem .75rem}
 .ox-map .run-title h2{font-size:1.15rem;margin:.2rem 0 .4rem}
 .ox-map .run-title p{margin:0;font-size:.86rem}
+/* I preserve the full navigation sequence for keyboard use and smaller windows. */
 .ox-map .rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;padding:0;margin:.2rem 0;gap:.35rem}
 .ox-map .rail button{display:flex;align-items:center;gap:.4rem;text-align:left;width:100%;height:100%;min-height:2.65rem;font-size:.84rem;line-height:1.15;background:#f9f4e9;color:var(--ink);padding:.38rem .48rem}
 .ox-map .rail button b{font:750 .8rem ui-monospace,monospace;color:#964009}
@@ -54,6 +58,7 @@ button,.actions a{border:1px solid var(--line);border-radius:8px;background:#1c2
 .ox-map progress{height:.52rem;max-width:7rem;accent-color:#a84200}
 .ox-map .inspector .stop-actor{color:var(--ink);font-weight:720}
 .ox-map .inspector .stop-tag{display:inline-block;color:#754215;background:#fff2da;border:1px solid #e6c893;padding:.18rem .5rem;font-size:.8rem;font-weight:720}
+/* I give the decision and evidence separate visual treatments without making them separate pages. */
 .ox-map .presenter-cues{display:grid;gap:.48rem;margin:.7rem 0}
 .ox-map .presenter-cues>div{padding:.38rem .62rem;background:#faf5e9;border-left:3px solid #c26f2b}
 .ox-map .presenter-cues>div+div{border-color:#397477;background:#edf7f5}

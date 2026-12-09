@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I verify that the comparison page only uses the configured review URL and never manufactures a successful live access result.
+"""
+
 from unittest import TestCase
 from unittest.mock import patch
 

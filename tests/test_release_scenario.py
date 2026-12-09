@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I test the simulated policy views separately from real Confluence access. A denied persona should not receive the synthetic brief through the page.
+"""
+
 import unittest
 from app import app
 from release_scenario import ARTIFACTS, ROLES, playbook_link, present

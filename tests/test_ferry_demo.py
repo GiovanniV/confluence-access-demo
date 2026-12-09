@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I verify that the ferry links remain inside the configured sandbox and expected space, and that real login labels stay off the general homepage.
+"""
+
 from unittest import TestCase
 from unittest.mock import patch
 

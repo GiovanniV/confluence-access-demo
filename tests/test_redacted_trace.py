@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I test the exact boundary between a useful HTTP trace and leaked credentials or request values.
+"""
+
 import unittest
 from unittest.mock import Mock
 from urllib.error import HTTPError

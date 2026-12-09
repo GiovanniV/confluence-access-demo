@@ -1,3 +1,8 @@
+"""Giovanni Venegas · Verification notes.
+
+I make sure the five workspaces keep their distinct roles while using one identical review link for the comparison.
+"""
+
 from unittest import TestCase
 from unittest.mock import patch
 from app import app

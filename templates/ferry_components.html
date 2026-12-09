@@ -1,8 +1,11 @@
+{# Giovanni Venegas · Design and review notes for this presentation surface. #}
+{# I share one page shell so the local demonstration stays consistent across workflows. #}
 {% macro head(title) -%}
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }}</title>
 <link rel="stylesheet" href="{{ url_for('static',filename='oxalis-theme.css') }}">
 <link rel="stylesheet" href="{{ url_for('static',filename='ferry-stage.css') }}"></head>
 {%- endmacro %}
+{# The main navigation belongs on presenter surfaces. The role template deliberately omits it for the four team roles. #}
 {% macro mast(active, has_local_logo=false) -%}
 <header class="ferry-mast">
 <a class="ferry-brand" href="{{ url_for('index') }}">{% if has_local_logo %}<img alt="Oxalis" src="{{ url_for('static',filename='oxalis-logo.svg') }}" width="120" height="39">{% else %}<span class="oxalis-wordmark">Oxalis</span>{% endif %}<span>Giovanni Venegas<br><small>Candidate exercise · Via TEEMA</small></span></a>
@@ -16,9 +19,11 @@
 </nav>
 </header>
 {%- endmacro %}
+{# An absent sandbox link yields no launch button. A real Confluence link opens separately and does not pass the Flask window as an opener. #}
 {% macro target(live, k, label, primary=false) -%}
 {% if live.get(k) %}<a class="button{% if primary %} primary{% endif %}" href="{{ live[k] }}" target="_blank" rel="noopener">{{ label }} ↗</a>{% endif %}
 {%- endmacro %}
+{# I let the presenter copy the exact destination for another profile instead of implying Flask can switch accounts. #}
 {% macro copy(live, k, label) -%}
 {% if live.get(k) %}<button type="button" data-copy-url="{{ live[k] }}">{{ label }}</button>{% endif %}
 {%- endmacro %}

@@ -1,12 +1,17 @@
+// Giovanni Venegas · Design and implementation review notes.
 (() => {
+  // Flask sends only presentation data and approved links. I never use this model to decide a user's Confluence permissions.
   const {nodes, edges, guide, view} = JSON.parse(document.querySelector('#model').textContent);
   const $ = selector => document.querySelector(selector);
   const canvas = $('#graph'), ctx = canvas.getContext('2d'), map = $('#map'), targets = $('#targets');
   const colors = {local:'#65d7d8',identity:'#9bd5ff',space:'#c5b4ff',proof:'#ffd496'};
   const edgeColors = {flow:colors.local,membership:colors.identity,permission:colors.space,proof:colors.proof};
+  // The selected stop may be shared as a URL fragment. I validate it against the list and start at the first stop if it is unknown.
   let yaw = -.10, pitch=.14, selected = guide.includes(location.hash.slice(1)) ? location.hash.slice(1) : guide[0], drag;
   const buttons = {};
+  // I generate a stable chart background without loading imagery or making a network request.
   const stars = Array.from({length:73},(_,i) => [((i*131)%997)/997,((i*241)%991)/991,(i%5+1)/22]);
+  // I use real DOM buttons over the canvas so the beacons support keyboard navigation and accessible labels.
   for (const [id,node] of Object.entries(nodes)) {
     const button = document.createElement('button');
     button.type='button';button.className='node '+node.layer;
@@ -15,18 +20,21 @@
     marker.textContent=node.order;title.textContent=node.short;button.append(marker,title);
     button.addEventListener('click',()=>pick(id));buttons[id]=button;targets.append(button);
   }
+  // Source and Confluence links open separately to keep the presenter on the current stop.
   function link(label, url, external) {
     const a = document.createElement('a');
     a.textContent=label;a.href=url;
     if(external){a.target='_blank';a.rel='noopener noreferrer';a.textContent+=' ↗';}
     return a;
   }
+  // A single selected node feeds the progress, evidence, speaker copy and links. This keeps the chart and the text in sync.
   function inspect() {
     const node=nodes[selected], index=guide.indexOf(selected);
     $('#step').textContent='STOP '+node.order+' / '+String(guide.length).padStart(2,'0');
     $('#route-progress').value=index+1;
     for(const field of ['actor','artifact','narrative','detail'])$('#'+field).textContent=node[field];
     $('#heading').textContent=node.label;
+    // I set text as textContent rather than treating the contents as HTML. The URLs come from the server-built model.
     const box=$('#receipt'), actions=$('#actions');actions.replaceChildren();
     box.textContent=node.evidence;
     for(const action of node.actions)actions.append(link(action.label,action.url,action.external));
@@ -37,16 +45,19 @@
       button.dataset.past=String(guide.indexOf(button.dataset.step)<index);
     }
   }
+  // Changing stops updates the local URL fragment for sharing; it never invokes a Confluence API.
   function pick(id) {
     if(!nodes[id])return;
     selected=id;history.replaceState(null,'','#'+id);inspect();draw();
   }
+  // I rotate the 3D coordinates, then apply a bounded perspective scale to place the beacon on the 2D chart.
   function project([x,y,z], width,height) {
     const X=x*Math.cos(yaw)+z*Math.sin(yaw), Z=-x*Math.sin(yaw)+z*Math.cos(yaw);
     const Y=y*Math.cos(pitch)-Z*Math.sin(pitch), depth=y*Math.sin(pitch)+Z*Math.cos(pitch);
     const perspective=9/(9-depth), scale=Math.min(width/6.9,height/5.35);
     return {x:width*.49+X*scale*perspective,y:height*.51-Y*scale*perspective,z:depth};
   }
+  // I size the canvas for the actual screen density but cap it so a high-resolution display does not allocate unnecessary pixels.
   function draw() {
     const {width,height}=map.getBoundingClientRect();
     if(width===0||height===0)return;
@@ -54,6 +65,7 @@
     if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){
       canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     }
+    // I compute each point once per frame and use the same coordinates for accessible buttons and route lines.
     const coords={};
     for(const [id,node] of Object.entries(nodes)){
       const pos=project(node.point,width,height);coords[id]=pos;
@@ -79,6 +91,7 @@
       ctx.lineTo(x-unit*.65,y-unit*.05);ctx.lineTo(x-unit*.96,y-unit*.05);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(x-unit*.72,y+unit*.29);ctx.lineTo(x+unit*.80,y+unit*.29);ctx.stroke();
     }
+    // I emphasize the current route and use separate line treatments for workflow and permissions.
     const activeAt=guide.indexOf(selected);
     // Alternate visual grammars: harbor routes for the ferry; tier markers for access.
     if(view==='access' && width>570){
@@ -105,16 +118,19 @@
     }
     ctx.globalAlpha=1;ctx.setLineDash([]);
   }
+  // The keyboard-friendly route list and the canvas buttons use the same selection function.
   for(const b of document.querySelectorAll('[data-step]'))b.addEventListener('click',()=>pick(b.dataset.step));
   $('#prev').onclick=()=>pick(guide[guide.indexOf(selected)-1]);
   $('#next').onclick=()=>pick(guide[guide.indexOf(selected)+1]);
   $('#left').onclick=()=>{yaw=Math.max(-.85,yaw-.22);draw();};
   $('#right').onclick=()=>{yaw=Math.min(.85,yaw+.22);draw();};
   $('#reset').onclick=()=>{yaw=-.10;pitch=.14;draw();};
+  // I reserve drag for the chart background so selecting a beacon does not rotate it accidentally.
   map.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=[e.clientX,e.clientY];map.setPointerCapture(e.pointerId);});
   map.addEventListener('pointermove',e=>{if(!drag)return;yaw=Math.max(-.85,Math.min(.85,yaw+(e.clientX-drag[0])*.009));pitch=Math.max(-.45,Math.min(.45,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];draw();});
   for(const event of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(event,()=>{drag=null;});
   window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(guide.includes(id)){selected=id;inspect();draw();}});
+  // I redraw when the display is resized, including when the presenter moves the demo to a different screen.
   if(window.ResizeObserver)new ResizeObserver(draw).observe(map);else window.addEventListener('resize',draw);
   inspect();draw();
 })();
