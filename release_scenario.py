@@ -3,6 +3,10 @@
 I use a single fictional packet for both the local walkthrough and the draft
 Confluence storage body. These definitions do not call Jira or Confluence,
 and the local role switch is not a permission check."""
+
+# I use the ferry to make permissions tangible: one group keeps the shift moving while a smaller
+# audience handles the change decision. These examples explain why the policy exists. I send the
+# browser to the actual Confluence record when I need proof of effective access.
 from dataclasses import dataclass
 from html import escape
 import re
@@ -70,6 +74,10 @@ ARTIFACTS = {
 
 
 def review_storage(image_name):
+    # What this does: I prepare Confluence storage markup for the synthetic review and its embedded
+    # diagram.
+    # Why I chose it: The page shows what the decision is about without using real commercial
+    # details.
     """Convert the same fictional review packet used below to Confluence storage."""
     brief = ARTIFACTS["brief"]
     # I escape labels and values before building the table, so scenario text is stored as text rather than markup.
@@ -88,6 +96,10 @@ def review_storage(image_name):
 
 
 def present(artifact, role):
+    # What this does: I select the simulation content and check what the requested role is allowed to
+    # see in the rehearsal.
+    # Why I chose it: I use this to explain expected outcomes when offline, not to prove a signed-in
+    # person's permissions.
     """The local persona switch illustrates the matrix; it is not authentication."""
     item = ARTIFACTS[artifact]
     # An omitted role is denied in this illustration. I omit the body from a denied scenario response, without claiming a real permission check.
@@ -98,6 +110,10 @@ def present(artifact, role):
 
 # I compose an HTTPS URL only after validating both the tenant hostname and the expected page path shape.
 def playbook_link(config, site):
+    # What this does: I validate a configured page path before combining it with the sandbox
+    # hostname.
+    # Why I chose it: An optional live shortcut should never redirect the presenter to an arbitrary
+    # host.
     path = config.get("pilot_playbook_path")
     if (isinstance(site, str) and re.fullmatch(r"[a-z0-9-]+\.atlassian\.net", site)
             and isinstance(path, str) and re.fullmatch(r"/wiki/spaces/[A-Z0-9]+/pages/[0-9]+", path)):
@@ -107,4 +123,7 @@ def playbook_link(config, site):
 
 def review_link(config, site):
     # I link to the review without reading, importing, or re-serving its body from Flask.
+    # What this does: I take the configured restricted-review path through the same link validation.
+    # Why I chose it: Flask can send a viewer to the right page without storing or showing that
+    # page’s protected body.
     return playbook_link({"pilot_playbook_path": config.get("pilot_review_path")}, site)

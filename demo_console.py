@@ -3,6 +3,10 @@
 I keep the evidence cache local and tie it to the matching sandbox. The
 browser can show a receipt or its code, but neither can stand in for the
 signed-in Confluence permissions proof."""
+
+# I want to show what I observed without making the browser an Atlassian client. This module
+# translates local receipts and approved destinations into links and status labels. An absent or
+# old receipt isn't a new result; a link to Admin isn't a successful REST response.
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -38,6 +42,10 @@ SOURCE = {
 
 # A fresh checkout can render the walkthrough without receipts or private settings. I accept only a JSON object and fall back when it is absent or malformed.
 def read_json(path):
+    # What this does: I read a dictionary from a local receipt or configuration file, or fall back if
+    # it can't be used.
+    # Why I chose it: A public clone should still open the walkthrough. Missing or malformed evidence
+    # never turns into a successful check.
     try:
         data = json.loads(path.read_text())
         return data if isinstance(data, dict) else {}
@@ -47,6 +55,10 @@ def read_json(path):
 
 # I validate the dedicated site hostname and organization UUID before constructing navigation links. An invalid organization disables Admin links but not valid Confluence links.
 def tenant():
+    # What this does: I identify the configured sandbox and optional organization used for presenter
+    # links.
+    # Why I chose it: Those are navigation parameters, not credentials or proof the viewer can access
+    # Atlassian Admin.
     data = read_json(ROOT / "config.local.json")
     host = data.get("site", "")
     if not isinstance(host, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*\.atlassian\.net", host):
@@ -60,12 +72,17 @@ def tenant():
 
 # I refuse to interpret receipts from a different site as proof for the current sandbox.
 def current(site):
+    # What this does: I select a saved receipt only for the current site.
+    # Why I chose it: I don't want yesterday's sandbox to light up today's walkthrough.
     saved = read_json(STATE)
     return saved if site and saved.get("site") == site else {}
 
 
 # I merge only the checks that just ran and give them a UTC timestamp. Existing records keep their original timestamps.
 def save(site, **updates):
+    # What this does: I merge an update into a local receipt and replace the file as a unit.
+    # Why I chose it: The dashboard shouldn't read an incomplete receipt while the terminal is
+    # writing it.
     saved = current(site)
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     saved.update({"site":site, **{k:{**v,"at":stamp} for k,v in updates.items()}})
@@ -82,6 +99,10 @@ def save(site, **updates):
 
 # I build same-sandbox Confluence links and separate Atlassian Admin links; navigation is not a permission grant.
 def links(site, org):
+    # What this does: I build predictable Admin and Confluence destinations from verified or
+    # validated local settings.
+    # Why I chose it: The links are shortcuts, not claims that the signed-in account has permission
+    # there.
     if not site:
         return {}
     wiki = f"https://{site}/wiki"
@@ -94,6 +115,10 @@ def links(site, org):
 
 # I turn local receipts into clear screen-share states and omit links when their identifiers cannot be trusted.
 def view():
+    # What this does: I assemble display labels, local links and timestamps into the technical page’s
+    # evidence model.
+    # Why I chose it: I keep steps that still need verification visible instead of presenting blank
+    # information as completion.
     site, org = tenant()
     saved, navigation = current(site), links(site,org)
     # I can provide an Admin Members link from validated local configuration without claiming the REST group check passed.
@@ -139,6 +164,10 @@ def view():
 
 # I locate the exact group and compare all pages of member results against the four configured accounts, excluding the site administrator.
 def group_readback(client, mapping):
+    # What this does: I ask for the actual group and membership and compare it with the intended
+    # roster.
+    # Why I chose it: The Admin Members tab is separately useful, but it doesn't change whether this
+    # REST request passed.
     match = [row for row in pages(client,GROUPS) if row.get("name") == GROUP]
     if not match:
         return {"state":"missing"}
@@ -155,6 +184,9 @@ def group_readback(client, mapping):
 
 # I verify the caller first and read the group and space states independently. A failure on one endpoint does not become a successful check on another.
 def refresh(client,mapping):
+    # What this does: I check the caller and then collect independent group and space results.
+    # Why I chose it: A single endpoint failure shouldn't hide other evidence or be swallowed into
+    # one broad success label.
     client.verify()
     values = {}
     try:
@@ -179,6 +211,9 @@ def refresh(client,mapping):
 
 
 def repository():
+    # What this does: I validate the repository and full commit used by published source links.
+    # Why I chose it: A moving branch or arbitrary link could point the presenter at different code
+    # or an unrelated host.
     """Only accept a GitHub owner/repo and optional full commit SHA."""
     data = read_json(ROOT / "config.local.json")
     slug = data.get("github_repo", "")
@@ -191,6 +226,9 @@ def repository():
 
 # I resolve the declaration in the allowlisted file, then use the same starting line for both the display and its source link.
 def _source_position(step):
+    # What this does: I find the declared function in a file from the fixed source catalog.
+    # Why I chose it: When I add comments, the demo should still open the right line without making a
+    # browser parameter an input path.
     name, needle, _ = SOURCE[step]
     path = ROOT / name
     lines = path.read_text().splitlines()
@@ -200,11 +238,18 @@ def _source_position(step):
 
 # I include the published commit SHA in each line link so GitHub does not silently move the target when main advances.
 def _published_source(name, line):
+    # What this does: I build an exact file-and-line link from the verified published commit.
+    # Why I chose it: That makes the source shown in the panel reproducible even after the main
+    # branch moves.
     repo = repository()
     return f"{repo['url']}/blob/{repo['sha']}/{name}#L{line}" if repo.get("sha") else ""
 
 
 def source_ref(step):
+    # What this does: I return the published GitHub location when pinned or a local excerpt
+    # otherwise.
+    # Why I chose it: I can still rehearse offline. I won't put up an inaccurate GitHub line just to
+    # have a link.
     """Return a pinned GitHub source link, or the local excerpt when offline."""
     if step not in SOURCE:
         return None
@@ -217,6 +262,10 @@ def source_ref(step):
 
 
 def source(step):
+    # What this does: I use Python's parsed function bounds to select the excerpt and calculate
+    # highlight lines from the note anchors.
+    # Why I chose it: I want comments and examples to evolve without exposing the next function or
+    # causing a note to highlight unrelated code.
     if step not in SOURCE:
         return None
     name, _, title = SOURCE[step]

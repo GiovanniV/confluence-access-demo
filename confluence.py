@@ -1,4 +1,9 @@
 """Oxalis §2.1 Confluence integration. Initial scaffold generated with ChatGPT."""
+
+# This is the one place I want to explain how the app talks to Atlassian: where a request can go,
+# whose credential it uses, and what I consider a trustworthy response. Being signed in does not
+# give you access to every endpoint. I keep that distinction visible rather than describing any
+# successful request as proof of admin rights.
 import base64
 import json
 import re
@@ -32,6 +37,11 @@ class Config:
     @classmethod
     def load(cls, path="config.local.json"):
         # I load private values locally, then normalize host and address strings before comparing them.
+        # What this does: I read and normalize the hostname, Cloud ID, and account details before I
+        # build a client.
+        # Why I chose it: I want a dedicated Atlassian Cloud host, not a URL with a path, a different
+        # server, or the placeholder from the example. The hostname check narrows the destination;
+        # the live Cloud ID check is what confirms it is the right sandbox.
         try:
             data = json.loads(Path(path).read_text())
             site = data["site"].strip().lower()
@@ -58,6 +68,10 @@ class Config:
 
     # I call this guard from operations that need all four accounts, not from the initial connection check.
     def require_standard_users(self):
+        # What this does: I require four standard-user inboxes before running a command that needs
+        # the full roster.
+        # Why I chose it: That lets me do an administrator-only connection check while preventing a
+        # partial setup from being treated as the five-account exercise.
         if len(self.standard_emails) != 4:
             raise SetupError("Add four controlled standard-user inboxes to config.local.json first.")
 
@@ -65,12 +79,20 @@ class Config:
 # I refuse redirects so an authentication header cannot follow a request to another destination.
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # What this does: I decline the redirect instead of repeating the request at its new
+        # destination.
+        # Why I chose it: The caller may have included a credential. I would rather see a clear
+        # failure than let that request follow a different URL.
         return None
 
 
 class Confluence:
     def __init__(self, config, token, opener=None, *, trace=None):
         # I use a supplied token only in memory. The configuration contains account details, not credentials.
+        # What this does: I create an in-memory Basic authentication value and choose the request
+        # opener.
+        # Why I chose it: The credential enters through the CLI, not through the web page. Injecting
+        # an opener lets me demonstrate failures in tests without contacting Confluence.
         if not token or not token.strip():
             raise SetupError("Set ATLASSIAN_API_TOKEN in this terminal using a hidden prompt.")
         self.config = config
@@ -83,6 +105,10 @@ class Confluence:
 
     def _json(self, url, payload=None, authenticated=True, allow_empty=False, method=None, raw=None, extra_headers=None):
         # I only attach Basic authentication when the operation explicitly calls for it.
+        # What this does: I assemble the request, send it once, and return a JSON object or a short
+        # operator-facing error.
+        # Why I chose it: This is where I put the time and size limits and redact failures. On a
+        # timeout after a write, I need to check Confluence before I decide whether to run it again.
         headers = {"Accept": "application/json"}
         if authenticated:
             headers["Authorization"] = self._auth
@@ -96,6 +122,10 @@ class Confluence:
         request = Request(url, data=body, headers=headers, method=method)
 
         def record(status):
+            # What this does: I reduce each diagnostic line to method, host, a redacted path, status,
+            # and authentication type.
+            # Why I chose it: That was enough to see the caller check pass and the group GET fail
+            # without showing the token or sending another request.
             if self._trace is None:
                 return
             # I emit only method, host, and a redacted path; identifiers, query values and credentials stay out of the trace.
@@ -135,6 +165,10 @@ class Confluence:
 
     # I independently check where the client is pointed and which Confluence account the token represents.
     def verify(self):
+        # What this does: I confirm the site’s Cloud ID with an unauthenticated lookup, then ask
+        # Confluence who the token belongs to.
+        # Why I chose it: I need both the right sandbox and the right identity. This still does not
+        # tell me whether that account can administer a space.
         try:
             tenant = self._json(f"https://{self.config.site}/_edge/tenant_info", authenticated=False)
         except SetupError as exc:
@@ -153,11 +187,19 @@ class Confluence:
 
     # I route scoped API requests through the validated Cloud ID rather than using arbitrary hostnames.
     def _api(self, path, payload=None, *, allow_empty=False):
+        # What this does: I attach a known API path to the scoped Confluence gateway and use the JSON
+        # transport.
+        # Why I chose it: That keeps endpoint code focused on the operation and makes the shared
+        # transport behavior apply consistently.
         url = f"https://api.atlassian.com/ex/confluence/{self.config.cloud_id}{path}"
         return self._json(url, payload, allow_empty=True) if allow_empty else self._json(url, payload)
 
     # I use this variant when an endpoint requires an explicit method or attachment payload.
     def _request(self, path, payload=None, *, method=None, raw=None, headers=None):
+        # What this does: I send requests that need an explicit method or a raw attachment payload
+        # through the same gateway.
+        # Why I chose it: I keep upload and versioned PUT handling at this boundary rather than
+        # scattering special HTTP code through the workspaces.
         if not path.startswith("/wiki/"):
             raise SetupError("Unexpected Confluence API path.")
         return self._json(f"https://api.atlassian.com/ex/confluence/{self.config.cloud_id}{path}", payload,
@@ -165,6 +207,11 @@ class Confluence:
 
     # This endpoint reports site access, not account activation or the roles someone can exercise.
     def status(self, emails):
+        # What this does: I turn the endpoint’s returned lists into a status for each requested
+        # email.
+        # Why I chose it: This is a site-access lookup, not evidence someone accepted an invitation.
+        # If the service reports a different address, I stop instead of interpreting it as part of my
+        # roster.
         result = self._api(CHECK, {"emails": list(emails)})
         missing = result.get("emailsWithoutAccess")
         invalid = result.get("invalidEmails")
@@ -178,6 +225,10 @@ class Confluence:
 
     def invite(self, slot):
         # Before an invitation I check the complete roster and authenticated identity.
+        # What this does: I check the roster, caller, and one selected standard account before
+        # offering a single invitation.
+        # Why I chose it: A rerun should leave an existing user alone. An accepted invite is a start,
+        # not proof of an active account or its access level.
         self.config.require_standard_users()
         self.verify()
         if slot not in range(1, 5):

@@ -1,4 +1,9 @@
 """Readback for one explicitly approved synthetic shared desk; never a generic content proxy."""
+
+# I separate getting the control desk from sharing it with the panel. The integration can read
+# the approved published page; the presenter shows only the fields selected for the exercise. If
+# I demonstrate a write, I use a synthetic handoff with a version and then confirm it in a fresh
+# read.
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 import json
@@ -27,6 +32,9 @@ EXCERPTS = (
 # I translate the shared page's storage markup into plain text before extracting anything for Flask.
 class DeskText(HTMLParser):
     def __init__(self):
+        # What this does: I start with an empty collection of text extracted from the shared desk.
+        # Why I chose it: I can discard markup and still identify the expected text without injecting
+        # the remote page into Flask.
         super().__init__()
         # I collect text fragments and track nested elements that I intentionally ignore.
         self.lines = []
@@ -34,6 +42,10 @@ class DeskText(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         # I discard embedded code and frame content; it is not part of the decision evidence.
+        # What this does: I recognize the parts of the storage body that carry readable text or need
+        # to be skipped.
+        # Why I chose it: This keeps content boundaries meaningful when a paragraph contains embedded
+        # markup.
         if tag in {"script", "style", "iframe", "object"}:
             self.skip += 1
         # A visible line break also ends a potential field value.
@@ -41,6 +53,9 @@ class DeskText(HTMLParser):
             self.lines.append("\n")
 
     def handle_endtag(self, tag):
+        # What this does: I close the current block or skipped region as the parser reaches its
+        # ending tag.
+        # Why I chose it: That keeps neighbouring sections from turning into one misleading excerpt.
         if tag in {"script", "style", "iframe", "object"} and self.skip:
             self.skip -= 1
         # I preserve line boundaries so one field cannot accidentally absorb an entire section.
@@ -48,6 +63,9 @@ class DeskText(HTMLParser):
             self.lines.append("\n")
 
     def handle_data(self, data):
+        # What this does: I collect the text the parser is allowed to retain.
+        # Why I chose it: The presenter needs the selected facts, not a copy of the source page’s
+        # rendering.
         if not self.skip:
             # Appending text here does not preserve markup attributes or executable HTML.
             self.lines.append(data)
@@ -55,6 +73,9 @@ class DeskText(HTMLParser):
 
 def extract(text):
     # I require the fictional-exercise marker before treating a page as eligible for a presenter snapshot.
+    # What this does: I look for the expected field labels and return the approved values.
+    # Why I chose it: If the shared page changes shape, I would rather report that the expected
+    # fields weren't found than show arbitrary paragraphs.
     if MARKER not in text:
         raise SetupError("The shared demo marker was not found. No content copied.")
     result = {}
@@ -73,6 +94,10 @@ def extract(text):
 # ── Read boundary: approved destination, live identity, published version ──
 def fetch_desk(client, source_config):
     # I derive the destination from the configured sandbox, not an arbitrary page ID supplied by a browser.
+    # What this does: I verify the caller, GET the approved shared page, and confirm the returned ID,
+    # title, published status, and version before extracting fields.
+    # Why I chose it: For the panel I want a traceable read from one known page. I do not accept a
+    # page ID from a viewer or fetch the private review body for the demonstration.
     url = playbook_link(source_config, client.config.site)
     path = urlsplit(url).path
     if not re.fullmatch(r"/wiki/spaces/OXCOLLAB/pages/[0-9]+", path):
@@ -100,6 +125,11 @@ def fetch_desk(client, source_config):
 
 # ── Write boundary: one synthetic event and a fresh verification read ──────
 def write_inspector_event(client, source_config, event_id, note):
+    # What this does: I add one marker to the current storage body, submit the next version, then
+    # read the result again.
+    # Why I chose it: The event ID gives me something specific to find after a lost response. This
+    # avoids calling an accepted response a confirmed publication or appending the same handoff
+    # twice.
     """Append one synthetic CRM event with the inspector's own credential."""
     # I accept only a synthetic inspection event ID and a short, single-line status note.
     if not re.fullmatch(r"QA-029-[0-9]{2}", event_id):
@@ -136,6 +166,10 @@ def write_inspector_event(client, source_config, event_id, note):
 # ── Presenter cache: local evidence, never a live permission decision ──────
 def refresh(client, source_config, dest=LOCAL):
     # I write only the timestamped, approved fields locally; this branch never changes Confluence.
+    # What this does: I write a dated local receipt containing only the approved fields and the
+    # source version.
+    # Why I chose it: The local page should keep a complete last-known snapshot if capture or
+    # replacement fails, not display half a write.
     url, _, version, _, excerpts = fetch_desk(client, source_config)
     # The timestamp and version let me identify which published revision I am showing.
     data = {"url":url, "captured":datetime.now(timezone.utc).isoformat(timespec="minutes"),
@@ -156,6 +190,9 @@ def refresh(client, source_config, dest=LOCAL):
 
 def snapshot(source_config, site, dest=LOCAL):
     # I reject old snapshots from a different sandbox or page if the configured source changes.
+    # What this does: I show the local receipt only when it matches the configured shared page.
+    # Why I chose it: That keeps a rehearsal from one sandbox from being presented as evidence for
+    # another.
     url = playbook_link(source_config, site)
     if not url or not re.fullmatch(r"/wiki/spaces/OXCOLLAB/pages/[0-9]+", urlsplit(url).path):
         return {}

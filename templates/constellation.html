@@ -1,3 +1,8 @@
+{#
+The first map answers the Oxalis assignment. The second explains why that configuration helps
+a crew. I keep all five people visible and link each one to the same-page comparison so a
+shared outcome doesn't hide individual checks.
+#}
 {# Giovanni Venegas · Design and review notes for this presentation surface. #}
 {# I start with the original Confluence requirements, then use the ferry scenario to show why those rules matter. Both use synthetic business data and links to the live test tenant where configured. #}
 <!doctype html>
@@ -19,6 +24,16 @@
 <div class="run-title"><h2 id="stops">{{ "Requirement walkthrough" if access else "Refit timeline" }}</h2><p>{{ "Sandbox → group → spaces → page access" if access else "Discovery → inspection → sign-off" }}</p></div>
 <ol class="rail rail--{{ graph.view }}" aria-label="All {{ graph.guide|length }} stops">{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><button type="button" data-step="{{ key }}"{% if loop.first %} aria-pressed="true"{% endif %}><b>{{ node.order }}</b><span>{{ node.short }}</span></button></li>{% endfor %}</ol>
 </section>
+{# What: summarize the two parallel work streams and the release condition before the chart.
+   Why: the audience should understand what stays moving and what is on hold before we get into permissions. #}
+{% if not access %}
+<section class="index ferry-context" aria-labelledby="ferry-context-title">
+<h2 id="ferry-context-title">The decision: what can the shipyard release?</h2>
+<p>Bluewater Ferry Lines brought the Cascadia Belle to North Pier Shipyard for a boarding upgrade. The as-found mounting condition did not match the bid drawing. The crew still has unaffected work it can finish.</p>
+<ul><li><strong>Keep working</strong><span>Use the shared desk, QA-029 and SHIFT-04 for coordination.</span></li><li><strong>Decide privately</strong><span>Review revised scope, cost and schedule in CR-017.</span></li><li><strong>Release stays on hold</strong><span>Wait for the owner’s decision and the open QA handoff.</span></li></ul>
+<a href="#ferry-decisions">Jump to the full decision trail ↓</a>
+</section>
+{% endif %}
 {# The chart shows relationships. The selected-stop panel carries the decision, its evidence, and the source links. #}
 <div class="scene">
 <section class="stage" aria-label="{{ 'Rotatable Confluence access map' if access else 'Rotatable ferry-refit story map' }}">
@@ -34,7 +49,17 @@
 <h2 id="heading" aria-live="polite">{{ first.label }}</h2>
 <p class="stop-actor" id="actor">{{ first.actor }}</p><p class="stop-tag" id="artifact">{{ first.artifact }}</p>
 <div class="pager"><button id="prev" type="button" disabled>← Previous stop</button><button id="next" type="button">Next stop →</button></div>
-<div class="presenter-cues"><div><p id="narrative">{{ first.narrative }}</p></div><div><h3>{{ "Access evidence" if access else "Decision and evidence" }}</h3><p id="detail">{{ first.detail }}</p></div></div>
+{# What: render the selected decision and evidence from the same graph data used by the numbered stops.
+   Why: the panel can follow one question at a time without reading the whole case from the chart. #}
+<div class="presenter-cues"><div><h3>{{ "Setup" if access else "Situation" }}</h3><p id="narrative">{{ first.narrative }}</p></div>{% if access %}<div><h3>Access evidence</h3><p id="detail">{{ first.detail }}</p></div>{% endif %}</div>
+{% if not access %}
+<dl class="ferry-decision selected-decision">
+<dt>Decision question</dt><dd id="decision-question">{{ first.decision.question }}</dd>
+<dt>Who owns it</dt><dd id="decision-owner">{{ first.decision.owner }}</dd>
+<dt>Decision or next action</dt><dd id="decision-decision">{{ first.decision.decision }}</dd>
+<dt>What to open live</dt><dd id="decision-show">{{ first.decision.show }}</dd>
+</dl>
+{% endif %}
 <p id="receipt" class="receipt">{{ first.evidence }}</p>
 <h3 class="actions-label">Source pages and code</h3><div id="actions" class="actions">{% for action in first.actions %}<a href="{{ action.url }}"{% if action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ action.label }}</a>{% endfor %}</div>
 </aside>
@@ -43,12 +68,25 @@
 <section class="index map-accounts" aria-labelledby="map-accounts-title">
 <h2 id="map-accounts-title">Five accounts. One Confluence page.</h2>
 <p>CR-017 outcomes from the signed-in rehearsal. Giovanni retained author Edit, so this proves one standard reader plus the author, not one account total.</p>
-<ul>{% for persona, outcome in account_checks %}<li data-role="{{ persona.id }}"><a href="{{ url_for('proof') }}#{{ persona.id }}">{{ persona.name }}</a><span>{{ "Site administrator / author" if persona.id == "giovanni" else "Standard user" }}</span><strong>{{ outcome[0] }}</strong></li>{% endfor %}</ul>
+<ul>{% for persona, outcome in account_checks %}<li data-role="{{ persona.id }}"><a href="{{ url_for('proof') }}#{{ persona.id }}">{{ persona.name }}</a><span>{{ "Site administrator / author" if persona.id == "giovanni" else "Standard user" }}</span><strong>{{ outcome[0] }}</strong>{% if not access %}<p>{{ responsibilities[persona.id] }}</p>{% endif %}</li>{% endfor %}</ul>
 <p><a href="{{ url_for('proof') }}">Run the five-account live proof →</a>{% if access %} · <a href="{{ url_for('constellation_page',view='ferry') }}">Next: Ferry workflow →</a>{% endif %}</p>
 </section>
 <section class="index field-guide" aria-labelledby="guide"><h2 id="guide">Project summary</h2>
 <p>{{ "I give people enough workspace access to do their jobs, then narrow access to the one record that needs it. I prove what each person can see by opening the same page in separate signed-in profiles." if access else "A refit finding doesn’t have to stop the whole job. I keep the crew moving on unaffected work while the owner reviews the changed scope and acceptance stays on hold." }}</p>
+{% if not access %}
+{# What: keep the full route visible as an ordered decision trail with working links.
+   Why: a presenter or reviewer can skim the complete case even with no JavaScript or no canvas. #}
+<section id="ferry-decisions" aria-labelledby="ferry-decisions-title">
+<h2 id="ferry-decisions-title">Full ferry decision trail</h2>
+<ol class="decision-trail">{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li>
+<p class="eyebrow">STOP {{ node.order }}</p><h3>{{ node.label }}</h3>
+<dl class="ferry-decision"><dt>Question</dt><dd>{{ node.decision.question }}</dd><dt>Owner</dt><dd>{{ node.decision.owner }}</dd><dt>Decision or next action</dt><dd>{{ node.decision.decision }}</dd><dt>Live evidence</dt><dd>{{ node.decision.show }}</dd></dl>
+<div class="actions">{% for action in node.actions if action.external or action.url in ["/proof","/presentation"] %}<a href="{{ action.url }}"{% if action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ action.label }}</a>{% endfor %}<button type="button" data-jump-stop="{{ key }}">Show on the map ↑</button></div>
+</li>{% endfor %}</ol>
+</section>
+{% else %}
 <details><summary>Full walkthrough</summary><ol>{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><strong>{{ node.label }} · {{ node.actor }}</strong><p>{{ node.narrative }}</p><p>{{ node.detail }}</p>{% for action in node.actions %}<a href="{{ action.url }}"{% if action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ action.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ol></details>
+{% endif %}
 </section>
 <footer>Fictional case inspired by Oxalis’s public shipyard work. The map guides the presentation; the signed-in Confluence sessions prove the access result.</footer>
 {# Flask serializes an approved model with tojson. JavaScript renders that supplied data and never reads browser credentials. #}

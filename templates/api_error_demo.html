@@ -1,3 +1,8 @@
+{#
+My panel example uses a fake HTTP response rather than triggering a live error. I can show
+which diagnostic I give the operator and why I check live state before a retry, without
+exposing a credential or changing the tenant.
+#}
 {# Giovanni Venegas · I use a local regression test to demonstrate failures without provoking errors on the live sandbox. #}
 {% from 'source_editor.html' import source_link %}
 <section id="api-error-handling" class="api-error-demo" aria-labelledby="api-error-heading">

@@ -3,6 +3,11 @@
 I use real source fragments as start and end anchors rather than saving fixed
 line numbers. This lets me edit comments without detaching the highlighted
 ranges or the GitHub source links from the code they explain."""
+
+# I pair an implementation decision with the exact lines that support it. The presenter note is
+# my short answer to “why did you do it that way?”; the highlighted lines are where I ask a
+# reviewer to verify my answer. I avoid fixed line numbers so these notes still land on the right
+# code after edits.
 # Each tuple holds the visual cue number, heading, explanation, first match, and optional last match.
 # When an anchor spans lines, I keep the statements consecutive so the highlight is unambiguous.
 CUES = {

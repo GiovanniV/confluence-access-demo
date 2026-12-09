@@ -1,3 +1,6 @@
+// GitHub is the primary source action. Copy is there when I want to stay local or need to share
+// the filename and line. If the browser blocks clipboard access, I reveal the same text for
+// manual copying instead of claiming success.
 // Giovanni Venegas · Design and implementation review notes.
 'use strict';
 // I give the presenter a simple copy button for the project-relative file and line. This script never launches an editor or runs a shell.

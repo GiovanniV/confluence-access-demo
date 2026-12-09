@@ -3,6 +3,10 @@
 I verify both maps from the same presentation data without contacting Confluence. Valid local links appear only when configured.
 """
 
+# I use the rendered route and its actual graph data so a copy or ordering change cannot quietly
+# turn the ferry story into step one. I also check that the live links are optional and that the
+# five account outcomes remain easy to reach on either map.
+
 import json
 import re
 from unittest import TestCase
@@ -71,7 +75,7 @@ class ConstellationTests(TestCase):
                 self.assertNotIn("What I say", html)
                 self.assertIn('id="narrative"', html)
                 self.assertNotIn("What I show", html)
-                self.assertIn('id="detail"', html)
+                self.assertIn('id="detail"' if view == "access" else 'id="decision-show"', html)
                 self.assertIn("Next stop", html)
                 graph = constellation.model({}, {}, view)
                 for node in graph["nodes"].values():
@@ -97,3 +101,21 @@ class ConstellationTests(TestCase):
                     check = page.text.split(f'<li data-role="{role}">', 1)[1].split("</li>", 1)[0]
                     self.assertIn(f'href="/proof#{role}"', check)
                     self.assertIn(f"<strong>{outcome}</strong>", check)
+
+    def test_ferry_decision_trail_maps_all_work_and_keeps_pending_checks_honest(self):
+        with app.test_client() as client:
+            page = client.get("/constellation?view=ferry").text
+            requirements = client.get("/constellation").text
+        self.assertNotIn('id="ferry-decisions"', requirements)
+        self.assertIn('id="ferry-decisions"', page)
+        self.assertIn('id="decision-owner"', page)
+        graph = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', page).group(1))
+        for key in graph["guide"]:
+            decision = graph["nodes"][key]["decision"]
+            self.assertEqual(set(decision), {"question", "owner", "decision", "show"})
+            self.assertTrue(all(decision.values()))
+            self.assertIn(f'data-jump-stop="{key}"', page)
+        for role, responsibility in constellation.FERRY_RESPONSIBILITIES.items():
+            card = page.split(f'<li data-role="{role}">', 1)[1].split("</li>", 1)[0]
+            self.assertIn(responsibility, card)
+        self.assertIn("still needs its own live check", graph["nodes"]["acceptance"]["decision"]["show"])

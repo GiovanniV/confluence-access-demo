@@ -1,3 +1,6 @@
+# I put the code and synthetic examples in Git, not the identities and receipts used in my
+# rehearsal. Ignore entries help keep those files out of ordinary adds, but they aren't a secret
+# scanner and don't remove a file that is already tracked.
 .env
 .env.*
 !.env.example

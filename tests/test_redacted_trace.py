@@ -3,6 +3,10 @@
 I test the exact boundary between a useful HTTP trace and leaked credentials or request values.
 """
 
+# I can run these on screen without signing in or causing an incident in the tenant. A fake
+# upstream failure lets me show the same handling used by the real client and confirm that
+# secrets, raw upstream text, and automatic retries stay out.
+
 import unittest
 from unittest.mock import MagicMock, Mock
 from urllib.error import HTTPError

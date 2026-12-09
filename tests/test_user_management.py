@@ -3,6 +3,10 @@
 I test invitation safeguards before any change to the test roster. All identities and HTTP responses in these fixtures are synthetic.
 """
 
+# I want a reviewer to distinguish an invitation from an activated account. I use fake identities
+# to test the preflight and prove that a mismatched tenant or caller stops before an invitation
+# goes out.
+
 """Tests use synthetic identities and never call Atlassian. Initial scaffold generated with ChatGPT."""
 import unittest
 from unittest.mock import Mock, patch

@@ -3,6 +3,10 @@
 I verify that the comparison page only uses the configured review URL and never manufactures a successful live access result.
 """
 
+# I treat each person as a distinct check even though three people get the same denial. The test
+# asserts five visible cards and one canonical review URL. It intentionally does not try to grant
+# access or invent a live verification when the sandbox isn't configured.
+
 from unittest import TestCase
 from unittest.mock import patch
 

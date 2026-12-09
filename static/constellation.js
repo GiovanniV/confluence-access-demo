@@ -1,3 +1,6 @@
+// I draw the route and move the selected stop without asking Atlassian for anything. Buttons and
+// deep links update the same selection as the canvas so I can jump to a step during a question,
+// then return to the walkthrough.
 // Giovanni Venegas · Design and implementation review notes.
 (() => {
   // Flask sends only presentation data and approved links. I never use this model to decide a user's Confluence permissions.
@@ -32,7 +35,15 @@
     const node=nodes[selected], index=guide.indexOf(selected);
     $('#step').textContent='STOP '+node.order+' / '+String(guide.length).padStart(2,'0');
     $('#route-progress').value=index+1;
-    for(const field of ['actor','artifact','narrative','detail'])$('#'+field).textContent=node[field];
+    for(const field of ['actor','artifact','narrative','detail']){
+      const element=$('#'+field);
+      if(element)element.textContent=node[field];
+    }
+    // What: populate the decision questions and ownership from the selected ferry stop.
+    // Why: beacons, Next, and the written decision trail must always tell the same story.
+    if(node.decision){
+      for(const [field,value] of Object.entries(node.decision))$('#decision-'+field).textContent=value;
+    }
     $('#heading').textContent=node.label;
     // I set text as textContent rather than treating the contents as HTML. The URLs come from the server-built model.
     const box=$('#receipt'), actions=$('#actions');actions.replaceChildren();
@@ -120,6 +131,16 @@
   }
   // The keyboard-friendly route list and the canvas buttons use the same selection function.
   for(const b of document.querySelectorAll('[data-step]'))b.addEventListener('click',()=>pick(b.dataset.step));
+  // I jump back to the inspector from the long-form trail and move keyboard focus with the view.
+  for(const jump of document.querySelectorAll('[data-jump-stop]')){
+    jump.addEventListener('click',()=>{
+      pick(jump.dataset.jumpStop);
+      const heading=$('#heading');
+      heading.tabIndex=-1;
+      heading.focus();
+      heading.scrollIntoView({block:'nearest'});
+    });
+  }
   $('#prev').onclick=()=>pick(guide[guide.indexOf(selected)-1]);
   $('#next').onclick=()=>pick(guide[guide.indexOf(selected)+1]);
   $('#left').onclick=()=>{yaw=Math.max(-.85,yaw-.22);draw();};

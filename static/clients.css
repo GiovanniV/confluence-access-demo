@@ -1,3 +1,8 @@
+/*
+ * I use a shared layout for the optional industry examples so the reviewer can compare the
+ * workflow, not relearn the navigation. A styled status is explanatory copy; it never changes
+ * the permission enforced by Confluence.
+ */
 /* Giovanni Venegas · Design notes. I use the same typography, navigation and evidence cards for the optional client examples. These visual states do not confer access. */
 .ox-clients {
   margin:0;

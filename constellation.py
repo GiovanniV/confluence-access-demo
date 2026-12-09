@@ -4,6 +4,10 @@ I separate the work sequence from the permissions structure. Both maps use
 the same fictional evidence and validated live destinations, but neither map
 assigns a role or tests access."""
 
+# I use the map to answer two questions in order: did the exercise cover its required pieces, and
+# what does that setup buy a real team? Both maps reuse the same sandbox links and source
+# excerpts. Moving a beacon on screen does not move a permission in Confluence.
+
 # order, title, visual category, 3D position, presenter cue, evidence boundary, local links
 # I place these stops along the handoff from the first inspection finding through acceptance and proof.
 NODES = {
@@ -148,6 +152,57 @@ PRESENTER = {
         'I separated acceptance from the crew’s editable work. The owner’s open decision keeps the release on hold.',
         'The intended result for Casey is read without Edit. That remains a separate signed-in check, not an assumption based on a visible link.', '/constellation?view=ferry#acceptance'),
 }
+# What this does: pair every ferry stop with a question, owner, decision, and proof.
+# Why I chose it: permissions are easier to explain after the panel knows what decision
+# is being made and what record should show it. Do not turn a pending decision into a fact.
+FERRY_DECISIONS = {
+    "inspection": {
+        "question": "Does the as-found mounting condition match the bid drawing?",
+        "owner": "Casey · Inspector",
+        "decision": "Record the discrepancy as QA-029. Hold the affected boarding work; keep unaffected work moving.",
+        "show": "Open QA-029 in Confluence. Point to the two checks that passed and the unresolved handoff.",
+    },
+    "desk": {
+        "question": "Who moves the scope change forward without exposing the commercial details?",
+        "owner": "Avery · Workspace lead",
+        "decision": "Route the issue to the owner and keep the hold boundary and next action on the shared control desk. Leave pricing in CR-017.",
+        "show": "Open the shared control desk. Identify who owns the handoff, what is on hold, and what the crew can still do.",
+    },
+    "evidence": {
+        "question": "What does the next shift need to know before starting work?",
+        "owner": "Riley · Shift author, using Casey’s evidence",
+        "decision": "Use SHIFT-04 to communicate what can proceed and what must wait. Reference the inspection without copying the proposal.",
+        "show": "Open SHIFT-04 as Riley and show Edit. That is collaboration on the shared record, not access to the restricted review.",
+    },
+    "review": {
+        "question": "Should the owner approve the revised scope or defer the changed work?",
+        "owner": "Business owner decides · Morgan reviews",
+        "decision": "Keep the decision pending. Morgan reads the proposal and decision diagram; Giovanni retains author Edit. The crew does not need the estimate to continue other work.",
+        "show": "Open CR-017 as Morgan. Point to the embedded diagram, the $18,400 estimate and one additional shift, and the absence of Edit.",
+    },
+    "acceptance": {
+        "question": "Is there enough evidence to release the changed scope?",
+        "owner": "Avery routes the owner’s disposition · Giovanni stewards the register",
+        "decision": "Keep acceptance on hold until the owner records a decision and the outstanding QA handoff is resolved. A passed check on its own does not authorize release.",
+        "show": "Open the acceptance register and show the hold. Casey’s ability to read it without Edit still needs its own live check.",
+    },
+    "proof": {
+        "question": "Does Confluence enforce different outcomes on the exact same review?",
+        "owner": "Giovanni, Morgan, Riley, Avery, and Casey · Five signed-in accounts",
+        "decision": "Show author Edit, named read-only access, and each denial against the same CR-017 URL. Reopen SHIFT-04 as Riley to show the denial is specific to the review.",
+        "show": "Run the five-account Live Proof, then show Riley’s shared brief as a control. The map does not authenticate anyone or perform the test.",
+    },
+}
+
+# The role summaries describe the work each person does, independent of their CR-017 result.
+FERRY_RESPONSIBILITIES = {
+    "giovanni": "Keeps the restricted review and acceptance register under the intended controls; demonstrates retained author Edit.",
+    "morgan": "Reviews the proposed scope, cost, and decision diagram without changing the commercial record.",
+    "riley": "Turns the shared handoff into shift instructions and updates SHIFT-04 without seeing the commercial proposal.",
+    "avery": "Routes the owner’s decision and keeps the changed work on hold while other work can continue.",
+    "casey": "Records the QA checks and the unresolved handoff without gaining access to the commercial proposal.",
+}
+
 # I reuse the same annotated source catalog for both maps so each narrative stop opens the relevant implementation.
 CODE_BY_STOP = {
     "inspection": "read", "desk": "flask", "evidence": "write", "review": "page",
@@ -157,6 +212,11 @@ CODE_BY_STOP = {
 
 
 def model(navigation, repo, view="access", *, source_ref=None):
+    # What this does: I choose the requested map and assemble its stops, edges, source locations, and
+    # approved evidence links.
+    # Why I chose it: I can tell the assignment first and then the ferry story without creating a
+    # second access policy. A missing link stays missing, rather than getting invented for the
+    # screen.
     """Return one presenter map; live destinations come from validated local configuration."""
     # I open the Confluence requirements first unless the ferry extension is explicitly requested.
     is_access = view != "ferry"
@@ -193,6 +253,7 @@ def model(navigation, repo, view="access", *, source_ref=None):
             "short": short, "actor": actor, "artifact": artifact, "narrative": narrative, "detail": detail,
             "order": order, "label": label, "layer": layer, "point": point,
             "explanation": explanation, "evidence": evidence, "actions": actions,
+            "decision": None if is_access else FERRY_DECISIONS[key],
         }
     # I return the insertion order as the guided route, with coordinates and actions available for exploration.
     return {"nodes": items, "edges": edges, "guide": tuple(definitions), "view": "access" if is_access else "ferry"}

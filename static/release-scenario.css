@@ -1,3 +1,8 @@
+/*
+ * I give the handoff, snapshot, and permission comparison separate sections. On screen that
+ * makes it clear when I am describing what should happen, showing a recorded read, or opening
+ * the live source.
+ */
 /* Giovanni Venegas · Design notes. I present the handoff, shared evidence, and access comparisons in separate panels so the story and its proof do not get confused. */
 .ox-release .shell-hero h1 {
   max-width:17ch;

@@ -3,6 +3,10 @@
 I verify that every note highlights real source, and that caller identity is never presented as proof of administrator authority.
 """
 
+# These tests protect the part I use on screen: clicking a note should point me to code that
+# really implements it. A correct paragraph beside the wrong line would make it hard for a
+# reviewer to verify my explanation.
+
 from unittest import TestCase
 
 from app import app

@@ -3,6 +3,10 @@
 I test group reconciliation against a fake API so membership, no-op retries, and refusal to touch unauthorized accounts can be checked safely.
 """
 
+# My main group test is what happens on a second run: the existing group should not be recreated
+# and existing members should not be re-added. I also test the failure paths so I can explain
+# what would stop the command before a change.
+
 import unittest
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit

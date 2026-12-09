@@ -3,6 +3,10 @@
 I test the simulated policy views separately from real Confluence access. A denied persona should not receive the synthetic brief through the page.
 """
 
+# The simulation should tell the same story even with no local tenant settings. I test the policy
+# examples and fallback paths, especially that the denied view doesn't contain the restricted
+# brief.
+
 import unittest
 from app import app
 from release_scenario import ARTIFACTS, ROLES, playbook_link, present

@@ -3,6 +3,10 @@
 I make sure the five workspaces keep their distinct roles while using one identical review link for the comparison.
 """
 
+# I open the five role views as Flask pages and compare their presentation. They should have
+# different work and the same review destination; these assertions do not stand in for five
+# authenticated Confluence sessions.
+
 from unittest import TestCase
 from unittest.mock import patch
 from app import app

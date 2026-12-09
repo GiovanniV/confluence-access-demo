@@ -1,3 +1,8 @@
+/*
+ * I keep the presentation palette and typography in one place so changes do not require
+ * touching access rules or REST code. The theme identifies the candidate exercise, while the
+ * source and live evidence stay in separate, readable sections.
+ */
 /* Giovanni Venegas · Design notes. I centralize colors, type, focus treatments and surface styling. The candidate presentation theme has no effect on Confluence behavior. */
 /* Presentation theme only. No change to Confluence behavior or evidence. */
 /* These scoped tokens maintain the visual language without altering permission state. */

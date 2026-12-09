@@ -3,6 +3,10 @@
 I test what the technical console publishes, especially that unverified resources and arbitrary source paths stay hidden.
 """
 
+# I test the difference between a missing result, a confirmed link, and a live command error. A
+# dashboard that guesses a URL or promotes an unverified resource could send the panel to the
+# wrong place and make the exercise look more complete than it is.
+
 """Control panel links, publication receipts, and source-route constraints."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

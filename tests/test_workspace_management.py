@@ -3,6 +3,10 @@
 I exercise both permission models and staged publication against fake API data, including cases where I must stop instead of widening access.
 """
 
+# I test the operations in the order that matters to a customer: confirm the sandbox, check
+# grants, stage the page with a verified audience, then publish. Local success means the
+# implementation followed the expected sequence; it isn't a signed-in permission result.
+
 import tempfile
 import unittest
 from pathlib import Path

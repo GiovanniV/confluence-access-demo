@@ -3,6 +3,11 @@
 I keep the fictional story and the account-specific work queues together. A
 work queue tells me what to present; the actual Confluence session still
 decides whether the reader can open or edit the selected artifact."""
+
+# I treat the five work queues as the narrative around the same tenant, not as five different
+# security models. Each person needs a different piece of work to do. The commercial review URL
+# stays the same so the panel can isolate what actually changes: the account signed into
+# Confluence.
 import re
 from release_scenario import playbook_link
 
@@ -39,6 +44,9 @@ ROLES = (
 
 # I only render an approved path under the configured tenant. An absent or mismatched path produces no live link.
 def story_links(config, site):
+    # What this does: I map each artifact to its approved Confluence space and configured path.
+    # Why I chose it: A useful hyperlink goes to the right record, not just any page on the right
+    # tenant. The restricted register should not silently resolve inside the collaborative space.
     links = {}
     for name, (key, space, _) in SOURCES.items():
         path = config.get(key)
@@ -53,11 +61,18 @@ def story_links(config, site):
 # Local login addresses are optional aids for choosing the right Chrome profile.
 # I do not treat an address displayed here as authentication or read it from the URL.
 def role_cards(config):
+    # What this does: I prepare the five role labels, work hints, and optional local sign-in labels.
+    # Why I chose it: Selecting a role only chooses what view I present. A separate browser session
+    # is still needed to test a real account.
     identities = config.get("presenter_login_emails", {})
     if not isinstance(identities, dict):
         identities = {}
     # I omit malformed addresses rather than showing arbitrary data from an invalid config.
     def email(role):
+        # What this does: I display a private sign-in label only if the configured value looks like
+        # an email address.
+        # Why I chose it: This is a convenience for selecting a profile, not data used to
+        # authenticate or assign a permission.
         value = identities.get(role, "")
         return value if isinstance(value,str) and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",value) else ""
     return [dict(id=key, name=name, role=role, verdict=verdict, cue=cue, primary=first,

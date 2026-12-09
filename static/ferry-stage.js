@@ -1,3 +1,6 @@
+// I copy the exact page link because testing two look-alike URLs would prove the wrong thing.
+// The browser profile remains the responsibility of the signed-in user; this helper only copies
+// text and changes what labels are visible.
 // Giovanni Venegas · Design and implementation review notes.
 'use strict';
 // I report copy success in an accessible status line. No command runs when a presenter copies a URL.

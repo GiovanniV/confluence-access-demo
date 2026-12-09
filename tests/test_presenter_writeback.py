@@ -3,6 +3,10 @@
 I test the inspector's versioned write and readback from a fake client. These tests do not represent a live sandbox write.
 """
 
+# I don't rely on a mock saying PUT succeeded. The tests model a returned version and a separate
+# readback, plus cases that must stop before writing. That is the distinction I want a reviewer
+# to see in the command implementation.
+
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock

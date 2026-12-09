@@ -3,6 +3,10 @@
 I verify that the ferry links remain inside the configured sandbox and expected space, and that real login labels stay off the general homepage.
 """
 
+# The work queues are useful only if they connect to the right space and keep local identities
+# local. These tests show what happens to a mismatched destination and where the optional account
+# labels can appear.
+
 from unittest import TestCase
 from unittest.mock import patch
 

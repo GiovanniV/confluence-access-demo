@@ -1,3 +1,8 @@
+/*
+ * I keep the requirements, business story, and code in the same visual order so I don't have to
+ * hunt for them during a screen share. Edit, read, and denied states use words as well as
+ * color; the styling is not an access check.
+ */
 /* Giovanni Venegas · Design notes. I keep the requirements, business workflow, and code visible in the same layout while styling each permission outcome as a readable label. */
 .ferry {
   margin:0;

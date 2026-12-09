@@ -3,6 +3,10 @@
 I exercise the real Flask response to verify home navigation, terminal anchors, and published source links without exposing local configuration.
 """
 
+# During a live demo I need to reach the same explanation from the home page, presentation, and
+# technical setup. I check real Flask responses and links so an updated layout cannot hide the
+# source or lead to a private file.
+
 from unittest import TestCase
 from unittest.mock import patch
 from app import app

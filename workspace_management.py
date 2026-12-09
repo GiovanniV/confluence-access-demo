@@ -1,4 +1,9 @@
 """Oxalis §2.3–2.4: space access and a single-reader synthetic page."""
+
+# I explain three decisions separately: who can enter each space, what roles they have there, and
+# who can see a specific page. I don't treat a successful create response as evidence that the
+# audience is right; I inspect the grants and, for the commercial brief, verify the reader list
+# before publishing the content.
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
@@ -34,6 +39,9 @@ ROLE = "Oxalis Read Only"
 
 def rows(client, path, **params):
     # I read all pages of a collection before making a decision about existing permissions.
+    # What this does: I collect result rows across the available pages of an API response.
+    # Why I chose it: A single page of matches is not enough to decide that a space or permission is
+    # missing.
     cursor = None
     seen = set()
     for _ in range(100):
@@ -56,6 +64,9 @@ def rows(client, path, **params):
 
 def number(value):
     # Before placing an ID in a resource path, I reject non-numeric, zero and non-ASCII values.
+    # What this does: I check that a workspace identifier has the form this client expects.
+    # Why I chose it: I validate identifiers before putting them into a request path, not after
+    # sending the request.
     v = str(value)
     if not v.isascii() or not v.isdecimal() or int(v) < 1:
         raise SetupError("Confluence did not return a valid resource ID.")
@@ -64,6 +75,8 @@ def number(value):
 
 def unique(results, purpose):
     # I require exactly one result for named roles and spaces. Picking the first could change the wrong target.
+    # What this does: I accept one unambiguous lookup result or report that there is a problem.
+    # Why I chose it: Picking the first duplicate could apply the right policy to the wrong object.
     result = list(results)
     if len(result) != 1 or not result[0].get("id"):
         raise SetupError(f"Could not identify exactly one {purpose}. No guessed assignment.")
@@ -72,6 +85,10 @@ def unique(results, purpose):
 
 def lookup_space(client, key):
     # I identify an existing demo space by key, display name and a marker I control.
+    # What this does: I find the intended workspace by its exercise key and validate the returned
+    # match.
+    # Why I chose it: I use a stable key instead of assuming the title is unique or that a new
+    # workspace must be created on every run.
     options = list(rows(client, f"{V2}/spaces", keys=key, **{"description-format":"plain"}))
     if not options:
         return None
@@ -88,6 +105,10 @@ def lookup_space(client, key):
 
 def read_only_role(client, viewer, roles, apply):
     # I derive the narrow read-only role from the tenant's permission catalog. The built-in Viewer can be broader.
+    # What this does: I identify an appropriate read-only role before assigning it in the restricted
+    # space.
+    # Why I chose it: A role that can comment or change content isn't the role I'm demonstrating,
+    # even if its name sounds close enough.
     view_set = set(viewer.get("spacePermissions") or [])
     catalog = {p["id"]: p for p in rows(client, f"{V2}/space-permissions") if p.get("id")}
     view_labels = {"view", "view space", "view content", "view space and its content", "view space and content", "read"}
@@ -122,6 +143,10 @@ def read_only_role(client, viewer, roles, apply):
 
 # I validate the sandbox and roster before selecting the permission model. Both branches must enforce the same exercise matrix.
 def configure_spaces(client, roster, *, apply=False):
+    # What this does: I check the tenant’s permission model, look up both spaces, and inspect or
+    # apply the intended assignments.
+    # Why I chose it: A space should start private rather than rely on a broad default. I stop when I
+    # can't establish which permission model is active instead of guessing.
     admin = client.config.admin_account_id
     if set(roster) != set(SLOTS) or len(set(roster.values())) != 4 or admin in roster.values():
         raise SetupError("An administrator and four distinct standard accounts are required.")
@@ -184,6 +209,10 @@ def configure_spaces(client, roster, *, apply=False):
 
 def role_assignments(client, space_id, want, admin, apply):
     # I compare the direct assignment matrix. Unexpected users, groups, app grants, or differing roles need manual review.
+    # What this does: I compare modern space-role assignments with the expected accounts and add only
+    # missing, approved grants on apply.
+    # Why I chose it: I read them back because an API write response alone doesn't prove the whole
+    # matrix matches.
     path = f"{V2}/spaces/{space_id}/role-assignments"
     def inspect():
         found = {}
@@ -210,6 +239,9 @@ def role_assignments(client, space_id, want, admin, apply):
 
 # Older tenants express permissions as operation/target pairs rather than space role IDs.
 def legacy_assignments(client, key, space_id, want, admin, apply):
+    # What this does: I perform the corresponding permission comparison for the legacy model.
+    # Why I chose it: I keep the same expected outcome across API versions rather than treating a
+    # different endpoint as a different access policy.
     def inspect():
         found = {i:set() for i in (admin,*want)}
         for row in rows(client, f"{V2}/spaces/{space_id}/permissions"):
@@ -238,10 +270,16 @@ def legacy_assignments(client, key, space_id, want, admin, apply):
 def diagram():
     # I generate a small synthetic PNG locally so the embedded asset does not depend on a remote image or real customer material.
     # Self-contained visual: observation → owner decision → acceptance evidence.
+    # What this does: I generate the synthetic decision-path PNG embedded in the commercial review.
+    # Why I chose it: The assignment asks for an image, and this one explains the decision without
+    # publishing a genuine customer artifact.
     w, h = 600, 184
     rgba = bytearray(bytes([19,31,49]) * w * h)
     # Each rectangle draws the same RGB run across its rows; the canvas contains no external content.
     def rect(x,y,width,height,color):
+        # What this does: I paint one rectangular part of the drawing into the pixel data.
+        # Why I chose it: Small drawing operations keep the illustration reproducible without adding
+        # an imaging dependency to the demo.
         rgb = bytes(color) * width
         for dy in range(y,y+height):
             begin = (dy*w+x)*3
@@ -259,6 +297,9 @@ def diagram():
             rect(x+21+27*n,98,25,12,color)
     # A PNG chunk consists of a length, type, data and CRC; the scanlines use filter type zero.
     def chunk(kind,data):
+        # What this does: I build a PNG chunk with its length, type, data, and checksum.
+        # Why I chose it: That gives me a self-contained attachment the panel can open even when no
+        # source artwork is present.
         return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xFFFFFFFF)
     raw = b"".join(b"\0"+rgba[y*w*3:(y+1)*w*3] for y in range(h))
     return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
@@ -266,6 +307,9 @@ def diagram():
 
 # I require one readable restriction object, complete user/group lists, exact account IDs, and no group grants.
 def exact_readers(response, allowed):
+    # What this does: I compare the returned reader information with the intended audience.
+    # Why I chose it: I don't treat a vaguely successful page update as evidence that only the
+    # expected people are on the restriction.
     items = response.get("results")
     if not isinstance(items, list) or len([r for r in items if r.get("operation") == "read"]) != 1:
         return False
@@ -281,12 +325,19 @@ def exact_readers(response, allowed):
 
 # This is a read restriction payload. Page editing and administrator recovery are separate controls.
 def read_policy(accounts):
+    # What this does: I turn the intended account IDs into the read-restriction request body.
+    # Why I chose it: The IDs, not names or the roster display, are what the API uses to bind the
+    # page restriction.
     return {"results":[{"operation":"read","restrictions":{
         "user":{"results":[{"accountId":account} for account in accounts]},"group":{"results":[]}}}]}
 
 
 def create_page(client, space_id, viewer, *, ledger=PAGE_LEDGER):
     # I keep the creation identity separate from the intended standard reader and guard against a duplicate publication.
+    # What this does: I stage a new page, check the staging audience, attach and embed the diagram,
+    # publish a new version, then verify the final reader list.
+    # Why I chose it: I postpone adding the actual content until the staging audience is verified. If
+    # the request is interrupted, I inspect the page and local record before creating another copy.
     author = client.config.admin_account_id
     if not viewer or viewer == author:
         raise SetupError("Choose a standard reader distinct from the provisioning administrator.")

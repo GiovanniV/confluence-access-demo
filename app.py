@@ -3,6 +3,11 @@
 I use Flask for the walkthrough and command entry points. Confluence owns
 authentication and permissions; changing the selected persona never changes a
 user's Confluence session. The original scaffold was generated with ChatGPT."""
+
+# I start at the Flask route or CLI command, then follow the work into the appropriate client
+# module. A page load can show a plan or open a link. Only a deliberate command (with the
+# safeguards shown next to it) can change Atlassian. That is why I can step through the web demo
+# without altering the audience’s evidence.
 import os
 from dataclasses import replace
 
@@ -72,6 +77,10 @@ SUPPORTING_SOURCE = (
 
 # I register routes and CLI commands together so the browser walkthrough and the sandbox tooling can be tested independently.
 def create_app():
+    # What this does: I register the presenter views and explicit terminal commands on the same Flask
+    # app.
+    # Why I chose it: That keeps the links and walkthrough together while separating a browser GET
+    # from anything that might write to the sandbox.
     app = Flask(__name__)
 
     # ── Presenter routes: page navigation without tenant credentials ──────────
@@ -79,6 +88,9 @@ def create_app():
     # The optional brand image is not required for a fresh checkout.
     @app.context_processor
     def optional_local_brand():
+        # What this does: I determine whether the local brand mark is available to the presenter.
+        # Why I chose it: The public checkout still runs without the local artwork. Branding should
+        # never be a dependency of the exercise.
         return {
             "has_local_logo": (demo_console.ROOT / "static" / "oxalis-logo.svg").is_file(),
             "source_ref": demo_console.source_ref,
@@ -87,6 +99,10 @@ def create_app():
     # I resolve live page links from local configuration and the validated tenant, not from URL parameters.
     # The browser only receives the selected destinations and retains its own Confluence identity.
     def story_context():
+        # What this does: I pair local settings with the validated Confluence destinations for the
+        # ferry case.
+        # Why I chose it: Callers reuse the same approved links rather than guessing a page address
+        # from a title or accepting one from a visitor.
         local = demo_console.read_json(demo_console.ROOT / "config.local.json")
         site = demo_console.tenant()[0]
         return local, ferry_demo.story_links(local, site)
@@ -94,6 +110,10 @@ def create_app():
     # The homepage is my run of show: original requirements first, then the shipyard case and matching source.
     @app.get("/")
     def index():
+        # What this does: I render the exercise first, the ferry case second, and the selected source
+        # excerpt third.
+        # Why I chose it: A panel can score the requested work before seeing the extension. The
+        # source selector uses known topics so it cannot become an arbitrary file reader.
         _, live = story_context()
         selected = request.args.get("code", "read")
         # I fall back to the shared readback instead of accepting arbitrary source-selection values.
@@ -109,6 +129,9 @@ def create_app():
     # I prevent the browser from storing the response because it can contain local account addresses.
     @app.get("/accounts")
     def accounts():
+        # What this does: I render the five test personas and their configured local sign-in labels.
+        # Why I chose it: These details help me choose the right browser profile. They do not sign
+        # anyone in, and I keep this view out of the browser cache.
         local, live = story_context()
         # I build the roster from locally configured accounts and leave the GitHub
         # source independent of whichever sandbox identities are in use.
@@ -121,6 +144,9 @@ def create_app():
     @app.get("/accounts/<role>")
     def role_workspace(role):
         # I reject an unknown persona instead of manufacturing a workspace or inferring access.
+        # What this does: I render one person’s work queue and the common CR-017 proof link.
+        # Why I chose it: The points of comparison are what that person can do in Confluence and what
+        # they cannot see. Choosing a role here is not an authentication step.
         if role not in ferry_demo.WORKSPACES:
             abort(404)
         local, live = story_context()
@@ -151,6 +177,9 @@ def create_app():
     def technical_console():
         # I resolve the source filename alongside its annotated example so I can move
         # from a setup claim to the code that implements it during the walkthrough.
+        # What this does: I assemble the command sequence, source index, and verification receipts.
+        # Why I chose it: I want the audience to see exactly what each command would prove before I
+        # run one. Loading the page itself is not a live API check.
         source_sections = [(step, name, purpose, demo_console.SOURCE[step][0])
                            for step, name, purpose in TECHNICAL_SOURCE]
         return render_template(
@@ -164,6 +193,10 @@ def create_app():
     # The private review remains an outbound link that Confluence evaluates for the signed-in browser.
     @app.get("/presentation")
     def presenter():
+        # What this does: I show the safe shared snapshot and separate links to the original
+        # Confluence pages.
+        # Why I chose it: I can explain where the excerpt came from without pulling private review
+        # content into Flask or passing an old capture off as a fresh read.
         local = demo_console.read_json(demo_console.ROOT / "config.local.json")
         site = demo_console.tenant()[0]
         # The desk, inspection, and shift links go to Confluence; the evidence
@@ -185,6 +218,10 @@ def create_app():
     @click.option("--note", required=True, help="Single synthetic update. Never use client data.")
     @click.option("--confirm-site", default="", help="Exact sandbox hostname; omit for an offline preview.")
     def inspector_handoff(event_id, note, confirm_site):
+        # What this does: I preview one inspection event unless a live run is deliberately confirmed
+        # for the configured sandbox.
+        # Why I chose it: The inspector should demonstrate their own access, so the live path uses
+        # Casey's identity rather than falling back to the administrator.
         """Version and verify an update to the shared desk as Casey, never as admin."""
         try:
             # No hostname means rehearsal: no token, account lookup, or network call.
@@ -211,6 +248,10 @@ def create_app():
     # I fetch only approved shared excerpts. Refreshing the slide afterward reads the local snapshot, not a new API response.
     @app.cli.command("presenter-refresh")
     def presenter_refresh():
+        # What this does: I verify the configured caller and refresh the local copy of the approved
+        # shared desk.
+        # Why I chose it: This is the live GET I can show in the terminal without changing the
+        # tenant.
         """Read and cache three safe excerpts from the approved shared demo page."""
         try:
             config = Config.load()
@@ -227,6 +268,10 @@ def create_app():
     @app.get("/release-scenario")
     @app.get("/release-scenario/<artifact>")
     def release_walkthrough(artifact="ticket"):
+        # What this does: I open a selected part of the fictional refit walkthrough in its local
+        # presentation view.
+        # Why I chose it: This is a safe place to explain workflow and intended access before I show
+        # what the real browser session can do.
         role = request.args.get("as", "riley")
         if artifact not in release_scenario.ARTIFACTS or role not in release_scenario.ROLES:
             abort(404)
@@ -242,6 +287,9 @@ def create_app():
     @app.get("/clients")
     @app.get("/clients/<slug>")
     def client_simulation(slug="insurance"):
+        # What this does: I choose an optional industry example and its presentation context.
+        # Why I chose it: I keep these examples outside the required ferry walkthrough so they
+        # demonstrate transferability without implying a live client or tenant.
         scenarios = {
             "insurance": ("Harbor Mutual", "Fictional insurer", "Keep underwriting evidence in the review team",
                           "An underwriter needs to validate a synthetic exception without exposing the review brief to the broader authoring team.",
@@ -268,6 +316,9 @@ def create_app():
     # I serve bounded, timestamped local receipts here. This polling endpoint does not make a Confluence request.
     @app.get("/demo-status")
     def demo_status():
+        # What this does: I return the current local verification receipts as JSON.
+        # Why I chose it: The technical page may poll this route. I keep that local so repeated
+        # browser refreshes do not create repeated Atlassian requests.
         response = jsonify(demo_console.view()["items"])
         response.headers["Cache-Control"] = "no-store"
         return response
@@ -275,6 +326,10 @@ def create_app():
     # I merge public map definitions with locally validated destinations for the currently selected view.
     @app.get("/constellation")
     def constellation_page():
+        # What this does: I choose the requirements map by default or the ferry map when requested,
+        # then attach the approved links.
+        # Why I chose it: The first view answers what I configured; the second answers why a customer
+        # would want it. Neither view receives the private sign-in labels.
         nav = demo_console.view()
         _, nav["story"] = story_context()
         # I use the same model for story and integration paths so both diagrams
@@ -286,12 +341,17 @@ def create_app():
         personas = {card["id"]: card for card in ferry_demo.role_cards({})}
         account_checks = [(personas[key], ferry_demo.REVIEW_ACCESS[key])
                           for key in ("giovanni", "morgan", "riley", "avery", "casey")]
-        return render_template("constellation.html", graph=graph, account_checks=account_checks)
+        return render_template("constellation.html", graph=graph, account_checks=account_checks,
+                               responsibilities=constellation.FERRY_RESPONSIBILITIES)
 
     # I compare author edit, named reader, and denied contributor using one URL in separate Confluence sessions.
     # The labels are expectations and observed narrative, not new results obtained by rendering this route.
     @app.get("/proof")
     def proof():
+        # What this does: I show five named checks against one configured commercial review.
+        # Why I chose it: Three people being denied is still three individual tests. I can also show
+        # author Edit honestly without implying that Morgan was the only account of any kind with
+        # access.
         local, live = story_context()
         accounts = {role["id"]: role for role in ferry_demo.role_cards(local)}
         # I list all five identities explicitly. Three accounts share a denied outcome,
@@ -311,6 +371,9 @@ def create_app():
     @app.get("/code/<step>")
     def code_step(step):
         # Only a known excerpt key resolves to a filename and source link.
+        # What this does: I resolve a named example into an annotated source excerpt.
+        # Why I chose it: Reviewers can jump straight to code without giving a URL the ability to
+        # read arbitrary checkout files.
         sample = demo_console.source(step)
         if not sample:
             abort(404)
@@ -320,6 +383,9 @@ def create_app():
     # I collect current REST evidence as a separate CLI operation and save a local receipt rather than modifying Atlassian.
     @app.cli.command("demo-refresh")
     def demo_refresh():
+        # What this does: I collect fresh REST evidence into the local demo status receipt.
+        # Why I chose it: This is an explicit terminal operation. I don't let an older result or an
+        # unrelated endpoint stand in for a successful current check.
         """Read live Confluence evidence and update the local control panel."""
         try:
             config = Config.load()
@@ -336,6 +402,9 @@ def create_app():
     # I check the host and credential identity first. I verify the caller’s administrative role separately.
     @app.cli.command("verify-site")
     def verify_site():
+        # What this does: I confirm the tenant and the account behind the supplied token.
+        # Why I chose it: I run this first when troubleshooting, then separately check what that
+        # identity is allowed to do.
         try:
             config = Config.load()
             token = os.environ.get("ATLASSIAN_API_TOKEN") or click.prompt("Atlassian test-site API token", hide_input=True)
@@ -351,6 +420,9 @@ def create_app():
     # A site-access response alone does not prove that someone accepted an invitation.
     @app.cli.command("user-status")
     def user_status():
+        # What this does: I request the configured users’ site-access status after preflight.
+        # Why I chose it: I use this to separate onboarding and accepted invitations from actual
+        # group membership or space permissions.
         try:
             client = _client()
             client.verify()
@@ -370,6 +442,10 @@ def create_app():
     @click.argument("slot", type=click.IntRange(1, 4))
     @click.option("--confirm-site", default="", help="Type the exact dedicated site hostname to send.")
     def invite_user(slot, confirm_site):
+        # What this does: I apply the invitation flow for one standard account after the site
+        # confirmation.
+        # Why I chose it: One explicit recipient keeps it easy to review who will be contacted and
+        # prevents treating an admin slot as a test invite.
         try:
             if not confirm_site:
                 click.echo(f"Preview: invite user-{slot} only. No request sent.")
@@ -389,6 +465,10 @@ def create_app():
     @click.option("--confirm-site", default="", help="Exact test-site hostname; enables writes.")
     @click.option("--trace", is_flag=True, help="Report sanitized request metadata; requires --live-check.")
     def group_management(live_check, confirm_site, trace):
+        # What this does: I show the proposed roster by default and separate the read-only check from
+        # a confirmed apply.
+        # Why I chose it: I can explain the plan without a token. If I ask Confluence to change
+        # membership, I know which tenant and how many people the command is meant to touch.
         try:
             # I restrict tracing to read-only use because it is diagnostic, not an additional write mode.
             if trace and (not live_check or confirm_site):
@@ -427,6 +507,10 @@ def create_app():
     @click.option("--confirm-site", default="", help="Exact dedicated site hostname; enables writes.")
     @click.option("--create-page", "with_page", is_flag=True, help="Also publish the synthetic single-reader page.")
     def workspace_management(live_check, confirm_site, with_page):
+        # What this does: I separate the workspace preview, live check, and confirmed provisioning
+        # options.
+        # Why I chose it: Creation and verification are different operations. I reserve write and
+        # page-provisioning options for intentional runs against the dedicated sandbox.
         try:
             if (live_check and confirm_site) or (with_page and not confirm_site):
                 raise SetupError("Use --live-check alone, or --confirm-site with optional --create-page.")
@@ -472,6 +556,9 @@ def create_app():
 
 # I centralize the environment-token client used by the account commands, keeping secrets outside project files.
 def _client(config=None):
+    # What this does: I build the CLI client from local settings and a terminal credential.
+    # Why I chose it: The browser does not need the token to render the demonstration, and the token
+    # does not belong in the repository.
     return Confluence(config or Config.load(), os.environ.get("ATLASSIAN_API_TOKEN", ""))
 
 
