@@ -111,3 +111,29 @@ class TransportFailureTests(unittest.TestCase):
         self.assertNotIn("upstream detail", str(error.exception))
         self.opener.open.assert_called_once()
         self.assertEqual(self.opener.open.call_args.args[0].get_method(), "PUT")
+
+class TerminalRehearsalTests(unittest.TestCase):
+    def test_cli_shows_real_error_messages_without_live_transport(self):
+        # I make real transport construction fail if the rehearsal accidentally tries to use it.
+        from unittest.mock import patch
+        with patch("confluence.build_opener", side_effect=AssertionError("Network opener must not run")):
+            result = app.test_cli_runner().invoke(args=["error-demo"])
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("OFFLINE REHEARSAL", result.output)
+        self.assertIn("/wiki/rest/api/user/current -> 200", result.output)
+        self.assertIn("/wiki/rest/api/group -> 401", result.output)
+        self.assertIn("Handled: Atlassian HTTP 401", result.output)
+        self.assertIn("Check state before any retry", result.output)
+        self.assertIn("Read back the page version and event ID", result.output)
+        for secret in ("fixture-cloud", "offline-fixture", "synthetic transport detail", "synthetic upstream detail"):
+            self.assertNotIn(secret, result.output)
+
+    def test_technical_page_contains_copyable_error_rehearsal_in_main_terminal_sequence(self):
+        html = app.test_client().get("/technical").text
+        start = html.index('id="terminal-errors"')
+        end = html.index("05 · PROVE IT LIVE")
+        self.assertLess(html.index('id="run"'), start)
+        self.assertLess(start, end)
+        self.assertIn('.venv/bin/python -m flask --app app error-demo', html[start:end])
+        self.assertIn('data-copy="error-rehearsal"', html[start:end])
+        self.assertIn('group-management --live-check --trace', html[start:end])

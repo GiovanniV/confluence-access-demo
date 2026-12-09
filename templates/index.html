@@ -76,7 +76,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <details><summary>What counts as proof?</summary><p>Morgan opens the page and sees the embedded image. Riley opens the same URL and is denied. Avery’s ability to administer permissions is separate from direct membership on the page’s reader list.</p></details>
 </section>{# The main walkthrough is read-only or offline. I keep provisioning behind a clearly labeled reference disclosure so it is not mistaken for a demo step. #}
 <section id="run"><a class="return" href="#top">↑ Control panel</a><div class="tag">VS CODE · RUN OF SHOW</div><h2>VS Code terminal demo</h2>
-<p>Open <strong>Terminal → New Terminal</strong> in the Oxalis project. Keep the server running in its own terminal. Copy one command at a time. These use <code>.venv/bin/python</code> because this Mac doesn’t have a bare <code>python</code> command.</p>
+<p>Open <strong>Terminal → New Terminal</strong> in the Oxalis project. Keep the server running in its own terminal. Copy one command at a time. These use <code>.venv/bin/python</code> because this Mac doesn’t have a bare <code>python</code> command. <a href="#terminal-errors">Jump to error handling ↓</a></p>
 <article class="card"><div class="tag">01 · START HERE · NO TOKEN</div><h3>Check that the terminal is ready</h3>
 {{ command("terminal-check",".venv/bin/python -m flask --app app --help") }}
 <p><b>Expect:</b> Flask help and this project’s commands, including <code>group-management</code>. This loads the app locally and does not call Atlassian.</p>
@@ -96,14 +96,33 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 {{ command("refresh",".venv/bin/python -m flask --app app presenter-refresh") }}
 <p><b>Expect:</b> <code>Imported shared Confluence desk version N. No Atlassian changes made.</code> Version 2 was returned in the rehearsal; use the version the command actually returns.</p>
 <p><b>Say:</b> “This command verifies the sandbox and caller, reads the shared page from Confluence, and saves a local snapshot. It doesn’t read the private review or write to Atlassian.”</p>
-<p>Use the hidden token prompt. After a successful read, open or refresh the presenter readback. If the API read fails, skip to step 4 and do not describe an old snapshot as a new read.</p>
+<p>Use the hidden token prompt. After a successful read, open or refresh the presenter readback. If the API read fails, go to <a href="#terminal-errors">step 4: diagnose the failure</a>. Don’t describe an old snapshot as a new read.</p>
 <div class="actions"><a class="button primary" href="{{ url_for('presenter') }}">Open the presenter readback</a><a href="{{ url_for('code_step',step='read') }}">Show the GET and readback code →</a>{{ source_link(source_ref('read')) }}</div>
 <details id="api-identity"><summary>Standalone sandbox and caller check</summary>
 {{ command("verify-caller",".venv/bin/python -m flask --app app verify-site") }}
 <p><strong>Passed in rehearsal.</strong> It confirms the dedicated site and caller, not administrator privileges.</p>
 </details></article>
 
-<article class="card"><div class="tag">04 · PROVE IT LIVE · SIGNED-IN CHROME</div><h3>Show the real roster, then compare Morgan and Riley</h3>
+{# The panel can rehearse failures without reproducing them against the tenant. Live diagnostics remain an optional read. #}
+<article class="card" id="terminal-errors"><div class="tag">04 · DIAGNOSE A FAILURE · OFFLINE FIRST</div><h3>Stop, identify the failure, and verify before retrying</h3>
+{{ command("error-rehearsal",".venv/bin/python -m flask --app app error-demo") }}
+<p><b>Expect:</b> Two clearly labeled simulations using the real REST client: a caller check that passes followed by a group GET that returns 401, then an uncertain PUT that times out. This needs no token, makes no Confluence calls, and shows the exact messages the client emits.</p>
+<ol class="instructions">
+<li><b>Stop and locate the failure.</b> Check the command and the failing step. A local input error makes no request. A passing identity check does not prove the group endpoint worked.</li>
+<li><b>Classify the response.</b> On 401, check the account, token, and auth route for that endpoint. On 403, check scope and permissions; on 402 or 404, check the plan or the target; on 429, wait before making another read. Invalid or incomplete data does not count as a successful read.</li>
+<li><b>Verify the state before acting again.</b> A failed read does not update the last good snapshot. If a write times out, check the live page version and event ID first. Do not retry the write automatically.</li>
+</ol>
+<p><b>Say:</b> “I show the failure without printing the token or upstream response body. Then I verify what happened. If I can’t verify a write, I don’t send it again just because the first response was lost.”</p>
+<div class="actions"><a href="{{ url_for('code_step',step='errors') }}">Annotated error-handling code</a> {{ source_link(source_ref('errors')) }}</div>
+<details><summary>Optional: diagnose a real group read</summary>
+<p><strong>Read-only, token required.</strong> Use only if you need to troubleshoot the actual group endpoint. The sanitized trace reports the method, host, redacted path and status without printing credentials or query values. If the group GET still fails, leave it marked unverified and use the live Members tab as separate evidence.</p>
+{{ command("error-live-trace",".venv/bin/python -m flask --app app group-management --live-check --trace") }}
+</details>
+<details><summary>Run the offline regression tests</summary>
+{{ command("error-tests",".venv/bin/python -m unittest discover -s tests -p test_redacted_trace.py -v") }}
+</details></article>
+
+<article class="card"><div class="tag">05 · PROVE IT LIVE · SIGNED-IN CHROME</div><h3>Show the real roster, then compare Morgan and Riley</h3>
 <p><b>Expect:</b> Atlassian Admin shows four members in the refit group and no Giovanni admin account. Morgan can read CR-017; Riley sees the lock screen on that same URL and can still edit SHIFT-04.</p>
 <p><b>Say:</b> “The group shows who is on the team. Confluence decides who can see the page. I’m using two signed-in profiles to prove that.”</p>
 <div class="actions">{% if nav.links.get('refit_group') %}{{ external("Open the live group’s Members tab","refit_group") }}{% else %}{{ external("Open the Groups directory","groups") }}{% endif %}<a class="button" href="{{ url_for('accounts') }}#morgan">Open the same-link browser test</a></div></article>

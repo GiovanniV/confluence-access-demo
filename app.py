@@ -70,6 +70,7 @@ SUPPORTING_SOURCE = (
     ("Configuration example", "config.example.json"),
     ("Configuration guide", "docs/configuration.md"),
     ("Python dependencies", "requirements.txt"),
+    ("Offline terminal error rehearsal", "error_rehearsal.py"),
     ("API failure regression tests", "tests/test_redacted_trace.py"),
     ("Integration tests", "tests/"),
 )
@@ -382,6 +383,18 @@ def create_app():
         return render_template("code.html", sample=sample, code_tabs=CODE_TABS)
 
     # ── Terminal walkthrough: evidence, identity, groups, spaces, and page ────
+    # I keep the live REST client and the scripted offline examples on separate commands.
+    @app.cli.command("error-demo")
+    def error_demo():
+        """Rehearse a 401 and uncertain write offline; never contact Atlassian."""
+        # I keep the fixture transport out of live operations and require no local credentials.
+        from error_rehearsal import rehearse
+
+        try:
+            rehearse(click.echo)
+        except SetupError as exc:
+            raise click.ClickException(str(exc)) from None
+
     # I collect current REST evidence as a separate CLI operation and save a local receipt rather than modifying Atlassian.
     @app.cli.command("demo-refresh")
     def demo_refresh():
