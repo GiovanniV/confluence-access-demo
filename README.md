@@ -1,25 +1,26 @@
 # Oxalis Senior Technical Specialist take-home exercise
 
-**Giovanni Venegas · Solution architect and hands-on Confluence lead**
+**Giovanni Venegas · Solution architect and technical lead**
 
-I built this presentation around one question: **How can a shipyard keep the crew working without giving everyone access to the commercial decision?** The Flask app presents the workflow and shows the Python behind it. Confluence enforces access in the live sandbox.
+A ferry refit exposed a change in scope. The next shift needed instructions for the work that could proceed, while the owner needed a private estimate for the work still on hold. I used that fictional handoff to demonstrate the assignment in a dedicated Confluence site. I configured five accounts, two spaces and a restricted proposal. Then I opened the same proposal as the commercial reviewer and the shift brief editor. The reviewer could read the estimate. The editor saw a lock screen and could still open the shared shift brief for editing.
 
 **Start here:** [My hands-on Confluence setup](#what-i-configured-in-atlassian-by-hand) · [What I verified live](#december-9-live-page-checks) · [Attribution](#attribution)
 
-**GitHub reading order:** [Evaluation rubric](#evaluation-rubric-and-evidence) · [Error handling](#error-handling-and-edge-cases) · [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal) · [Configuration notes](docs/configuration.md)
+**GitHub reading order:** [Three-stop panel walkthrough](#cascadia-belle-panel-walkthrough) · [Evaluation rubric](#evaluation-rubric-and-evidence) · [Error handling](#error-handling-and-edge-cases) · [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal) · [Configuration notes](docs/configuration.md)
 
 The [local homepage](http://127.0.0.1:5002/) follows that same order: the assigned sandbox and access requirements first, then the fictional North Pier Shipyard extension.
 
 ## What I configured in Atlassian by hand
 
-I didn't start with a finished tenant. I set up the dedicated Confluence Cloud sandbox, configured its accounts and content, and used the browser to verify what the setup did before I presented it.
+I created a dedicated Confluence Cloud test site on Free, then activated a Standard trial to configure custom permissions. I used Atlassian Administration for the accounts and group, Confluence for the spaces and pages, and separate signed-in browser profiles to check what each person could do.
 
 | Step | What I did in Atlassian | How I checked it |
 | --- | --- | --- |
 | **1 · Create the sandbox and five identities** | I set up the test site under my administrator account, prepared four controlled inboxes, and sent invitations through Atlassian Administration. | The Users directory showed five active accounts and one organization administrator. I used separately signed-in profiles for page checks. |
-| **2 · Create and verify the roster** | In Atlassian Administration, I created the North Pier Refit Team group (`oxalis-standard-users`) and added the four standard users, leaving the administrator out. | I checked the live Members tab. The group REST lookup later returned 401; that did not invalidate the separate Admin observation or count as an API pass. |
-| **3 · Set up the spaces and documents** | In Confluence, I created Collaborative and Restricted workspaces and set up the shared control desk, inspection evidence, next-shift brief, restricted commercial proposal with its diagram, and acceptance register. I kept the proposal separate from the work instructions and set its reader access. | I opened the same CR-017 link under all five accounts. The page checks below are evidence about individual pages, not a substitute for the full workspace role matrix. |
-| **4 · Create the scoped API credential** | In my Atlassian account’s security settings, I created and retrieved a scoped token for the sandbox. I recorded the test host, Cloud ID, and expected caller in the ignored local configuration, then entered the token in the terminal’s hidden prompt. | `verify-site` confirmed the sandbox and caller. `presenter-refresh` read the published shared control desk and returned version 2. The token itself is not in the repo or the demo. |
+| **2 · Create and verify the roster** | In Atlassian Administration, I created the North Pier Refit Team group (`oxalis-standard-users`) and added the four standard users. | I checked the **Members** tab against the invitation list. I found all four intended accounts and confirmed my administrator account was outside the group. The separate REST lookup returned HTTP 401. |
+| **3 · Assign space roles** | I created **Collaborative Workspace** and **Restricted Workspace** with the private preset. In **Space settings → Users**, I set up the intended role model: workspace lead (Avery) as Admin in Collaborative and the other three standard users as Contributors; in Restricted, the site administrator manages the space and the four standard users are intended to be Viewers. | Several accounts had the same display name, so I used their email addresses to match each grant to the intended person. The signed-in checks below cover individual pages. The full space-role matrix remains pending. |
+| **4 · Publish the working documents** | I put the refit control desk, QA-029 inspection evidence and SHIFT-04 shift brief in Collaborative. For the CR-017 commercial proposal, I set **Share → General access → Restricted**, granted the commercial reviewer **Can view**, and checked the reader list for the published page. I published the acceptance register in Restricted. | I opened the same CR-017 URL in all five profiles. The commercial reviewer (Morgan) could read it. I could edit as author. Confluence denied the workspace lead, shift brief editor and QA inspector. |
+| **5 · Create the scoped API token** | In my Atlassian account, I opened **Security → Create and manage API tokens**, completed email verification, and selected **Create API token with scopes**. I chose Confluence, named the token, set its expiry and selected the scopes. I copied the value when Atlassian displayed it and entered it through the terminal’s hidden prompt. | I paired the token with the issuing account’s email. I obtained the Cloud ID from the test site's `/_edge/tenant_info` endpoint and kept the expected site and caller in the ignored local configuration. `verify-site` confirmed both. `presenter-refresh` read version 2 of the shared desk. [Credential setup and required scopes](#dedicated-site-and-credential-check) |
 
 The CLI provides a separate, repeatable implementation with previews, guarded writes, and readback tests. The live sandbox was configured by hand; I don't count UI work as a successful REST provisioning run. [Repeatable local setup](#dedicated-site-and-credential-check) · [Implementation and evidence by requirement](#requirement-crosswalk)
 
@@ -38,11 +39,11 @@ These are two page-level checks. The full workspace role matrix remains **pendin
 
 | Evaluation criterion | What I implemented and how to review it |
 | --- | --- |
-| **Code quality: clean, readable, well-structured** | I separated [Flask routes and CLI](app.py), [Confluence transport and identity](confluence.py), [group](group_management.py) and [workspace/page policy](workspace_management.py), and [shared evidence readback](presenter_evidence.py). The [Flask templates](templates/) handle presentation, not authentication. The [tests](tests/) exercise those boundaries, and each annotated source line links to the published code. |
+| **Code quality: clean, readable, well-structured** | I separated [Flask routes and CLI](app.py), [Confluence transport and identity](confluence.py), [group](group_management.py) and [workspace/page policy](workspace_management.py), and [shared evidence readback](presenter_evidence.py). The [Flask templates](templates) handle presentation, not authentication. The [tests](tests) exercise those boundaries, and each annotated source line links to the published code. |
 | **API usage: Confluence REST** | I verify the dedicated tenant and caller before authenticated operations. The implementation covers site access, groups, space grants, content and page restrictions. The shared-desk read uses the page API and records the returned version. `verify-site` and `presenter-refresh` passed live. The group and space API checks returned 401 in rehearsal; I verified the group roster separately in Atlassian Admin. See the [REST client](confluence.py), [readback](presenter_evidence.py), and [API references](#api-references). |
 | **Error handling: API errors and edge cases** | I cap request time and response size, reject unexpected response shapes, and redact traces. The client distinguishes 401, 403 and 429 without automatically retrying. If a write may have succeeded, I inspect the current state or read it back before trying again. The [redacted trace](tests/test_redacted_trace.py), [workspace policy](tests/test_workspace_management.py), and [handoff](tests/test_presenter_writeback.py) tests exercise redaction, permission mismatches, duplicate events, and readback. |
 | **Attribution: original work, assistance, and fixes** | I designed and hand-coded the original reusable Three.js constellation for a prior project; it is not bundled here. I led this exercise and used ChatGPT to draft and revise parts of the Python, Flask, JavaScript, tests and docs, including the standalone Canvas adaptation. I directed fixes to credential handling, source-linked annotations, and verification. [Attribution and specific revisions](#attribution) explain what I authored, what was assisted, and why I requested the changes. |
-| **Functionality: requirements implemented and verified** | The repository implements the exercise workflows and includes a [local regression suite](tests/). The [requirement crosswalk](#requirement-crosswalk) separates implemented paths from observed live results. The full live space-role matrix and literal one-account-only case remain open; offline tests do not prove either one. |
+| **Functionality: requirements implemented and verified** | The repository implements the exercise workflows and includes a [local regression suite](tests). The [requirement crosswalk](#requirement-crosswalk) separates implemented paths from observed live results. The full live space-role matrix and literal one-account-only case remain open; offline tests do not prove either one. |
 
 ## Error handling and edge cases
 
@@ -92,7 +93,7 @@ This fictional case is inspired by [Oxalis’s public Vigor Industrial case stud
 | CR-017 commercial review | The same URL can open or deny depending on the signed-in identity. | Published; Giovanni reported Morgan could view, Giovanni could edit as author, and Avery, Riley, and Casey were denied. |
 | Owner acceptance register | Standard users should be able to read approval evidence without editing it. | Dec 9: the QA inspector could read the hold decision; the edit URL returned to the register with an option to request access. |
 
-Start with the [panel script and live test checklist](docs/ferry-refit/README.md).
+Start with the [panel script and live test checklist](#cascadia-belle-panel-walkthrough).
 
 ## Panel run of show
 
@@ -145,7 +146,7 @@ For a deliberate live write on the dedicated sandbox, add `--confirm-site YOUR-S
 | Group membership | [group_management.py](group_management.py) |
 | Workspace permissions and page restrictions | [workspace_management.py](workspace_management.py) |
 | Interactive access map | [constellation model](constellation.py), [local JavaScript](static/constellation.js) |
-| Live proof checklist | [proof runner template](templates/proof.html), [tests](tests/) |
+| Live proof checklist | [proof runner template](templates/proof.html), [tests](tests) |
 
 I added first-person design and review notes inside the Python modules, Flask/Jinja templates, browser scripts, stylesheets, and configuration example. They describe the inputs, what each boundary protects, and what the checks do and do not prove. In the annotated views, a line number opens the exact published line on GitHub. The source is intended for inspection. The presenter runs the dashboard on localhost; this repository does not host the application or contain the real test-tenant configuration.
 
@@ -203,38 +204,17 @@ The last command previews without calling the API. To intentionally send the inv
 
 ## Attribution
 
-**Giovanni Venegas · Solution architect and hands-on Confluence lead**
+**Giovanni Venegas · Solution architect and technical lead**
 
-I designed the solution, configured the Confluence sandbox myself, created and handled the scoped credential, and defined the checks that determine what I can claim as verified. I also led the code review across the Flask routes, REST client, workspace and page policies, error handling, tests, and presentation. As part of that review, I added and refined comments to explain what each section does, why I chose that behavior, and what I would show a reviewer.
+I designed the access model, configured the Confluence site, and reviewed every module in the Flask application. I set the acceptance criteria and checked the results across five signed-in accounts. The crew could keep updating its shift brief while the commercial estimate stayed with the named reviewer and me as the page author.
 
-| Engineering decision I led | How it shows up in the implementation |
-| --- | --- |
-| **Keep the system small.** I chose a local Flask app calling Confluence directly, with a dedicated test site and no separate API service or hosted demo. | [The Flask CLI](app.py) handles the operations; the browser presents the walkthrough and readbacks without writing to Atlassian. |
-| **Protect credentials and scope changes.** I oversaw token handling and kept changes confined to the test site. | [The REST client](confluence.py) checks the tenant and caller. The CLI accepts tokens through a hidden prompt and requires explicit confirmation of the target site before applying changes. |
-| **Separate membership from authority.** I set up the five-account sandbox and kept the site administrator outside the standard-user group. I used distinct personas to explain the difference between a space role and a page restriction. | [Group reconciliation](group_management.py) checks the exact roster. [Workspace and page configuration](workspace_management.py) applies the two access models and a single named reader. |
-| **Require evidence, not just a successful request.** I designed the demo so I could show what each user actually sees. | [The proof runner](templates/proof.html) uses the same page URL for Morgan and Riley. Avery’s effective space administration remains a separate check. |
-| **Make the design inspectable.** I directed the switch to a constellation and asked for notes that link to the exact source statements behind each decision. | The [architecture map](constellation.py) connects the controls, and the [annotated code view](templates/code.html) shows what each one does. |
+**Implementation and code review.** I used ChatGPT to draft and revise portions of the Python, JavaScript, tests and documentation. I reviewed the Flask commands, REST client, permission logic, error handling and presentation code. I traced requests to Confluence, added comments explaining why each check was there, and decided which changes were ready to include.
 
-**Original source I brought to the project.** I designed and hand-coded the
-original reusable Three.js constellation for an earlier modernization demo.
-Its interaction design is the foundation for this exercise’s constellation.
-The standalone JavaScript/Canvas adaptation is in this repo; my original
-Three.js source is not bundled here.
+**A decision I made during review.** I required the publication command to create a placeholder and read the access list back from Confluence before adding the estimate or its diagram. If the list includes an unexpected reader, publication stops. I checked the test that introduces an extra reader and confirms the command sends neither the diagram nor the proposal. This protects the estimate during the few steps it takes to publish the page. [Publication logic](workspace_management.py) · [Unexpected-reader test](tests/test_workspace_management.py)
 
-**Code editing and implementation support.** I used ChatGPT as a code editor
-and implementation assistant. It drafted and revised parts of the Python,
-Flask, JavaScript, tests, and documentation under my direction. I set the
-architecture and acceptance criteria, reviewed AI-assisted modules, refined
-the commentary, and directed revisions. I take responsibility for the
-submitted design, review, and evidence; I do not claim every line was
-written by hand. The local tests exercise the implementation; the live
-Confluence access checks are separate.
+**Original visual design.** I designed and hand-coded the original Three.js constellation for an earlier modernization project. For this exercise, I reused its interaction design and directed the standalone JavaScript Canvas adaptation with ChatGPT’s assistance. The original Three.js source is not bundled here.
 
 ### What I changed in the generated implementation, and why
-
-These are changes I requested while reviewing the generated work. I defined
-what I wanted the revised behavior to do; ChatGPT implemented the revisions
-under my direction.
 
 **1. Replace a static code listing with a walkthrough I can present.**
 The first version of the tenant-verification page showed an unannotated block
@@ -306,13 +286,7 @@ The local dashboard shows the expected design; the terminal supplies live proof.
 > I’ll use to test everyday access. I named their group
 > `oxalis-standard-users` because it tells you exactly who belongs there.
 >
-> For me, the important part is the check afterward. I read the roster back
-> from Confluence and compare it with the four accounts I intended to add.
-> I’m looking for four matches, no extra accounts, and no site administrator.
-> That gives me a clean starting point for the space permissions I’ll show next.
-
-Show the preview and the live check separately. Only call membership verified
-when the live command reports the exact roster.
+> I checked the Members tab in Atlassian Administration and matched all four standard accounts to my intended roster. My administrator account was outside that group. When the separate group API lookup returned HTTP 401, I recorded the API check as pending.
 
 ## 2.3 · Space configuration
 
@@ -395,7 +369,7 @@ Set `demo_org_id` in the ignored local config from the actual organization URL
 shown by Atlassian Admin; do not use a Cloud ID in its place.
 
 - Start with the persona table. Open a code excerpt beside the demo; its
-  **Open this line in VS Code** action can be used when the desktop app is installed.
+  **Open in GitHub** action goes to the exact published file and line.
 - Use **Copy command** to run one step in the existing VS Code terminal. Enter
   any token at the hidden prompt and keep the demo tab on screen while entering it.
 - Refresh the applicable Atlassian tab after each write. The dashboard reads
@@ -434,3 +408,31 @@ shown by Atlassian Admin; do not use a Cloud ID in its place.
 ## Scenario constellation
 
 Start with the [Confluence requirements constellation](http://127.0.0.1:5002/constellation): sandbox, one administrator and four standard accounts, the group, two spaces, and the page restriction. Compare all five accounts on CR-017 before opening the [ferry workflow](http://127.0.0.1:5002/constellation?view=ferry), the fictional live scenario that connects the scope discrepancy, inspector evidence, shared handoff, private review, and acceptance decision. Select a node to show who owns the decision, what can move forward, and which Confluence record to open. The six-stop decision trail also works as a written run of show, with all five roles and the CR-017 results in one view. Keep technical explanations in reserve and use Confluence links for live evidence. The map uses local JavaScript and canvas and makes no permission changes.
+
+## Cascadia Belle panel walkthrough
+
+### 1. Walkthrough | The owner decision
+
+> Two inspection checks passed, but the crew found a mounting condition that differed from the bid drawing. The owner still had to decide whether to approve the extra work. I gave the crew a shared shift brief for the work it could continue, kept pricing in a restricted proposal, and put the hold decision in an acceptance register the QA inspector could read.
+
+I built this fictional engagement around North Pier Shipyard and its ferry operator, Bluewater Ferry Lines. The inspection, estimate and schedule are exercise data. [Walkthrough](http://127.0.0.1:5002/) · [Oxalis’s Vigor Industrial case study](https://oxalis.io/case-study-navigating-complex-repairs-vigor-industrial-technology-journey/)
+
+### 2. Live Proof | One proposal, two accounts
+
+I start with two signed-in Chrome profiles. In each, I confirm the identity in Confluence and open the same CR-017 page ID. Then I use the editor’s profile to open SHIFT-04. Those three actions show both sides of the decision. [Live Proof](http://127.0.0.1:5002/proof)
+
+| Signed-in role | Action | What I observed in Confluence |
+| --- | --- | --- |
+| Commercial reviewer (Morgan) | Open CR-017 | The proposal and diagram opened. The estimate was $18,400 and one additional shift. |
+| Shift brief editor (Riley) | Open the same CR-017 link, then open SHIFT-04 for editing | Confluence locked the proposal. The shift brief opened with an editable body and an **Update** button. I closed it without saving. |
+| Workspace lead (Avery) | Open CR-017 | Confluence denied access to the estimate. |
+| QA inspector (Casey) | Open CR-017, read the acceptance register, then follow the register’s edit link | Confluence locked the proposal. The inspector could read the hold decision. The edit link returned to the register with **“Ask to edit this content?”** |
+| Site administrator and page author (Giovanni) | Open CR-017 | I retained direct edit access as the author. The commercial reviewer was the only standard user who could read the proposal. |
+
+### 3. Engineering | One decision in the code
+
+> I reviewed the order in which the integration publishes a restricted page. If it uploads the estimate first, someone could see it before the restriction is in place. I required the command to start with a placeholder and read back the audience before attaching the diagram or writing the proposal. The test introduces an extra reader and confirms publication stops at that point.
+
+For the live API example, I verified the expected site and caller, then read version 2 of the shared control desk. I confirmed the four-person group in Atlassian Administration. The group and space API checks returned HTTP 401, so the full workspace role matrix remains pending. [Engineering](http://127.0.0.1:5002/technical#run) · [Publication code](workspace_management.py) · [Publication test](tests/test_workspace_management.py)
+
+[Manual Confluence setup](#what-i-configured-in-atlassian-by-hand) · [Implementation and attribution](#attribution) · [Control desk draft](docs/ferry-refit/01-control-desk.md) · [Commercial review draft](docs/ferry-refit/02-cr-017-restricted-review.md) · [Acceptance register draft](docs/ferry-refit/03-acceptance-register-read-only.md)
