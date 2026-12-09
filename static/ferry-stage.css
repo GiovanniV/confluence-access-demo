@@ -420,3 +420,32 @@
 
 /* I draw attention to the two profiles I show side by side; all five verdicts stay visible. */
 .ferry .proof-grid .proof-lead {border-top:.24rem solid var(--accent,#a84200)}
+
+/* Live Proof: a stable two-column presenter view that stacks in reading order on smaller screens. */
+.ferry .proof-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  gap:clamp(1rem,2.5vw,2rem);
+  margin:1.25rem 0;
+  align-items:start;
+}
+.ferry .proof-outcomes,.ferry .proof-actions {min-width:0}
+.ferry .proof-outcomes > h2,.ferry .proof-actions > h2 {margin:0 0 .6rem}
+.ferry .proof-outcomes .proof-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ferry .proof-outcomes article h2 {font-size:1.1rem;margin:.25rem 0}
+.ferry .proof-outcomes article p:not(.tag) {margin:.3rem 0 .65rem}
+.ferry .proof-action-card {
+  border:1px solid var(--border);
+  background:var(--white);
+  padding:.8rem .95rem;
+  margin-bottom:.65rem;
+}
+.ferry .proof-action-card h3,.ferry .proof-action-card p {margin:.15rem 0 .45rem}
+.ferry .proof-control-list {display:grid;gap:.65rem}
+.ferry .proof-control-list article + article {border-top:1px solid var(--border)}
+@media(max-width:820px) {
+  .ferry .proof-layout {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px) {
+  .ferry .proof-outcomes .proof-grid {grid-template-columns:minmax(0,1fr)}
+}

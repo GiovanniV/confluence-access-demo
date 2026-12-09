@@ -14,13 +14,12 @@ denial on one commercial page isn't denial of normal team work.
 <div><p class="eyebrow">02 / LIVE CONFLUENCE PROOF</p>
 <h1>Same review. Different access.</h1>
 <p class="lede">Start with the <strong>commercial reviewer</strong> and the <strong>shift brief editor</strong> side by side. Open the same CR-017 link in both profiles: the reviewer sees the proposal and diagram; the editor sees the lock screen.</p>
-<div class="actions">{{ copy(live,'review','Copy the same CR-017 link') }}{{ target(live,'review','Open CR-017 in this profile',true) }}<a class="button" href="{{ url_for('role_workspace',role='giovanni') }}">Back to the site administrator’s desk (Giovanni)</a></div>
-{% if live.get('review') %}<p class="proof-url"><code id="page-url">{{ live.review }}</code></p>{% else %}<p>No live page link is available yet. Configure the CR-017 sandbox link before rehearsing.</p>{% endif %}
-<p class="copy-status" role="status" aria-live="polite"></p></div>
-<aside class="stage-board"><p class="tag">SAME PAGE, TWO PROFILES</p><p>I keep the URL the same and change only the signed-in Confluence account. Then I open the shared shift brief as the editor to show the crew can still do its work.</p></aside>
+</div>
 </header>
+{# I keep observed outcomes on the left and the actions I need during the live demo on the right. #}
+<div class="proof-layout">
 {# Each card gives one signed-in account an explicit outcome. The result is visible in Confluence, not calculated in this template. #}
-<section class="stage-section" aria-labelledby="proof-accounts">
+<section class="proof-outcomes" aria-labelledby="proof-accounts">
 <h2 id="proof-accounts">All five account outcomes</h2>
 <div class="stage-steps proof-grid">
 {# The same URL appears once at the top. The five cards keep each account visible and link to the corresponding role view for the separate session. #}
@@ -33,17 +32,30 @@ denial on one commercial page isn't denial of normal team work.
 {% endfor %}
 </div>
 </section>
-{# Checking the shift brief adds a control: a denial on this review does not mean general loss of collaboration access. #}
-<section class="stage-section stage-foot">
-<div><p class="tag">FOLLOW-UP / SHOW WHAT STILL WORKS</p><h2>The shift brief editor can still edit SHIFT-04</h2><p>Use the shift brief editor account (Riley) to open SHIFT-04 and look for Edit. The restriction applies to the commercial review, not to the editor’s shared work.</p>
-<div class="actions">{{ copy(live,'shift','Copy the SHIFT-04 link') }}{{ target(live,'shift','Open SHIFT-04 in this profile') }}<a href="{{ url_for('code_step',step='page') }}">Show the restriction code →</a>{{ source_link(source_ref('page')) }}</div></div>
+<aside class="proof-actions" aria-labelledby="proof-actions-title">
+<h2 id="proof-actions-title">Open in Confluence</h2>
+<section class="proof-action-card" aria-labelledby="proof-review-title">
+<h3 id="proof-review-title">CR-017 · Commercial review</h3>
+<p>Use the same link in both profiles. Change only the signed-in account.</p>
+<div class="actions">{{ copy(live,'review','Copy the same CR-017 link') }}{{ target(live,'review','Open CR-017 in this profile',true) }}</div>
+{% if live.get('review') %}<p class="proof-url"><code id="page-url">{{ live.review }}</code></p>{% else %}<p>No live page link is available yet. Configure the CR-017 sandbox link before rehearsing.</p>{% endif %}
+</section>
+{# The editor’s shared brief is a control: denial on the proposal does not take away shared editing. #}
+<section class="proof-action-card" aria-labelledby="proof-shift-title">
+<h3 id="proof-shift-title">The shift brief editor can still edit SHIFT-04</h3>
+<p>Use the shift brief editor account (Riley) again. Open SHIFT-04 and point to Edit. The lock on CR-017 doesn’t stop the crew from updating its instructions.</p>
+<div class="actions">{{ copy(live,'shift','Copy the SHIFT-04 link') }}{{ target(live,'shift','Open SHIFT-04 in this profile') }}</div>
 </section>
 {% if live.get('acceptance') %}
-<p class="role-boundary"><strong>Optional follow-up:</strong> {{ target(live,'acceptance','Open the acceptance register') }} Dec 9 · The QA inspector read the hold decision. The direct edit link returned to the register and showed “Ask to edit this content?” The full workspace role matrix remains pending.</p>
+<section class="proof-action-card" aria-labelledby="proof-acceptance-title">
+<h3 id="proof-acceptance-title">Acceptance register · Read only</h3>
+<p>Dec 9: the QA inspector read the hold decision. The direct edit link returned to the register with “Ask to edit this content?” The full workspace role matrix remains pending.</p>
+<div class="actions">{{ target(live,'acceptance','Open the acceptance register') }}</div>
+</section>
 {% endif %}
 <details id="presenter-controls" class="demo-disclosure"><summary>Presenter controls: profiles, login emails, and copy links</summary>
 <p>Open each account view in its own Chrome profile. Flask does not switch the signed-in account.</p>
-<div class="stage-steps proof-grid">
+<div class="proof-control-list">
 {% for id,order,outcome,show in sequence %}{% set role = accounts[id] %}
 <article><h3>{{ role.label }}</h3>
 {% if role.email %}<p class="proof-email"><code>{{ role.email }}</code></p><button type="button" data-copy-email="{{ role.email }}">Copy login email</button>{% endif %}
@@ -51,6 +63,9 @@ denial on one commercial page isn't denial of normal team work.
 </article>{% endfor %}
 </div>
 </details>
-<p><a class="button primary" href="{{ url_for('technical_console') }}#run">Next: Engineering evidence →</a></p>
+<p class="copy-status" role="status" aria-live="polite"></p>
+<div class="actions"><a class="button primary" href="{{ url_for('technical_console') }}#run">Next: Engineering evidence →</a><a href="{{ url_for('code_step',step='page') }}">Show the restriction code</a>{{ source_link(source_ref('page')) }}</div>
+</aside>
+</div>
 <p class="role-boundary"><strong>Not an automated test.</strong> This page opens the real Confluence destination; it does not fetch the private content, verify your browser identity, or grant permissions.</p>
 </main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script></body></html>

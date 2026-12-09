@@ -66,3 +66,17 @@ class ProofTests(TestCase):
         display, controls = html.split('<details id="presenter-controls" class="demo-disclosure">', 1)
         self.assertNotIn("reviewer@example.test", display)
         self.assertIn("reviewer@example.test", controls.split("</details>", 1)[0])
+
+    def test_proof_groups_account_outcomes_and_live_actions_separately(self):
+        fixture = {"pilot_acceptance_path": "/wiki/spaces/OXRESTRICT/pages/20",
+                   "pilot_shift_path": "/wiki/spaces/OXCOLLAB/pages/21"}
+        with patch.object(dc, "read_json", return_value=fixture), patch.object(dc, "tenant", return_value=("test-demo.atlassian.net", "")):
+            page = app.test_client().get("/proof").text
+        outcomes, actions = page.split('<aside class="proof-actions"', 1)
+        self.assertIn('class="proof-layout"', outcomes)
+        self.assertIn('id="proof-accounts"', outcomes)
+        self.assertIn('id="casey"', outcomes)
+        self.assertIn("CR-017 · Commercial review", actions)
+        self.assertIn("Acceptance register · Read only", actions)
+        self.assertIn("Ask to edit this content?", actions)
+        self.assertNotIn("Optional follow-up", page)
