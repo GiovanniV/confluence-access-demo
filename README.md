@@ -4,9 +4,21 @@
 
 I built this presentation around one question: **How can a shipyard keep the crew working without giving everyone access to the commercial decision?** The Flask app presents the workflow and shows the Python behind it. Confluence enforces access in the live sandbox.
 
-**GitHub reading order:** [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal) · [Configuration notes](docs/configuration.md)
+**GitHub reading order:** [Evaluation rubric](#evaluation-rubric-and-evidence) · [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal) · [Configuration notes](docs/configuration.md)
 
 The [local homepage](http://127.0.0.1:5002/#requirements) follows that same order: the assigned sandbox and access requirements first, then the fictional North Pier Shipyard extension.
+
+## Evaluation rubric and evidence
+
+**I’m Giovanni Venegas, and I’m responsible for this submission.** I set the architecture, designed the North Pier workflow and permission model, directed implementation and revisions, and defined what I needed to verify before presenting a result.
+
+| Evaluation criterion | What I implemented and how to review it |
+| --- | --- |
+| **Code quality: clean, readable, well-structured** | I separated [Flask routes and CLI](app.py), [Confluence transport and identity](confluence.py), [group](group_management.py) and [workspace/page policy](workspace_management.py), and [shared evidence readback](presenter_evidence.py). The [Flask templates](templates/) handle presentation, not authentication. The [tests](tests/) exercise those boundaries, and each annotated source line links to the published code. |
+| **API usage: Confluence REST** | I verify the dedicated tenant and caller before authenticated operations. The implementation covers site access, groups, space grants, content and page restrictions. The shared-desk read uses the page API and records the returned version. `verify-site` and `presenter-refresh` passed live. The group and space API checks returned 401 in rehearsal; I verified the group roster separately in Atlassian Admin. See the [REST client](confluence.py), [readback](presenter_evidence.py), and [API references](#api-references). |
+| **Error handling: API errors and edge cases** | I cap request time and response size, reject unexpected response shapes, and redact traces. The client distinguishes 401, 403 and 429 without automatically retrying. If a write may have succeeded, I inspect the current state or read it back before trying again. The [redacted trace](tests/test_redacted_trace.py), [workspace policy](tests/test_workspace_management.py), and [handoff](tests/test_presenter_writeback.py) tests exercise redaction, permission mismatches, duplicate events, and readback. |
+| **Attribution: original work, assistance, and fixes** | I designed and hand-coded the original reusable Three.js constellation for a prior project; it is not bundled here. I led this exercise and used ChatGPT to draft and revise parts of the Python, Flask, JavaScript, tests and docs, including the standalone Canvas adaptation. I directed fixes to credential handling, source-linked annotations, and verification. [Attribution and specific revisions](#attribution) explain what I authored, what was assisted, and why I requested the changes. |
+| **Functionality: requirements implemented and verified** | The repository implements the exercise workflows and has **50 passing local tests**. The [requirement crosswalk](#requirement-crosswalk) separates implemented paths from observed live results. The full live space-role matrix and literal one-account-only case remain open; offline tests do not prove either one. |
 
 ## Code walkthrough
 
@@ -60,9 +72,10 @@ Start with the [panel script and live test checklist](docs/ferry-refit/README.md
 
 ## Requirement crosswalk
 
-| Exercise requirement | Implementation | Do not overclaim |
+| Exercise requirement | Implementation | Live evidence or remaining check |
 | --- | --- | --- |
-| 2.1 · One site admin and four standard users | Local aliases, verification and invitation commands | Alias labels do not prove account ownership or effective product roles. Match the signed-in accounts. |
+| 1 · Dedicated sandbox and API credential | Separate Confluence test site, local-only settings, and hidden token prompt | `verify-site` identified the expected caller in the dedicated tenant; `presenter-refresh` returned shared desk version 2. |
+| 2.1 · One site admin and four standard users | Local aliases, verification and invitation commands | Atlassian Admin showed five active users and one organization admin. Alias labels do not prove the effective roles in each space. |
 | 2.2 · Custom group excludes the administrator | Group preview, reconciliation and exact membership readback | The group was created in Atlassian Admin; its Members tab showed exactly four approved accounts, with Giovanni excluded. The group API check returned 401 during rehearsal. |
 | 2.3 · Collaborative and Restricted workspace permissions | Role-mode detection, additive grants, matrix checks | Both spaces exist. Recheck the Avery/Morgan account-to-space-role mapping; verify read-only using Casey’s real session. |
 | 2.4 · One named reader on a page with an image | Create, attach, restrict and verify; real side-by-side browser proof | The observed live page has Morgan as its sole standard reader **plus** Giovanni’s direct author edit. That is not proof of the literal Morgan-only allowlist. |
@@ -150,9 +163,7 @@ The last command previews without calling the API. To intentionally send the inv
 
 **Giovanni Venegas · Project lead and solution designer**
 
-I led the technical work and reviewed it step by step. My decisions shaped
-the design: what the app can change, where it can run, and what I need to see
-before I call a permissions change successful.
+I was in charge of the exercise from design through delivery: the architecture, the test sandbox, the business scenario, the implementation review, and the acceptance checks. I decided what the app can change, where it can run, and what I need to observe before calling a permissions change successful.
 
 | Engineering decision I led | How it shows up in the implementation |
 | --- | --- |
