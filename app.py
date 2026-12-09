@@ -521,12 +521,15 @@ def create_app():
     @click.option("--live-check", is_flag=True, help="Read current space permissions without changes.")
     @click.option("--confirm-site", default="", help="Exact dedicated site hostname; enables writes.")
     @click.option("--create-page", "with_page", is_flag=True, help="Also publish the synthetic single-reader page.")
-    def workspace_management(live_check, confirm_site, with_page):
+    @click.option("--trace", is_flag=True, help="Report sanitized endpoint status; requires --live-check.")
+    def workspace_management(live_check, confirm_site, with_page, trace):
         # What this does: I separate the workspace preview, live check, and confirmed provisioning
         # options.
         # Why I chose it: Creation and verification are different operations. I reserve write and
         # page-provisioning options for intentional runs against the dedicated sandbox.
         try:
+            if trace and (not live_check or confirm_site or with_page):
+                raise SetupError("--trace is available only with --live-check, without --confirm-site or --create-page.")
             if (live_check and confirm_site) or (with_page and not confirm_site):
                 raise SetupError("Use --live-check alone, or --confirm-site with optional --create-page.")
             # The preview lets me discuss space roles and page visibility without a live token.
@@ -540,13 +543,15 @@ def create_app():
                 raise SetupError("Confirmation must match the exact dedicated site hostname.")
             mapping = roster(config.admin_account_id)
             token = os.environ.get("ATLASSIAN_API_TOKEN") or click.prompt("Atlassian test-site API token", hide_input=True)
-            client = Confluence(config, token)
+            client = Confluence(config, token, trace=click.echo) if trace else Confluence(config, token)
             # Apply and read-only use the same matrix so I can compare plan and observed state.
             results = configure_spaces(client, mapping, apply=bool(confirm_site))
-            try:
-                demo_console.save(config.site, **{key:{"state":"verified" if ok else "present" if sid else "missing"} for key,(sid,ok) in results.items()})
-            except OSError:
-                click.echo("Dashboard receipt not updated. Use Confluence Space Manager.")
+            # A diagnostic trace observes the requests without replacing the last presenter receipt.
+            if not trace:
+                try:
+                    demo_console.save(config.site, **{key:{"state":"verified" if ok else "present" if sid else "missing"} for key,(sid,ok) in results.items()})
+                except OSError:
+                    click.echo("Dashboard receipt not updated. Use Confluence Space Manager.")
             for key, (sid, verified) in results.items():
                 state = "verified assignments" if verified else "assignments not verified" if sid else "not found"
                 click.echo(f"{SPACES[key]} ({key}): {state}")

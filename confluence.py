@@ -132,6 +132,9 @@ class Confluence:
             endpoint = urlsplit(request.full_url)
             path = re.sub(r"^/ex/confluence/[^/]+", "/ex/confluence/{cloudId}", endpoint.path)
             path = re.sub(r"(/group/)[^/]+(?=/membersByGroupId$)", r"\1{groupId}", path)
+            path = re.sub(r"(/wiki/api/v2/spaces/)[^/]+", r"\g<1>{spaceId}", path)
+            path = re.sub(r"(/wiki/api/v2/space-roles/)[^/]+", r"\g<1>{roleId}", path)
+            path = re.sub(r"(/wiki/rest/api/space/)[^/]+", r"\g<1>{spaceKey}", path)
             auth_kind = "Basic" if authenticated else "none"
             self._trace(f"{request.get_method()} {endpoint.hostname} {path} -> {status} (auth: {auth_kind})")
 

@@ -137,3 +137,40 @@ class TerminalRehearsalTests(unittest.TestCase):
         self.assertIn('.venv/bin/python -m flask --app app error-demo', html[start:end])
         self.assertIn('data-copy="error-rehearsal"', html[start:end])
         self.assertIn('group-management --live-check --trace', html[start:end])
+
+class WorkspaceTraceTests(unittest.TestCase):
+    def test_workspace_trace_locates_the_failed_read_without_recording_a_pass(self):
+        from unittest.mock import patch
+        from error_rehearsal import FixtureOpener
+
+        config = Config("sandbox.atlassian.net", "example-cloud", "example-admin", "example-admin@example.test", ())
+        opener = FixtureOpener(b'{"cloudId":"example-cloud"}', b'{"accountId":"example-admin"}',
+                               HTTPError("https://api.atlassian.com", 401, "not for output", {}, None))
+
+        def fixture_client(config, token, *, trace=None):
+            return Confluence(config, token, opener=opener, trace=trace)
+
+        roster = {f"user-{i}": f"example-{i}" for i in range(1, 5)}
+        with patch("app.Config.load", return_value=config), patch("app.roster", return_value=roster), patch("app.Confluence", side_effect=fixture_client), patch("app.demo_console.save") as save:
+            result = app.test_cli_runner().invoke(args=["workspace-management", "--live-check", "--trace"],
+                                                  env={"ATLASSIAN_API_TOKEN":"example-token"})
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn("/wiki/rest/api/user/current -> 200", result.output)
+        self.assertIn("/ex/confluence/{cloudId}/wiki/api/v2/space-role-mode -> 401", result.output)
+        self.assertNotIn("example-token", result.output)
+        self.assertNotIn("example-cloud", result.output)
+        self.assertEqual(opener.calls, 3)
+        save.assert_not_called()
+
+    def test_workspace_trace_disallows_provisioning_and_redacts_space_ids(self):
+        result = app.test_cli_runner().invoke(args=["workspace-management", "--trace", "--confirm-site", "sandbox.atlassian.net", "--create-page"])
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn("only with --live-check", result.output)
+        from error_rehearsal import FixtureOpener
+        events = []
+        client = Confluence(Config("sandbox.atlassian.net", "example-cloud", "example-admin", "example-admin@example.test", ()),
+                            "example-token", opener=FixtureOpener(b'{"results":[]}'), trace=events.append)
+        client._api("/wiki/api/v2/spaces/987654321/role-assignments?cursor=sample")
+        self.assertIn("/spaces/{spaceId}/role-assignments -> 200", events[0])
+        self.assertNotIn("987654321", events[0])
+        self.assertNotIn("sample", events[0])

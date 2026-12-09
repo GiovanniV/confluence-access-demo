@@ -146,6 +146,8 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <details id="api-spaces"><summary>2.3 / Workspace permissions API</summary>
 <p><strong>Read-only, token required.</strong> This command compares live assignments with the planned matrix. It returned 401 in rehearsal, so the full role matrix is still unverified. The offline <a href="#preview">workspace preview</a> shows the intended policy only.</p>
 {{ command("workspace-check",".venv/bin/python -m flask --app app workspace-management --live-check") }}
+<p>If the live check returns 401, use the redacted trace below to identify the failing endpoint. It does not change Confluence or update the local receipt.</p>
+{{ command("workspace-trace",".venv/bin/python -m flask --app app workspace-management --live-check --trace") }}
 <p><a href="#spaces">Workspace permission design</a> · {{ source_link(source_ref('roles')) }}</p>
 </details>
 
