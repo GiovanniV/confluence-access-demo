@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+config.local.json
+
+.oxalis-page.local
+
+.demo-status.local.json
+.demo-state-*

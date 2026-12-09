@@ -1,0 +1,21 @@
+{
+  "site": "replace-with-new-test-site.atlassian.net",
+  "cloud_id": "00000000-0000-0000-0000-000000000000",
+  "admin_account_id": "replace-with-verified-admin-account-id",
+  "admin_email": "admin-user@example.invalid",
+  "standard_emails": [
+    "user-1@example.invalid",
+    "user-2@example.invalid",
+    "user-3@example.invalid",
+    "user-4@example.invalid"
+  ],
+  "standard_account_ids": {
+    "user-1": "replace-with-account-id-1",
+    "user-2": "replace-with-account-id-2",
+    "user-3": "replace-with-account-id-3",
+    "user-4": "replace-with-account-id-4"
+  },
+  "demo_org_id": "",
+  "github_repo": "",
+  "github_commit": ""
+}

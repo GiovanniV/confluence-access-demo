@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ sample.title }} | Oxalis</title><style>
+body{color:#eef4ff;background:#111b2d;font:16px/1.55 system-ui;margin:0}main{max-width:1100px;margin:auto;padding:2rem 1.25rem}a{color:#9af3d8}pre{overflow:auto;background:#0a1322;border:1px solid #354968;border-radius:12px;padding:1.2rem;tab-size:4}h1{line-height:1.18}nav{display:flex;flex-wrap:wrap;gap:1.2rem}p{color:#c4d3ea}</style></head><body><main>
+<nav><a href="/">← Back to demo control panel</a><a href="{{ sample.editor }}">Open this line in VS Code</a>{% if sample.github %}<a href="{{ sample.github }}" target="_blank" rel="noopener noreferrer">Open this line on GitHub ↗</a>{% endif %}</nav>
+<h1>{{ sample.title }}</h1><p><code>{{ sample.file }}:{{ sample.start }}</code> · Read-only source excerpt. No credentials or local settings.</p>
+<pre><code>{{ sample.lines }}</code></pre></main></body></html>

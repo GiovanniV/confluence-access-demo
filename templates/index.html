@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title><style>
+:root{color-scheme:dark;--bg:#101828;--text:#f3f6fc;--muted:#b7c4d8;--line:#34465e;--accent:#85f3d2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#203854,var(--bg) 60%);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:3rem 1.25rem}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.03;letter-spacing:-.045em;margin:.3em 0}.eyebrow,.tag{color:var(--accent);font-weight:700;font-size:.84rem;letter-spacing:.08em}.lede,p{color:var(--muted)}h2,h3{line-height:1.2}
+nav{display:flex;gap:.65rem;flex-wrap:wrap;margin:1.5rem 0 2rem}a{color:var(--accent)}nav a{border:1px solid var(--line);border-radius:6px;padding:.45rem .8rem}
+section{border:1px solid var(--line);background:#182437;padding:clamp(1rem,3vw,2rem);border-radius:14px;margin:1rem 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin:1rem 0}.card{padding:1rem;background:#101c2d;border:1px solid var(--line);border-radius:10px}.card p{margin-bottom:0}.number{display:block;color:var(--accent);font-size:2.2rem;font-weight:700;line-height:1.2}
+aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}.note{color:#f9d998}.steps li{margin:.35rem 0}code{overflow-wrap:anywhere;color:#abf5e0}pre{white-space:pre-wrap;background:#0d1827;padding:.9rem;border-radius:8px}summary{cursor:pointer;font-weight:700}footer{color:var(--muted);padding:.5rem}
+.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.65rem;border-bottom:1px solid var(--line);vertical-align:top}td small{display:block;color:var(--muted)}figure{margin:1rem 0}.ribbon{display:flex;gap:.65rem;flex-wrap:wrap;color:var(--muted);padding:0;list-style:none}.ribbon li{background:#101c2d;border:1px solid var(--line);border-radius:6px;padding:.5rem .8rem}.hint{font-size:.9rem;color:var(--muted)}
+:root{--panel:#17263b;--border:#3b5471}main{max-width:1120px}header{padding:.4rem 0 0}.kicker{margin:0;color:var(--muted);font-size:.93rem}.jump,.actions{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:1rem 0}.jump{padding:.8rem;background:#101c2d;border:1px solid var(--line);border-radius:11px}.button,button{display:inline-block;font:inherit;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:.5rem .8rem;background:#21344d;text-decoration:none;cursor:pointer}.button:hover,button:hover{background:#2d4666}.primary{background:#85f3d2;color:#0b2824;font-weight:700;border-color:#85f3d2}.primary:hover{background:#b4ffe9}.button[hidden]{display:none}.external::after{content:" ↗";color:inherit}.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:.8rem}.quick-grid .card{display:flex;flex-direction:column;gap:.35rem}.quick-grid p{margin:0}.quick-grid h3{margin:.1rem 0}.state-line{padding:.7rem .8rem;background:#101c2d;border:1px solid var(--line);border-radius:8px;margin:.65rem 0}.state-line time{display:block;font-size:.82rem;color:var(--muted)}.status{color:#f4d49a}.status[data-state="ok"]{color:#92f4d0}.copyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55rem;align-items:center}.copyrow pre{margin:.35rem 0}.return{float:right;font-size:.9rem}.instructions{padding-left:1.25em}.instructions li{padding:.25rem 0}.noscript{color:#f4d49a}@media(max-width:520px){.copyrow{grid-template-columns:1fr}.return{float:none;display:block;margin-bottom:.6rem}}
+</style></head><body><main id="top">
+<header><div class="eyebrow">OXALIS DEMO CONTROL PANEL · GIOVANNI VENEGAS</div><h1>Confluence access, live walkthrough</h1><p class="lede">Five demo identities. Two workspaces. One page reserved for a single reviewer.</p>
+<nav aria-label="Walkthrough sections"><a href="#setup">01 Environment</a><a href="#users">02.1 Users</a><a href="#group">02.2 Group</a><a href="#spaces">02.3 Spaces</a><a href="#content">02.4 Page</a><a href="{{ url_for('proof') }}">Live proof</a><a class="primary" href="{{ url_for('constellation_page') }}">3D constellation</a></nav></header>
+{% macro external(label, key) %}{% if nav.links.get(key) %}<a class="button external" href="{{ nav.links[key] }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>{% endif %}{% endmacro %}
+{% macro receipt(key, label) %}{% set item=nav["items"][key] %}<div class="state-line" data-receipt="{{ key }}"><strong>{{ label }}</strong><br><span class="status">{{ item.status }}</span><time>{{ item.get("at","") }}</time><a class="button external" {% if item.url %}href="{{ item.url }}"{% else %}hidden{% endif %} target="_blank" rel="noopener noreferrer">Open {{ label }}</a></div>{% endmacro %}
+{% macro command(id, value) %}<div class="copyrow"><pre><code id="{{ id }}">{{ value }}</code></pre><button type="button" data-copy="{{ id }}">Copy command</button></div>{% endmacro %}
+<section aria-labelledby="start-heading">
+<div class="tag">START HERE · ADMINISTRATOR VIEW</div><h2 id="start-heading">One screen to run the demo</h2><p><a class="button primary" href="{{ url_for('constellation_page') }}">Open the 3D architecture constellation →</a></p>
+<p class="kicker">Sandbox: <strong>{{ site or 'not configured' }}</strong> · Atlassian opens in a new tab so this panel stays put.</p>
+<div class="jump">{{ external("Atlassian Admin: Users","users") }}{{ external("Atlassian Admin: Groups","groups") }}{{ external("Confluence: Space Manager","manager") }}{{ external("Confluence: All Spaces","directory") }}{{ external("Confluence Home","home") }}</div>
+<div class="quick-grid">
+<div class="card"><div class="tag">01 · SHOW THE ROSTER</div><h3>Users and roles</h3><p>Open Users as Giovanni and point out the site admin versus the four standard users.</p><a href="#users">Go to identities ↓</a></div>
+<div class="card"><div class="tag">02 · SHOW THE CODE</div><h3>Explain one API call</h3><p>Show how the tenant is checked before permission changes are allowed.</p><a href="{{ url_for('code_step',step='verify') }}">Read the verification code →</a></div>
+<div class="card"><div class="tag">03 · SEE THE CHANGE</div><h3>Run, then refresh</h3><p>Run a section command in VS Code. Switch to Admin or Confluence and refresh the browser tab.</p><a href="#run">Go to the terminal commands ↓</a></div>
+<div class="card"><div class="tag">04 · PROVE THE RESULT</div><h3>Switch personas</h3><p>Open one link as Morgan and Riley in separate browser profiles.</p><a href="#content">Go to the viewer check ↓</a><a class="button primary" href="{{ url_for('proof') }}">Open proof runner</a></div>
+</div>
+<p class="hint">Admin screens contain real test email addresses. Use the persona cards on this page if you want to keep them off the shared screen.</p>
+</section>
+<section id="setup"><a class="return" href="#top">↑ Control panel</a><div class="tag">01 · ENVIRONMENT</div><h2>Keep the exercise separate</h2><p>I set up a dedicated Atlassian Cloud site for this exercise. That gives me a place to test identity and access changes without touching production. The API credential stays in the terminal session and never appears on this shared screen.</p></section>
+<section id="users"><a class="return" href="#top">↑ Control panel</a><div class="tag">02.1 · USER MANAGEMENT</div><h2>One administrator. Four standard users.</h2><div class="grid">
+<div class="card"><h3>Giovanni · Site Steward</h3><code>admin-user</code><p>Manages the test site and runs the group setup. This identity keeps its existing administrative role.</p></div>
+{% for label, name, persona, collab, restricted, access in people[1:] %}<div class="card"><h3>{{ name }} · {{ persona }}</h3><code>{{ label }}</code></div>{% endfor %}</div><p>These four standard identities let me show what changes when people have different access in each workspace.</p><div class="actions">{{ external("Open the Users directory","users") }}<a class="button" href="{{ url_for('code_step',step='verify') }}">View identity check code</a></div></section>
+<section id="group"><a class="return" href="#top">↑ Control panel</a><div class="tag">02.2 · GROUP MANAGEMENT</div><h2><code>{{ group }}</code></h2>
+<aside><strong class="note">Expected membership · not a live result</strong><br>The terminal's live check reads actual membership back from Confluence.</aside>{{ receipt("group","standard users group") }}<div class="actions">{{ external("Open the Groups directory","groups") }}<a class="button" href="{{ url_for('code_step',step='group') }}">View membership code</a></div>
+<div class="grid"><div class="card"><span class="number">4</span><h3>In the group</h3><p><code>user-1</code>, <code>user-2</code>, <code>user-3</code>, <code>user-4</code></p></div><div class="card"><span class="number">1</span><h3>Kept separate</h3><p><code>admin-user</code> stays outside the group. Its site role is unchanged.</p></div></div>
+<h3>Why I chose a group</h3><p>I want one place to manage the four people who will share an access policy. This exercise uses direct assignments in the workspaces so Avery’s admin role and the other users’ access are explicit. The group on its own doesn’t grant any new space permissions.</p>
+<details open><summary>How I prove it</summary><ol class="steps"><li>I confirm that the API is pointed at my dedicated test site.</li><li>I create the group if it’s missing and add only the four standard account IDs.</li><li>I read the roster back and check for all four expected accounts, no extras, and no administrator.</li></ol><pre><code>python -m flask --app app group-management --live-check</code></pre></details>
+</section><section id="spaces"><a class="return" href="#top">↑ Control panel</a><div class="tag">02.3 · SPACE CONFIGURATION</div><h2>Same people, different access</h2>
+<p>I use the Collaborative Workspace to show how the team can work together, then switch to the Restricted Workspace to show how the same four users can view content without changing it.</p>
+<aside><strong class="note">Expected configuration · not a live result</strong></aside><div class="grid">{{ receipt("OXCOLLAB","Collaborative Workspace") }}{{ receipt("OXRESTRICT","Restricted Workspace") }}</div><div class="actions">{{ external("Open Space Manager","manager") }}{{ external("Open All Spaces","directory") }}<a class="button" href="{{ url_for('code_step',step='spaces') }}">View space permissions code</a></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Demo identity</th><th scope="col">Collaborative</th><th scope="col">Restricted</th></tr></thead>
+<tbody>{% for label, name, persona, collab, restricted, page_access in people %}<tr><th scope="row">{{ name }}<small><code>{{ label }}</code> · {{ persona }}</small></th><td>{{ collab }}</td><td>{{ restricted }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="hint">The names are presentation aliases. No Atlassian profile or site-wide role is renamed.</p></section>
+<section id="content"><a class="return" href="#top">↑ Control panel</a><div class="tag">02.4 · CONTENT CREATION</div><h2>{{ page }}</h2>{{ receipt("page","Design Review Brief") }}<div class="actions"><a class="button" href="{{ url_for('code_step',step='page') }}">View page, attachment, and restriction code</a><a class="button primary" href="{{ url_for('proof') }}">Open the proof runner</a></div>
+<ul class="ribbon"><li>Collaborative Workspace</li><li>One named reader: Morgan</li><li>Synthetic content + attached PNG</li></ul>
+<p>I’m sharing a design-review brief with Morgan. Riley can edit other pages in this workspace, but shouldn’t be able to open this one. I’ll use the same link in two signed-in sessions to show the difference.</p><ol class="instructions"><li>In Collaborative, show Riley editing an ordinary synthetic test page. Do not try to edit the restricted brief as Riley.</li><li>Copy the brief’s URL into Morgan’s signed-in profile and show the image. Open the identical URL as Riley and show the denial.</li><li>Switch to Restricted as a standard user and show that the space can be read but editing is unavailable.</li></ol>
+<details><summary>What counts as proof?</summary><p>Morgan opens the page and sees the embedded image. Riley opens the same URL and is denied. Avery’s ability to administer permissions is separate from direct membership on the page’s reader list.</p></details>
+</section><section id="run"><a class="return" href="#top">↑ Control panel</a><div class="tag">VS CODE · RUN OF SHOW</div><h2>Preview, apply, verify</h2>
+<p>Run these from the Oxalis project terminal. Use the hidden token prompt. Never show or paste a credential into a command. The panel does not store the token or send writes.</p>
+<h3>Preview the matrix (offline)</h3>{{ command("preview",".venv/bin/python -m flask --app app workspace-management") }}
+{% if site %}<h3>Apply one change at a time (dedicated site)</h3>{{ command("group-command",".venv/bin/python -m flask --app app group-management --confirm-site " ~ site) }}{{ command("space-command",".venv/bin/python -m flask --app app workspace-management --confirm-site " ~ site) }}{{ command("page-command",".venv/bin/python -m flask --app app workspace-management --confirm-site " ~ site ~ " --create-page") }}{% endif %}
+<h3>Read live results without writing to Atlassian</h3>{{ command("refresh",".venv/bin/python -m flask --app app demo-refresh") }}
+<p class="hint">Receipts above update automatically when the terminal records a result. Direct workspace and page links appear only after the matching resource is confirmed. The page receipt records its allowlist at publish time, not a new access test. Reload an Atlassian tab to see current server state.</p>
+<noscript><p class="noscript">Refresh this page manually to pick up new verification receipts.</p></noscript>
+</section><footer>Local walkthrough · Flask + Confluence Cloud REST API{% if repo.url %} · <a href="{{ repo.url }}" rel="noopener noreferrer" target="_blank">Source on GitHub ↗</a>{% endif %}</footer></main>
+<script>
+for(const button of document.querySelectorAll("[data-copy]")){
+  button.addEventListener("click", async () => {
+    try {await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);button.textContent="Copied";}
+    catch {button.textContent="Select the command to copy";}
+  });
+}
+async function updateReceipts(){
+  try{
+    const response=await fetch("{{ url_for('demo_status') }}",{cache:"no-store"});
+    if(!response.ok)return;
+    const data=await response.json();
+    for(const box of document.querySelectorAll("[data-receipt]")){
+      const item=data[box.dataset.receipt];
+      if(!item)continue;
+      const status=box.querySelector(".status"),time=box.querySelector("time"),anchor=box.querySelector("a");
+      status.textContent=item.status;
+      status.dataset.state=item.status.includes("verified")&&!item.status.includes("not verified")&&!item.status.includes("Not verified")||item.status.includes("confirmed when published")?"ok":"pending";
+      time.dateTime=item.at||"";
+      time.textContent=item.at?"API receipt: "+new Date(item.at).toLocaleString():"";
+      if(item.url){anchor.href=item.url;anchor.hidden=false;}else{anchor.removeAttribute("href");anchor.hidden=true;}
+    }
+  }catch{/* Keep the last known receipt visible, not a false live success. */}
+}
+updateReceipts();setInterval(updateReceipts,4000);
+</script></body></html>

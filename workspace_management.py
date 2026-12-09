@@ -1,0 +1,294 @@
+"""Oxalis §2.3–2.4: space access and a single-reader synthetic page."""
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+from uuid import uuid4
+import struct
+import zlib
+
+from confluence import SetupError
+from group_management import query, SLOTS
+
+V1 = "/wiki/rest/api"
+V2 = "/wiki/api/v2"
+SPACES = {"OXCOLLAB": "Collaborative Workspace", "OXRESTRICT": "Restricted Workspace"}
+MARKER = "Oxalis take-home demo: isolated synthetic workspace"
+PAGE = "Design Review Brief: Access Before Release"
+PAGE_LEDGER = Path(".oxalis-page.local")
+IMAGE = "oxalis-access-layers.png"
+PEOPLE = (
+    ("admin-user", "Giovanni", "Site Steward", "Default administrator", "Only administrator", "Not on allowlist"),
+    ("user-1", "Avery", "Workspace Lead", "Space administrator", "Read only", "Denied"),
+    ("user-2", "Morgan", "Design Reviewer", "Read and write", "Read only", "Only intended reader"),
+    ("user-3", "Riley", "Content Author", "Read and write", "Read only", "Denied"),
+    ("user-4", "Casey", "QA Reviewer", "Read and write", "Read only", "Denied"),
+)
+READ = ("read", "space")
+WRITE = ("create", "page")
+ADMIN = ("administer", "space")
+ROLE = "Oxalis Read Only"
+
+
+def rows(client, path, **params):
+    cursor = None
+    seen = set()
+    for _ in range(100):
+        request = query(path, **params, cursor=cursor) if cursor else query(path, **params) if params else path
+        data = client._api(request)
+        results, links = data.get("results"), data.get("_links", {})
+        if not isinstance(results, list) or any(not isinstance(x, dict) for x in results) or not isinstance(links, dict):
+            raise SetupError("Unexpected paginated response. Stopping.")
+        yield from results
+        link = links.get("next")
+        if not link:
+            return
+        cursor = parse_qs(urlsplit(link).query).get("cursor", [None])[0]
+        if not cursor or cursor in seen:
+            raise SetupError("Could not verify the complete result set.")
+        seen.add(cursor)
+    raise SetupError("Pagination exceeded its safety limit.")
+
+
+def number(value):
+    v = str(value)
+    if not v.isascii() or not v.isdecimal() or int(v) < 1:
+        raise SetupError("Confluence did not return a valid resource ID.")
+    return v
+
+
+def unique(results, purpose):
+    result = list(results)
+    if len(result) != 1 or not result[0].get("id"):
+        raise SetupError(f"Could not identify exactly one {purpose}. No guessed assignment.")
+    return result[0]
+
+
+def lookup_space(client, key):
+    options = list(rows(client, f"{V2}/spaces", keys=key, **{"description-format":"plain"}))
+    if not options:
+        return None
+    space = unique(options, "space for the exercise key")
+    desc = space.get("description", {})
+    text = desc.get("plain", {}).get("value") if isinstance(desc, dict) else None
+    if not text and isinstance(desc, dict):
+        text = desc.get("value")
+    if space.get("key") != key or space.get("name") != SPACES[key] or text != MARKER:
+        raise SetupError("A space already uses that key without the exercise marker. It was not changed.")
+    return number(space["id"])
+
+
+def read_only_role(client, viewer, roles, apply):
+    view_set = set(viewer.get("spacePermissions") or [])
+    catalog = {p["id"]: p for p in rows(client, f"{V2}/space-permissions") if p.get("id")}
+    view_labels = {"view", "view space", "view content", "view space and its content", "view space and content", "read"}
+    roots = [i for i in view_set if catalog.get(i, {}).get("displayName", "").strip().casefold() in view_labels]
+    if len(roots) != 1:
+        raise SetupError("Could not identify the tenant’s pure View permission. Do not substitute Viewer, which can comment.")
+    expected = set(roots)
+    pending = list(roots)
+    while pending:
+        for dep in catalog[pending.pop()].get("requiredPermissionIds") or []:
+            if dep not in catalog or dep not in view_set:
+                raise SetupError("Unknown prerequisite for the read-only role.")
+            if dep not in expected:
+                if catalog[dep].get("displayName", "").strip().casefold() not in view_labels:
+                    raise SetupError("Review the requested read-only role prerequisite before applying.")
+                expected.add(dep)
+                pending.append(dep)
+    existing = [r for r in roles if r.get("name") == ROLE]
+    if not existing and not apply:
+        return None
+    role = unique(existing, "Oxalis read-only role") if existing else client._api(f"{V2}/space-roles", {
+        "name": ROLE, "description": "Oxalis demo: view only; no editing, commenting or administration.",
+        "spacePermissions": sorted(expected),
+    })
+    if not role.get("id") or set(role.get("spacePermissions") or []) != expected:
+        raise SetupError("The Oxalis read-only role has unexpected capabilities. It was not assigned.")
+    return str(role["id"])
+
+
+def configure_spaces(client, roster, *, apply=False):
+    admin = client.config.admin_account_id
+    if set(roster) != set(SLOTS) or len(set(roster.values())) != 4 or admin in roster.values():
+        raise SetupError("An administrator and four distinct standard accounts are required.")
+    client.verify()
+    mode = client._api(f"{V2}/space-role-mode").get("mode")
+    if mode == "ROLES_TRANSITION":
+        raise SetupError("This site is transitioning to space roles. Review both access layers before applying; no workspace writes.")
+    if mode not in {"PRE_ROLES", "ROLES"}:
+        raise SetupError("Unrecognized Confluence space-role mode; no workspace writes.")
+    spaces = {key: lookup_space(client, key) for key in SPACES}
+    role_mode = mode != "PRE_ROLES"
+    roles = {}
+    if role_mode:
+        available = list(rows(client, f"{V2}/space-roles"))
+        for name in ("Admin", "Collaborator", "Viewer"):
+            r = unique((x for x in available if x.get("type") == "SYSTEM" and x.get("name") == name), f"system role {name}")
+            roles[name] = r
+        view = read_only_role(client, roles["Viewer"], available, apply)
+    else:
+        view = None
+    outcomes = {}
+    for key, name in SPACES.items():
+        space_id = spaces[key]
+        if not space_id and not apply:
+            outcomes[key] = (None, False)
+            continue
+        if not space_id:
+            if role_mode:
+                result = client._api(f"{V2}/spaces", {"key":key, "name":name,
+                    "description":{"representation":"plain","value":MARKER}, "createPrivateSpace":True,
+                    "roleAssignments":[{"principal":{"principalType":"USER","principalId":admin},
+                                        "roleId":str(roles["Admin"]["id"])}]})
+            else:
+                result = client._api(f"{V1}/space/_private", {"key":key, "name":name,
+                    "description":{"plain":{"representation":"plain","value":MARKER}}})
+            if result.get("key") != key or result.get("name") != name:
+                raise SetupError("Created space identity was not confirmed. Check Confluence before retrying.")
+            space_id = number(result.get("id"))
+        collab = key == "OXCOLLAB"
+        if role_mode:
+            admin_id, collab_id = str(roles["Admin"]["id"]), str(roles["Collaborator"]["id"])
+            wanted = {admin: admin_id, **{account: (admin_id if slot == "user-1" else collab_id) if collab else view for slot, account in roster.items()}}
+            if view is None and not collab:
+                outcomes[key] = (space_id, False)
+                continue
+            verified = role_assignments(client, space_id, wanted, admin, apply)
+        else:
+            wanted = {account: ({READ, WRITE, ADMIN} if slot == "user-1" else {READ, WRITE}) if collab else {READ} for slot, account in roster.items()}
+            verified = legacy_assignments(client, key, space_id, wanted, admin, apply)
+        outcomes[key] = (space_id, verified)
+    return outcomes
+
+
+def role_assignments(client, space_id, want, admin, apply):
+    path = f"{V2}/spaces/{space_id}/role-assignments"
+    def inspect():
+        found = {}
+        for row in rows(client, path):
+            p = row.get("principal", {})
+            account = p.get("principalId")
+            if p.get("principalType") != "USER" or account not in want or account in found or not row.get("roleId"):
+                raise SetupError("Unexpected user, group, or broad role assignment. Nothing was automatically removed.")
+            found[account] = str(row["roleId"])
+        if found.get(admin) != want[admin]:
+            raise SetupError("Creator’s existing admin role could not be confirmed. It was not overwritten.")
+        if any(want[a] != r for a,r in found.items()):
+            raise SetupError("An existing exercise role differs from the matrix. Review the space before applying.")
+        return found
+    current = inspect()
+    if apply and current != want:
+        changes = [{"principal":{"principalType":"USER","principalId":a},"roleId":r} for a,r in want.items() if a not in current]
+        client._api(path, changes)
+        current = inspect()
+    return current == want
+
+
+def legacy_assignments(client, key, space_id, want, admin, apply):
+    def inspect():
+        found = {i:set() for i in (admin,*want)}
+        for row in rows(client, f"{V2}/spaces/{space_id}/permissions"):
+            p, action = row.get("principal", {}), row.get("operation", {})
+            user = p.get("id")
+            if p.get("type") != "user" or user not in found:
+                raise SetupError("Space contains an unexpected user, group, or anonymous grant.")
+            found[user].add((action.get("key"),action.get("targetType")))
+        if ADMIN not in found[admin] or READ not in found[admin]:
+            raise SetupError("Creator’s default admin access could not be confirmed.")
+        if any(not found[u].issubset(expected) for u,expected in want.items()):
+            raise SetupError("Unexpected extra permission for a demo user. Nothing was automatically removed.")
+        return found
+    current = inspect()
+    if apply:
+        for user, expected in want.items():
+            for op,target in sorted(expected - current[user]):
+                client._api(f"{V1}/space/{key}/permission", {"subject":{"type":"user","identifier":user},
+                    "operation":{"key":op,"target":target}})
+        current = inspect()
+    return all(current[u] == expected for u,expected in want.items())
+
+
+def diagram():
+    # A simple, self-contained PNG: green space gate, blue authoring gate, one gold page gate.
+    w, h = 600, 184
+    rgba = bytearray(bytes([19,31,49]) * w * h)
+    def rect(x,y,width,height,color):
+        rgb = bytes(color) * width
+        for dy in range(y,y+height):
+            begin = (dy*w+x)*3
+            rgba[begin:begin+width*3] = rgb
+    colors = ((133,243,210),(114,167,252),(248,196,119))
+    for i,color in enumerate(colors):
+        x = 35+188*i
+        rect(x,30,154,124,color)
+        rect(x+4,34,146,116,(28,46,69))
+        if i<2:
+            rect(x+158,88,24,8,(169,191,223))
+        for n in range((4,3,1)[i]):
+            rect(x+25+27*n,73,17,17,color)
+            rect(x+21+27*n,98,25,12,color)
+    def chunk(kind,data):
+        return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xFFFFFFFF)
+    raw = b"".join(b"\0"+rgba[y*w*3:(y+1)*w*3] for y in range(h))
+    return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
+
+
+def exact_read(response, viewer):
+    items = response.get("results")
+    if not isinstance(items, list) or len([r for r in items if r.get("operation") == "read"]) != 1:
+        return False
+    read = next(r for r in items if r.get("operation") == "read").get("restrictions", {})
+    users, groups = read.get("user", {}), read.get("group", {})
+    for item in (users, groups):
+        if not isinstance(item.get("results"),list) or item.get("_links", {}).get("next") or item.get("totalSize", len(item["results"])) != len(item["results"]):
+            return False
+    return [u.get("accountId") for u in users["results"]] == [viewer] and groups["results"] == []
+
+
+def create_page(client, space_id, viewer, *, ledger=PAGE_LEDGER):
+    if ledger.exists():
+        raise SetupError("This checkout already started a demo page. Check the recorded page ID before creating another.")
+    existing = [p for p in rows(client, f"{V2}/spaces/{space_id}/pages", title=PAGE) if p.get("title") == PAGE]
+    if existing:
+        raise SetupError("A visible page already has the demo title. Check it manually to avoid changing or duplicating it.")
+    # Reserve this run even if a network timeout leaves creation ambiguous.
+    try:
+        with ledger.open("x") as file:
+            file.write("Unconfirmed page creation; inspect Confluence before retrying.\n")
+    except OSError:
+        raise SetupError("Could not reserve the page record; no page request sent.") from None
+    plain = "<p>Synthetic Oxalis exercise. No customer data.</p>"
+    new = client._api(f"{V2}/pages", {"spaceId":space_id,"status":"current","title":PAGE,
+        "body":{"representation":"storage","value":plain}})
+    page_id = number(new.get("id"))
+    ledger.write_text(page_id + "\n")
+    if new.get("title") != PAGE or str(new.get("spaceId")) != space_id:
+        raise SetupError("Page creation could not be verified. Inspect the test site before retrying.")
+    try:
+        boundary = uuid4().hex
+        head = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{IMAGE}"\r\n'
+                'Content-Type: image/png\r\n\r\n').encode()
+        raw = head + diagram() + f"\r\n--{boundary}--\r\n".encode()
+        attachments = client._request(f"{V1}/content/{page_id}/child/attachment", raw=raw,
+            headers={"Content-Type":f"multipart/form-data; boundary={boundary}","X-Atlassian-Token":"nocheck"})
+        if [a.get("title") for a in attachments.get("results", [])] != [IMAGE]:
+            raise SetupError("The PNG attachment was not confirmed.")
+        version = new.get("version", {}).get("number")
+        if type(version) is not int or version < 1:
+            raise SetupError("The page version could not be confirmed.")
+        html = ('<h2>Review objective</h2><p>Check the difference between workspace membership, authoring access, '
+                'and a page reserved for one designated reviewer. This brief is synthetic.</p>'
+                f'<ac:image ac:alt="Access narrows across three gates: four standard users, three collaborators, one reviewer.">'
+                f'<ri:attachment ri:filename="{IMAGE}" /></ac:image>'
+                '<p><strong>Decision:</strong> Morgan reviews the draft before wider publication.</p>')
+        saved = client._request(f"{V2}/pages/{page_id}", {"id":page_id,"status":"current","title":PAGE,
+            "body":{"representation":"storage","value":html},"version":{"number":version+1}}, method="PUT")
+        if str(saved.get("id")) != page_id or saved.get("version", {}).get("number") != version+1:
+            raise SetupError("Versioned page update was not confirmed.")
+        path = f"{V1}/content/{page_id}/restriction"
+        data = client._request(path, {"results":[{"operation":"read","restrictions":{
+            "user":{"results":[{"accountId":viewer}]},"group":{"results":[]}}}]}, method="PUT")
+        if not exact_read(data, viewer):
+            raise SetupError("The API response did not confirm the one-user allowlist. Check through the viewer session.")
+    except SetupError as error:
+        raise SetupError(f"Page ID {page_id}: {error} Inspect this synthetic page before attempting another create.") from None
+    return page_id
