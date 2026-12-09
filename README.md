@@ -383,12 +383,13 @@ shown by Atlassian Admin; do not use a Cloud ID in its place.
   aid; Confluence Cloud enforces the actual permissions. Reviewers cannot open
   your localhost URL, so show the runner by screen share.
 - Open [the proof runner](http://127.0.0.1:5002/proof). The anchors
-  `#morgan`, `#riley`, and `#avery` jump to the three checks. The runner shows
+  `#giovanni`, `#morgan`, `#riley`, `#avery`, and `#casey` jump to the five visible account checks. The runner shows
   the same configured Confluence URL for every profile. It does not prove which person is signed in.
 - Use two independently authenticated browser profiles for Morgan and Riley.
   Open the same permalink in both. Show the rendered image in Morgan’s session
-  and the access denial in Riley’s; use Avery to show space administration is
-  separate. The comparison page links to the live browser sessions; it does not record an automated access test.
+  and the access denial in Riley’s. Then open the same URL as Avery and Casey
+  to show the remaining denials, and as Giovanni to show author Edit. The runner
+  links to Confluence; it does not record an automated access test.
 - **GitHub is for the sanitized code, not hosting:** never publish the
   original exercise document, tokens, actual user addresses, sandbox IDs,
   local config, evidence/screenshots with identifying data, or `.venv`.

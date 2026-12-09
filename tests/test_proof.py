@@ -16,8 +16,13 @@ class ProofTests(TestCase):
         with patch.object(dc,"read_json",return_value={}), patch.object(dc,"tenant",return_value=("", "")):
             response = app.test_client().get("/proof")
         self.assertEqual(response.status_code,200)
-        for name in ("morgan","riley","avery"):
-            self.assertIn(f'id="{name}"',response.text)
+        for name, badge in (("giovanni", "EDIT"), ("morgan", "READ ONLY"),
+                            ("riley", "LOCKED"), ("avery", "LOCKED"), ("casey", "LOCKED")):
+            with self.subTest(name=name):
+                card = response.text.split(f'<article id="{name}">', 1)[1].split("</article>", 1)[0]
+                self.assertIn(f' / {badge}</p>', card)
+                self.assertIn(f'href="/accounts/{name}#restricted-review"', card)
+        self.assertNotIn("<details", response.text)
         self.assertIn("No live page link is available yet",response.text)
         self.assertIn("Not an automated test",response.text)
         self.assertNotIn('type="checkbox"',response.text)

@@ -290,12 +290,14 @@ def create_app():
     def proof():
         local, live = story_context()
         accounts = {role["id"]: role for role in ferry_demo.role_cards(local)}
-        # These three outcomes show that being able to contribute to a shared space
-        # does not automatically let that account see the commercial proposal.
+        # I list all five identities explicitly. Three accounts share a denied outcome,
+        # which is separate from their access elsewhere in Confluence.
         sequence = (
             ("giovanni", "01", "EDIT", "Open the review and point to Edit. You don’t need to modify the page."),
             ("morgan", "02", "READ ONLY", "Show the proposal and embedded diagram. Confirm there’s no Edit control."),
             ("riley", "03", "LOCKED", "Open the identical URL. Show the lock screen, then return to the shared shift brief."),
+            ("avery", "04", "LOCKED", "Show the lock screen. Workspace administration is separate from direct access to this review."),
+            ("casey", "05", "LOCKED", "Show the lock screen. Contributing inspection evidence does not open the commercial proposal."),
         )
         response = app.make_response(render_template("proof.html", live=live, accounts=accounts, sequence=sequence))
         response.headers["Cache-Control"] = "no-store"

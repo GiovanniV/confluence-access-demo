@@ -304,6 +304,18 @@
   background:#fff0e9;
 }
 
+/* I show all five proof cards together on a wide screen and let them wrap on smaller displays. */
+.ferry .proof-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+}
+.ferry .proof-grid article {
+  display:flex;
+  flex-direction:column;
+}
+.ferry .proof-grid .actions {
+  margin-top:auto;
+}
+
 .ferry .proof-url code,.ferry .proof-email code {
   overflow-wrap:anywhere;
 }

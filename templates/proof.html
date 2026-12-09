@@ -7,17 +7,18 @@
 {{ mast('', has_local_logo) }}
 <header class="stage-hero stage-compact">
 <div><p class="eyebrow">GIOVANNI’S PRESENTER DESK / LIVE TEST</p>
-<h1>One page. Three outcomes.</h1>
-<p class="lede">Open the same CR-017 review in separate signed-in Chrome profiles. Show Edit as Giovanni, read without Edit as Morgan, then the lock screen as Riley.</p>
+<h1>One page. Five accounts.</h1>
+<p class="lede">Open the same CR-017 review in five signed-in Chrome profiles. Giovanni can edit as the author, Morgan can read without editing, and Riley, Avery, and Casey see the lock screen.</p>
 <div class="actions">{{ copy(live,'review','Copy the same CR-017 link') }}{{ target(live,'review','Open CR-017 in this profile',true) }}<a class="button" href="{{ url_for('role_workspace',role='giovanni') }}">Back to Giovanni’s desk</a></div>
 {% if live.get('review') %}<p class="proof-url"><code id="page-url">{{ live.review }}</code></p>{% else %}<p>No live page link is available yet. Configure the CR-017 sandbox link before rehearsing.</p>{% endif %}
 <p class="copy-status" role="status" aria-live="polite"></p></div>
-<aside class="stage-board"><p class="tag">PANEL TALK TRACK</p><p>“I’m opening the exact same URL three times. The only thing I change is the signed-in account. Confluence, not Flask, decides what they can do.”</p><small>Use separate Chrome profiles. Opening a new tab does not switch accounts.</small></aside>
+<aside class="stage-board"><p class="tag">PANEL TALK TRACK</p><p>“I’m opening the exact same URL in all five profiles. The only thing I change is the signed-in account. Confluence, not Flask, decides what they can do.”</p><small>Use separate Chrome profiles. Opening a new tab does not switch accounts.</small></aside>
 </header>
-{# These cards state the expected author, reviewer, and denied-user outcomes. The result is visible in Confluence, not calculated in this template. #}
-<section class="stage-section" aria-label="Live access comparison">
-<div class="stage-steps">
-{# The same URL appears once at the top. The three cards provide the expected outcomes and launch the corresponding role views for the separate sessions. #}
+{# Each card gives one signed-in account an explicit outcome. The result is visible in Confluence, not calculated in this template. #}
+<section class="stage-section" aria-labelledby="proof-accounts">
+<h2 id="proof-accounts">Check all five accounts</h2>
+<div class="stage-steps proof-grid">
+{# The same URL appears once at the top. The five cards keep each account visible and link to the corresponding role view for the separate session. #}
 {% for id,order,outcome,show in sequence %}
 {% set role = accounts[id] %}
 <article id="{{ id }}"><p class="tag">{{ order }} / {{ outcome }}</p><h2>{{ role.name }}</h2>
@@ -33,8 +34,5 @@
 <div><p class="tag">FOLLOW-UP / SHOW WHAT STILL WORKS</p><h2>Riley can still edit the shared shift brief</h2><p>Use Riley’s profile again and look for Edit on SHIFT-04. This shows that the restriction is on CR-017, not on Riley’s ability to do shared work.</p>
 <div class="actions">{{ copy(live,'shift','Copy the SHIFT-04 link') }}{{ target(live,'shift','Open SHIFT-04 in this profile') }}<a href="{{ url_for('code_step',step='page') }}">Show the restriction code →</a>{{ source_link(source_ref('page')) }}</div></div>
 </section>
-<details id="avery"><summary>Two more profiles: Avery and Casey</summary>
-<p>Both should be denied on CR-017. Avery’s ability to manage the space and Casey’s ability to read the acceptance register are separate checks.</p>
-<div class="actions"><a href="{{ url_for('role_workspace',role='avery') }}#restricted-review">Open Avery’s demo view</a><a href="{{ url_for('role_workspace',role='casey') }}#restricted-review">Open Casey’s demo view</a></div></details>
 <p class="role-boundary"><strong>Not an automated test.</strong> This page opens the real Confluence destination; it does not fetch the private content, verify your browser identity, or grant permissions.</p>
 </main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script></body></html>
