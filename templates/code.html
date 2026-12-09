@@ -1,5 +1,45 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ sample.title }} | Oxalis</title><style>
-body{color:#eef4ff;background:#111b2d;font:16px/1.55 system-ui;margin:0}main{max-width:1100px;margin:auto;padding:2rem 1.25rem}a{color:#9af3d8}pre{overflow:auto;background:#0a1322;border:1px solid #354968;border-radius:12px;padding:1.2rem;tab-size:4}h1{line-height:1.18}nav{display:flex;flex-wrap:wrap;gap:1.2rem}p{color:#c4d3ea}</style></head><body><main>
-<nav><a href="/">← Back to demo control panel</a><a href="{{ sample.editor }}">Open this line in VS Code</a>{% if sample.github %}<a href="{{ sample.github }}" target="_blank" rel="noopener noreferrer">Open this line on GitHub ↗</a>{% endif %}</nav>
-<h1>{{ sample.title }}</h1><p><code>{{ sample.file }}:{{ sample.start }}</code> · Read-only source excerpt. No credentials or local settings.</p>
-<pre><code>{{ sample.lines }}</code></pre></main></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ sample.title }} | Oxalis</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1729;--panel:#13223a;--edge:#35496a;--ink:#f2f6ff;--muted:#becce2;--a:#8df1d6;--b:#acd0ff;--c:#ffdb9c}
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 80% 0,#243756,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:0}main{max-width:1380px;margin:auto;padding:1.75rem 1.25rem 3rem}a{color:var(--a)}nav{display:flex;flex-wrap:wrap;gap:.55rem 1.35rem}h1{font-size:clamp(2.05rem,4.5vw,3.75rem);line-height:1.04;letter-spacing:-.045em;margin:.35rem 0}p{color:var(--muted)}h2,h3{line-height:1.2;margin:.35rem 0}.eyebrow{color:var(--a);font-weight:780;font-size:.79rem;letter-spacing:.12em}.meta{margin:.65rem 0 1.1rem}.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:1.2rem;align-items:start}.source,.notes{min-width:0;border:1px solid var(--edge);border-radius:14px;background:var(--panel);overflow:hidden}.panelhead{padding:.75rem 1rem;border-bottom:1px solid var(--edge)}.panelhead h2{font-size:1rem}.source-scroll{max-height:min(68vh,710px);overflow:auto;background:#0a1425;padding:.6rem .8rem .8rem}.line{display:grid;grid-template-columns:3.2rem minmax(0,1fr);align-items:start;gap:.55rem;border-left:3px solid transparent;padding:.06rem .3rem;scroll-margin-top:1rem}.line-number{font:12px/1.7 ui-monospace,monospace;color:#a9bbd5;text-align:right;text-decoration:none;padding:.13rem .25rem}.line code{white-space:pre-wrap;overflow-wrap:anywhere;font:clamp(.71rem,1.05vw,.91rem)/1.68 ui-monospace,SFMono-Regular,Consolas,monospace}.c01{--cue:var(--a);--tint:#153037}.c02{--cue:var(--b);--tint:#192d4c}.c03{--cue:var(--c);--tint:#362f28}.line[data-cue]{background:var(--tint);border-color:var(--cue)}.line.active,.line:target{background:#293f59;border-color:var(--cue,var(--a));outline:1px solid #8aa1c2}.notes{padding:.85rem 1rem 1rem}.notes p{margin:.45rem 0}.cue-list{display:grid;gap:.65rem;margin-top:.85rem}.cue{padding:.68rem .78rem;background:#0e1b2e;border:1px solid var(--edge);border-radius:9px}.cue.active{border-color:var(--cue)}.cue h3{font-size:.99rem}.cue h3 a{color:var(--cue);text-underline-offset:.2em}.cue p{font-size:.93rem}.pill{color:var(--cue);font:750 .76rem ui-monospace,monospace;margin-right:.42rem}.range{color:var(--muted);font:12px ui-monospace,monospace}.hint{font-size:.88rem}a:focus-visible{outline:2px solid var(--a);outline-offset:3px}.switcher{margin-top:1.15rem}.switcher a[aria-current]{color:var(--ink);text-decoration:none;font-weight:720}
+@media(max-width:790px){.split{grid-template-columns:1fr}.notes{grid-row:1}.source-scroll{max-height:60vh}}
+@media print{body{background:white;color:black}.split{display:block}.source-scroll{max-height:none;overflow:visible}.line code,.line-number,p,.eyebrow,.cue h3 a{color:black}.notes,.source,.source-scroll,.cue,.line[data-cue]{background:white}}
+</style></head><body><main>
+<nav aria-label="Demo links">
+<a href="/constellation#{{ {'verify':'console','rest':'api','group':'group','spaces':'OXCOLLAB','page':'page'}[sample.step] }}">← Constellation</a><a href="/">Control panel</a><a href="{{ sample.editor }}">Open this line in VS Code</a>{% if sample.github %}<a href="{{ sample.github }}" target="_blank" rel="noopener noreferrer">Open this line on GitHub ↗</a>{% endif %}
+</nav>
+<header><p class="eyebrow">OXALIS · CODE WALKTHROUGH</p><h1>{{ sample.title }}</h1><p class="meta"><code>{{ sample.file }}:{{ sample.start }}</code> · Source excerpt only. No credentials or local settings.</p></header>
+<div class="split">
+<section class="source" aria-label="Annotated source code">
+<div class="panelhead"><h2>Source code</h2></div>
+<div class="source-scroll" tabindex="0" aria-label="Scrollable Python source">
+{% for line in sample.code %}<div class="line{% if line.cue %} c{{ line.cue }}{% endif %}" id="L{{ line.number }}"{% if line.cue %} data-cue="{{ line.cue }}"{% endif %}><a class="line-number" href="#L{{ line.number }}" aria-label="Line {{ line.number }}">{{ line.number }}</a><code>{{ line.text if line.text else ' ' }}</code></div>{% endfor %}
+</div></section>
+<aside class="notes" aria-label="Giovanni’s presenter notes">
+<p class="eyebrow">GIOVANNI’S TALK TRACK</p><h2>What it does and why</h2><p class="hint">Click a note to jump to the matching highlighted lines.</p>
+<div class="cue-list">{% for cue in sample.cues %}<article class="cue c{{ cue.key }}" data-note="{{ cue.key }}"><h3><span class="pill">{{ cue.key }}</span><a href="#L{{ cue.first }}" data-jump="{{ cue.key }}">{{ cue.title }}</a></h3><div class="range">Line{% if cue.first != cue.last %}s{% endif %} {{ cue.first }}{% if cue.first != cue.last %}–{{ cue.last }}{% endif %}</div><p>{{ cue.description }}</p></article>{% endfor %}</div>
+</aside>
+</div>
+<nav class="switcher" aria-label="All code walkthroughs">{% for slug,label in [('verify','Tenant & caller'),('rest','REST client'),('group','Group membership'),('spaces','Space access'),('page','Page & proof')] %}<a href="{{ url_for('code_step',step=slug) }}"{% if slug == sample.step %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<script>
+const scrollBox=document.querySelector('.source-scroll');
+function findCue(scroll){
+  const target=document.getElementById(location.hash.slice(1));
+  if(!target||!target.classList.contains('line'))return;
+  const key=target.dataset.cue;
+  for(const x of document.querySelectorAll('[data-cue],[data-note]'))x.classList.toggle('active',Boolean(key)&&(x.dataset.cue===key||x.dataset.note===key));
+  if(scroll&&matchMedia('(min-width:791px)').matches){
+    scrollBox.scrollTop+=target.getBoundingClientRect().top-scrollBox.getBoundingClientRect().top-9;
+  }
+}
+for(const note of document.querySelectorAll('[data-jump]')){
+  note.addEventListener('click', event=>{
+    if(!matchMedia('(min-width:791px)').matches)return;
+    event.preventDefault();history.pushState(null,'',note.hash);findCue(true);
+  });
+}
+window.addEventListener('hashchange',()=>findCue(true));findCue(true);
+</script>
+</main></body></html>

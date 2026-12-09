@@ -7,6 +7,7 @@ from uuid import UUID
 import json
 import re
 
+from code_walkthrough import CUES
 from confluence import SetupError
 from group_management import GROUP, GROUPS, pages
 from workspace_management import lookup_space, configure_spaces, SPACES
@@ -14,7 +15,8 @@ from workspace_management import lookup_space, configure_spaces, SPACES
 ROOT = Path(__file__).resolve().parent
 STATE = ROOT / ".demo-status.local.json"
 SOURCE = {
-    "verify": ("confluence.py", "def verify(", 18, "Verify the test tenant and caller"),
+    "verify": ("confluence.py", "def verify(", 8, "Verify the test tenant and caller"),
+    "rest": ("confluence.py", "def _json(", 29, "Send a controlled Confluence REST request"),
     "group": ("group_management.py", "def reconcile(", 74, "Reconcile group membership"),
     "spaces": ("workspace_management.py", "def configure_spaces(", 52, "Create private spaces and check permissions"),
     "page": ("workspace_management.py", "def create_page(", 59, "Upload the image and restrict the page"),
@@ -158,7 +160,22 @@ def source(step):
     path = ROOT / name
     lines = path.read_text().splitlines()
     offset = next(i for i,line in enumerate(lines) if needle in line)
+    excerpt = lines[offset:offset+length]
+    annotations, by_line = [], {}
+    for key, title_text, description, first, last in CUES.get(step, ()):
+        parts = first.splitlines()
+        begin = next((j for j in range(len(excerpt) - len(parts) + 1)
+                      if all(part in excerpt[j+k] for k, part in enumerate(parts))), None)
+        if begin is None:
+            continue
+        end = next((j for j in range(begin, len(excerpt)) if last and last in excerpt[j]), begin)
+        annotations.append({"key":key,"title":title_text,"description":description,
+                            "first":offset+begin+1, "last":offset+end+1})
+        for j in range(begin,end+1):
+            by_line[j] = key
+    code = [{"number":offset+j+1,"text":line,"cue":by_line.get(j,"")} for j,line in enumerate(excerpt)]
     repo = repository()
     github = f"{repo['url']}/blob/{repo['sha']}/{name}#L{offset+1}" if repo.get("sha") else ""
     return {"title":title,"file":name,"start":offset+1,"lines":"\n".join(lines[offset:offset+length]),
-            "editor":"vscode://file"+quote(str(path),safe="/")+f":{offset+1}","github":github}
+            "editor":"vscode://file"+quote(str(path),safe="/")+f":{offset+1}","github":github,
+            "code":code,"cues":annotations,"step":step}
