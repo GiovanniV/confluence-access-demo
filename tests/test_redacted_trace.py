@@ -131,7 +131,7 @@ class TerminalRehearsalTests(unittest.TestCase):
     def test_technical_page_contains_copyable_error_rehearsal_in_main_terminal_sequence(self):
         html = app.test_client().get("/technical").text
         start = html.index('id="terminal-errors"')
-        end = html.index("05 · PROVE IT LIVE")
+        end = html.index("More: provision, troubleshoot, or revisit live access")
         self.assertLess(html.index('id="run"'), start)
         self.assertLess(start, end)
         self.assertIn('.venv/bin/python -m flask --app app error-demo', html[start:end])

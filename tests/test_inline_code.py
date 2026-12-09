@@ -35,7 +35,7 @@ class InlineCodeTests(TestCase):
         with app.test_client() as client:
             home = client.get("/").text.split('<header class="stage-hero">', 1)[0]
             self.assertIn('href="/code/read">Integration code</a>', home)
-            self.assertIn('href="/technical">Technical setup</a>', home)
+            self.assertIn('href="/technical#run">03 · Engineering</a>', home)
             tabs = ("flask", "verify", "rest", "read", "errors", "write", "group", "roles", "page")
             for step in tabs:
                 with self.subTest(step=step):
@@ -47,7 +47,7 @@ class InlineCodeTests(TestCase):
                     self.assertIn(f'value="{sample["file"]}:{sample["start"]}"', page.text)
                     self.assertNotIn("vscode://", page.text)
                     self.assertEqual(page.text.count(" data-jump="), 3)
-                    self.assertIn('href="/technical">Technical setup</a>', page.text)
+                    self.assertIn('href="/technical#run">03 · Engineering</a>', page.text)
                     for tab in tabs:
                         self.assertIn(f'href="/code/{tab}"', page.text)
             setup = client.get("/technical").text
@@ -66,11 +66,13 @@ class InlineCodeTests(TestCase):
                     self.assertEqual(page.status_code, 200)
                     for href in ("/code/read", "/technical#run", "/proof"):
                         self.assertIn(f'href="{href}"', page.text)
-            for path in ("/", "/presentation", "/technical", "/code/errors"):
+            for path in ("/", "/presentation", "/technical"):
                 page = client.get(path).text
                 self.assertIn('id="api-error-handling"', page)
-                self.assertIn("test_redacted_trace.py", page)
-                self.assertIn("No Confluence calls", page)
+                self.assertNotIn("What happens when Confluence says no?", page)
+            errors = client.get("/code/errors").text
+            self.assertIn("test_redacted_trace.py", errors)
+            self.assertIn("No Confluence calls", errors)
             read = client.get("/code/read").text
             self.assertIn("GET /wiki/api/v2/pages/{pageId}", read)
             errors = client.get("/code/errors").text
@@ -196,3 +198,14 @@ class InlineCodeTests(TestCase):
                             self.assertIn("/blob/" + "f" * 40 + "/tests/", pinned)
                         names.add(panel.split('<h2 id="engineering-evidence-title">', 1)[1].split("</h2>", 1)[0])
         self.assertEqual(len(names), len(CODE_TABS))
+
+    def test_home_has_three_stops_and_legacy_detail_starts_collapsed(self):
+        with app.test_client() as client:
+            home = client.get("/").text
+            main_nav = home.split('aria-label="Three-stop demo"', 1)[1].split("</nav>", 1)[0]
+            for label in ("01 · Walkthrough", "02 · Live Proof", "03 · Engineering"):
+                self.assertIn(label, main_nav)
+            self.assertNotIn("Technical setup", main_nav)
+            self.assertIn('<details id="reference-walkthrough" class="demo-disclosure">', home)
+            self.assertNotIn('class="source-demo"', home)
+            self.assertIn('class="source-demo"', client.get("/?code=read").text)

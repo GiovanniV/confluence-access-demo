@@ -20,7 +20,7 @@ highlighted note is a guide, not a claim that a command ran.
 {# The source copy in GitHub is pinned to the published commit. The local excerpt is still available when I am rehearsing offline. #}
 {{ presenter_nav('code') }}
 <nav aria-label="Source and walkthrough links">
-<a href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="#source-location">Source file and line</a><a href="#{{ 'api-error-handling' if sample.step == 'errors' else 'engineering-evidence' }}">Engineering evidence ↓</a>{% if sample.github %}<a href="{{ sample.github }}" target="_blank" rel="noopener noreferrer">Published source on GitHub ↗</a><a href="{{ sample.github.split('/blob/',1)[0] }}#readme" target="_blank" rel="noopener noreferrer">GitHub README ↗</a>{% endif %}
+<a href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="#source-location">Source file and line</a><a href="#{{ 'api-error-handling' if sample.step == 'errors' else 'engineering-evidence' }}">Engineering evidence ↓</a>{% if sample.github %}<a href="{{ sample.github }}" target="_blank" rel="noopener noreferrer">Published source on GitHub ↗</a><a href="{{ sample.github.split('/blob/',1)[0] }}#readme" target="_blank" rel="noopener noreferrer">GitHub README ↗</a><a href="{{ sample.github.split('#',1)[0].rsplit('/',1)[0] }}/README.md#attribution" target="_blank" rel="noopener noreferrer">Attribution ↗</a>{% endif %}
 </nav>
 <header class="shell-hero"><p class="eyebrow">OXALIS · INTEGRATION CODE</p><h1>{{ sample.title }}</h1><p class="meta"><code>{{ sample.file }}:{{ sample.start }}</code> · Current local source. No credentials or local settings.</p></header>
 {{ source_location(sample) }}

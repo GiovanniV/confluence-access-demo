@@ -10,13 +10,30 @@ a page restriction are separate design choices.
 {{ head("Oxalis take-home · Confluence access and ferry refit") }}
 <body class="oxalis ferry"><main>
 {{ mast('home', has_local_logo) }}
-<header class="stage-hero">
-<div><p class="eyebrow">OXALIS TAKE-HOME / GIOVANNI VENEGAS</p>
-<h1>Confluence access, from setup to proof.</h1>
-<p class="lede">I started with the Oxalis exercise: setting up a Confluence sandbox and proving what different accounts can see and edit. Then I used the same setup to solve a real business problem in a fictional shipyard refit.</p>
-<div class="actions"><a class="button primary" href="#requirements">01 · Exercise requirements ↓</a><a class="button" href="#run">02 · North Pier Shipyard ↓</a><a class="button" href="#implementation">03 · Integration code ↓</a></div></div>
-<aside class="stage-board home-summary"><p class="tag">PRESENTATION OVERVIEW</p><ol><li><a href="#requirements">The exercise and its evidence</a></li><li><a href="#run">The North Pier Shipyard workflow</a></li><li><a href="#implementation">The Flask and Confluence code</a></li></ol><small>Confluence enforces permissions. Flask presents the workflow, links, and integration code.</small></aside>
+<header class="stage-hero stage-compact">
+<div><p class="eyebrow">01 / OXALIS TAKE-HOME · GIOVANNI VENEGAS</p>
+<h1>Confluence access for the Cascadia Belle refit</h1>
+<p class="lede">I configured a dedicated Confluence sandbox with five accounts, two spaces, and a restricted review. The fictional ferry refit shows why: when the boarding equipment didn’t match the drawings, the crew needed updated shift instructions and the owner needed a private commercial review.</p>
+<div class="actions"><a class="button primary" href="{{ url_for('proof') }}">Open the live access comparison →</a></div></div>
+<aside class="stage-board"><p class="tag">THE BUSINESS DECISION</p><strong class="stage-hold">Hold the changed work, not the whole refit.</strong><p>The crew can keep working on unaffected tasks while the owner decides what to do about the scope change.</p></aside>
 </header>
+<section class="stage-section session-summary" aria-labelledby="assignment-results">
+<h2 id="assignment-results">The assignment and the result</h2>
+<dl class="demo-result-list">
+<div><dt>Sandbox and accounts</dt><dd>The API verified the expected caller. Atlassian Admin showed one administrator and four standard users.</dd></div>
+<div><dt>Group membership</dt><dd>Four standard members confirmed in Atlassian Admin. The group REST check returned 401.</dd></div>
+<div><dt>Two spaces</dt><dd>Both spaces exist. The shared shift brief opened in Edit; the full space-permissions matrix is still unverified.</dd></div>
+<div><dt>Restricted review</dt><dd>One standard reviewer read the page and diagram. I retained Edit as the author; the other three standard users were denied.</dd></div>
+</dl>
+</section>
+<details id="visual-walkthrough" class="demo-disclosure"><summary>Optional: architecture and ferry maps</summary>
+<div class="actions"><a href="{{ url_for('constellation_page',view='access') }}">Confluence requirements and evidence</a><a href="{{ url_for('constellation_page',view='ferry') }}">Ferry workflow and six decisions</a></div>
+</details>
+<details id="appendix" class="demo-disclosure"><summary>Appendix: backup rehearsal and client examples</summary>
+<p>These local examples explain the design. They do not prove what a signed-in Confluence account can access.</p>
+<div class="actions"><a href="{{ url_for('release_walkthrough') }}">Offline ferry rehearsal</a><a href="{{ url_for('client_simulation',slug='insurance') }}">Insurance example</a><a href="{{ url_for('client_simulation',slug='public-sector') }}">Public-sector example</a><a href="{{ url_for('accounts') }}">Original account setup directory</a></div>
+</details>
+<details id="reference-walkthrough" class="demo-disclosure"{% if source_requested %} open{% endif %}><summary>Reference: detailed requirements, ferry artifacts, and source</summary>
 {# I distinguish the successful API read, the roster checked in Atlassian Admin, and the role evidence from real sessions. The commands and code links are supporting material, not proof by themselves. #}
 <section id="requirements" class="stage-section" aria-labelledby="requirements-title">
 <p class="tag">01 / THE ORIGINAL ASSIGNMENT</p><h2 id="requirements-title">What I configured and how I verified it</h2>
@@ -38,7 +55,7 @@ a page restriction are separate design choices.
 <div class="actions"><a class="button primary" href="{{ url_for('constellation_page',view='ferry') }}">Follow the ferry workflow</a><a class="button" href="{{ url_for('constellation_page',view='access') }}">Map the Confluence permissions</a></div>
 <div class="stage-steps">
 <article><p class="tag">01 / COLLABORATE</p><h3>Keep the shift moving</h3><p>The QA inspector (Casey) records QA-029. The workspace lead (Avery) routes the decision, and the shift brief editor (Riley) updates SHIFT-04 so the next crew knows which jobs can proceed.</p><div class="actions">{{ target(live,'desk','Control desk') }}{{ target(live,'qa','Inspector evidence') }}{{ target(live,'shift','Shift brief') }}<a href="{{ url_for('index',code='read') }}#implementation">Show the read and write integration ↓</a>{{ source_link(source_ref('read')) }}</div></article>
-<article><p class="tag">02 / NARROW ACCESS</p><h3>Same link. Different result.</h3><p>The commercial reviewer (Morgan) reads the proposal and diagram. The shift brief editor (Riley) is locked out of the same URL but can edit the shared shift instructions. Pricing stays with the people making the decision.</p><div class="actions"><a class="button primary" href="{{ url_for('accounts') }}#morgan">Run the role test</a>{{ copy(live,'review','Copy review URL') }}<a href="{{ url_for('index',code='page') }}#implementation">Show page restriction code ↓</a>{{ source_link(source_ref('page')) }}</div></article>
+<article><p class="tag">02 / NARROW ACCESS</p><h3>Same link. Different result.</h3><p>The commercial reviewer (Morgan) reads the proposal and diagram. The shift brief editor (Riley) is locked out of the same URL but can edit the shared shift instructions. Pricing stays with the people making the decision.</p><div class="actions"><a class="button primary" href="{{ url_for('proof') }}#morgan">Run the role test</a>{{ copy(live,'review','Copy review URL') }}<a href="{{ url_for('index',code='page') }}#implementation">Show page restriction code ↓</a>{{ source_link(source_ref('page')) }}</div></article>
 <article><p class="tag">03 / PROTECT THE RECORD</p><h3>Keep the decision traceable</h3><p>The acceptance register preserves the owner’s decision separately from the editable crew records. The changed work remains on hold until that decision is recorded.</p><div class="actions">{{ target(live,'acceptance','Acceptance register') }}<a class="button" href="{{ url_for('constellation_page',view='ferry') }}">Ferry workflow map</a><a class="button" href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="{{ url_for('index',code='roles') }}#implementation">Show workspace role code ↓</a>{{ source_link(source_ref('roles')) }}</div></article>
 </div>
 <div class="home-next"><p>I kept inspection evidence, crew instructions, and commercial approval separate so each person had what they needed to do their job.</p><a class="button primary" href="#implementation">Next: Integration code ↓</a></div>
@@ -50,9 +67,9 @@ a page restriction are separate design choices.
 <p>I used Flask to guide the workflow and left permissions in Confluence. The source below follows that split: verify the caller, read the shared page, and check access at the group, space, and page levels.</p>
 <div class="actions"><a class="button primary" href="{{ url_for('code_step',step=sample.step) }}">Open this annotated code</a><a class="button" href="{{ url_for('technical_console') }}#run">Terminal demo</a><a href="{{ url_for('code_step',step='errors') }}">API error handling</a></div>
 <nav class="code-tabs" aria-label="Choose an integration code example">
-{% for key,label in code_tabs.items() %}<a class="button" href="{{ url_for('index',code=key) }}#implementation"{% if key==sample.step %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+{% for key,label in code_tabs.items() %}<a class="button" href="{{ url_for('code_step',step=key) }}"{% if key==sample.step %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
 </nav>
-<div class="source-demo">
+{% if source_requested %}<div class="source-demo">
 <section class="source-excerpt" aria-labelledby="excerpt-heading">
 <h3 id="excerpt-heading">{{ sample.title }}</h3>
 <p class="code-file"><code>{{ sample.file }}:{{ sample.start }}</code> · Current local source</p>
@@ -70,9 +87,10 @@ a page restriction are separate design choices.
 {{ source_location(sample) }}
 </aside>
 </div>
-{% if sample.step != 'errors' %}{% include 'engineering_evidence.html' %}{% endif %}
+{% if sample.step != 'errors' %}{% include 'engineering_evidence.html' %}{% endif %}{% else %}<p>{{ source_link(source_ref('read')) }}</p>{% endif %}
 </section>
 <section id="accounts" class="stage-section stage-foot"><div><p class="tag">DEMO SETUP</p><h2>Five profiles, one sandbox</h2><p>Flask provides the presentation and links. Each Chrome profile signs in to Confluence independently; Confluence makes the access decision.</p></div><div class="actions"><a class="button primary" href="{{ url_for('accounts') }}">View the five accounts →</a><a href="{{ url_for('technical_console') }}">Requirements and commands</a></div></section>
+<p id="api-error-handling"><a href="{{ url_for('technical_console') }}#terminal-errors">Error-handling rehearsal</a></p>
+</details>
 <p class="copy-status" role="status" aria-live="polite"></p>
-{% include 'api_error_demo.html' %}
 </main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script><script defer src="{{ url_for('static',filename='source-editor.js') }}"></script></body></html>

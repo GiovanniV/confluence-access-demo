@@ -23,10 +23,11 @@ class ProofTests(TestCase):
         for name, badge in (("giovanni", "EDIT"), ("morgan", "READ ONLY"),
                             ("riley", "LOCKED"), ("avery", "LOCKED"), ("casey", "LOCKED")):
             with self.subTest(name=name):
-                card = response.text.split(f'<article id="{name}">', 1)[1].split("</article>", 1)[0]
+                card = response.text.split(f'<article id="{name}"', 1)[1].split("</article>", 1)[0]
                 self.assertIn(f' / {badge}</p>', card)
                 self.assertIn(f'href="/accounts/{name}#restricted-review"', card)
-        self.assertNotIn("<details", response.text)
+        self.assertIn('<details id="presenter-controls" class="demo-disclosure">', response.text)
+        self.assertLess(response.text.index('<article id="morgan"'), response.text.index('<article id="giovanni"'))
         self.assertIn("No live page link is available yet",response.text)
         self.assertIn("Not an automated test",response.text)
         self.assertNotIn('type="checkbox"',response.text)
@@ -56,3 +57,12 @@ class ProofTests(TestCase):
             self.assertEqual(dc.repository(),{})
         with patch.object(dc,"read_json",return_value={"github_repo":"demo-owner/oxalis-source","github_commit":"main"}):
             self.assertEqual(dc.source("page")["github"],"")
+
+
+    def test_login_hints_are_only_in_collapsed_presenter_controls(self):
+        fixture = {"presenter_login_emails": {"morgan": "reviewer@example.test"}}
+        with patch.object(dc, "read_json", return_value=fixture):
+            html = app.test_client().get("/proof").text
+        display, controls = html.split('<details id="presenter-controls" class="demo-disclosure">', 1)
+        self.assertNotIn("reviewer@example.test", display)
+        self.assertIn("reviewer@example.test", controls.split("</details>", 1)[0])

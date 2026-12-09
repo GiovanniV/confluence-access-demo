@@ -11,7 +11,8 @@ shared outcome doesn't hide individual checks.
 <link rel="stylesheet" href="{{ url_for('static',filename='constellation.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='oxalis-theme.css') }}">
 </head>
 <body class="oxalis ox-map"><main>
-<nav class="map-nav" aria-label="Demo navigation"><a href="{{ url_for('index') }}">← Demo home</a><a href="{{ url_for('accounts') }}">Five accounts</a><a href="{{ url_for('proof') }}">Live proof</a><a href="{{ url_for('code_step',step='flask') }}">Integration code</a><a href="{{ url_for('technical_console') }}">Technical setup</a><a href="{{ url_for('technical_console') }}#run">Terminal demo</a></nav>
+{% from 'ferry_components.html' import presenter_nav %}
+{{ presenter_nav('map') }}
 {% set access = graph.view == "access" %}
 <header class="shell-hero map-hero">
   <div><p class="eyebrow">{{ "01 / OXALIS REQUIREMENTS · GIOVANNI VENEGAS" if access else "02 / LIVE SCENARIO · BLUEWATER FERRY LINES · FICTIONAL CLIENT" }}</p><h1>{{ "Confluence Access Constellation" if access else "Cascadia Belle Constellation" }}</h1>

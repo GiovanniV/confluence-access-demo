@@ -44,7 +44,7 @@ class FerryRoleWorkspacesTests(TestCase):
                         self.assertNotIn("$18,400",r.text)
                         # I expose presenter controls only on the site steward's desk.
                         if role == "giovanni":
-                            for href in ("/", "/accounts", "/code/read", "/constellation", "/technical"):
+                            for href in ("/", "/accounts", "/code/read", "/proof", "/technical#run"):
                                 self.assertIn(f'href="{href}"',r.text)
                         else:
                             for href in ("/accounts", "/code/", "/constellation", "/technical"):

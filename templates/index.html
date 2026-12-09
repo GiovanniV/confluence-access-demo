@@ -23,7 +23,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 {{ presenter_nav('technical') }}
 <div class="site-strip"><div class="mast-identity"><span class="ox-logo">{% if has_local_logo %}<img class="ox-logo__svg" src="{{ url_for('static', filename='oxalis-logo.svg') }}" alt="Oxalis" width="480" height="155">{% else %}<span class="oxalis-wordmark">Oxalis</span>{% endif %}</span><div><strong>Giovanni Venegas</strong><span class="mast-label">Candidate exercise</span></div></div><span class="site-chip">Oxalis take-home · Confluence Cloud · Via TEEMA</span></div>
 <header class="hero"><div class="hero-layout">
-<div class="hero-copy"><div class="eyebrow">ATLASSIAN DEMO / ACCESS &amp; VERIFICATION</div><h1>Confluence access,<br>tested in practice.</h1><p class="lede">A walkthrough of how I set up collaboration, apply least-privilege access, and verify what each user can actually see.</p><a class="button primary" href="#setup">Start walkthrough <span aria-hidden="true">→</span></a> <a class="button" href="#source">Application source code ↓</a></div>
+<div class="hero-copy"><div class="eyebrow">ATLASSIAN DEMO / ACCESS &amp; VERIFICATION</div><h1>Engineering: one live read, one failure rehearsal</h1><p class="lede">I show what the client returned, how I verified it, and what I did when a request failed.</p><a class="button primary" href="#run">Start terminal demo <span aria-hidden="true">→</span></a> <a class="button" href="#source">Application source code ↓</a></div>
 <div class="hero-brief" aria-label="Exercise scope"><div class="tag">THE TAKE-HOME / 01–04</div><p class="brief-title">Knowledge &amp;<br>collaboration</p><div class="brief-facts"><span><strong>05</strong>Test identities</span><span><strong>02</strong>Workspaces</span><span><strong>01</strong>Restricted brief</span></div></div>
 </div>
 <nav aria-label="Walkthrough sections"><a href="#setup">01 Environment</a><a href="#users">02.1 Users</a><a href="#group">02.2 Group</a><a href="#spaces">02.3 Spaces</a><a href="#content">02.4 Page</a><a href="{{ url_for('proof') }}">Live proof</a><a href="{{ url_for('client_simulation') }}" >Client simulations</a><a href="{{ url_for('release_walkthrough') }}" >Ferry refit scenario</a><a href="{{ url_for('presenter') }}">Present the inspector handoff</a><a class="primary" href="{{ url_for('constellation_page') }}">3D constellation</a></nav></header>
@@ -32,6 +32,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 {% macro receipt(key, label) %}{% set item=nav["items"][key] %}<div class="state-line" data-receipt="{{ key }}"><strong>{{ label }}</strong><br><span class="status">{{ item.status }}</span><time>{{ item.get("at","") }}</time><a class="button external" {% if item.url %}href="{{ item.url }}"{% else %}hidden{% endif %} target="_blank" rel="noopener noreferrer">Open {{ label }}</a></div>{% endmacro %}
 {# The browser copies command text; it does not run a terminal or handle a token. #}
 {% macro command(id, value) %}<div class="copyrow"><pre><code id="{{ id }}">{{ value }}</code></pre><button type="button" data-copy="{{ id }}">Copy command</button></div>{% endmacro %}
+<details class="demo-disclosure" id="engineering-reference"><summary>More: source index, Atlassian links, and setup receipts</summary>
 {# This is the source index. I keep the published GitHub tree and code excerpts separate from commands that can change the sandbox. #}
 <section id="source" aria-labelledby="source-heading">
 <div class="tag">IMPLEMENTATION / PYTHON · FLASK · CONFLUENCE REST</div>
@@ -60,7 +61,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <div class="card"><h3>Site administrator (Giovanni)</h3><code>admin-user</code><p>Manages the test site and runs the group setup. This identity keeps its existing administrative role.</p></div>
 {% for label, name, persona, collab, restricted, access in people[1:] %}<div class="card"><h3>{{ persona }} ({{ name }})</h3><code>{{ label }}</code></div>{% endfor %}</div><p>These four standard identities let me show what changes when people have different access in each workspace.</p><div class="actions">{{ external("Open the Users directory","users") }}<a class="button" href="{{ url_for('code_step',step='verify') }}">View identity check code</a></div></section>
 <section id="group"><a class="return" href="#top">↑ Control panel</a><div class="tag">02.2 · GROUP MANAGEMENT</div><h2><code>{{ group }}</code></h2>
-<aside><strong class="note">Intended roster · verify in Atlassian Admin</strong><br>North Pier Refit Team is the demo name; the Atlassian group key is shown above. Commercial reviewer (Morgan), shift brief editor (Riley), QA inspector (Casey), and workspace lead (Avery) belong in the group. Site administrator (Giovanni) stays outside it. The group is not what grants access to CR-017.</aside>{{ receipt("group","North Pier Refit Team membership") }}<div class="actions">{{ external("Open the Groups directory","groups") }}<a class="button" href="{{ url_for('code_step',step='group') }}">View membership code</a></div>
+<aside><strong class="note">Intended roster · verify in Atlassian Admin</strong><br>North Pier Refit Team is the demo name; the Atlassian group key is shown above. Commercial reviewer (Morgan), shift brief editor (Riley), QA inspector (Casey), and workspace lead (Avery) belong in the group. Site administrator (Giovanni) stays outside it. The group is not what grants access to CR-017.</aside><p><strong>Admin Members tab:</strong> Four standard members confirmed; site administrator excluded. The live group REST check returned 401.</p>{{ receipt("group","Group REST verification receipt") }}<div class="actions">{{ external("Open the Groups directory","groups") }}<a class="button" href="{{ url_for('code_step',step='group') }}">View membership code</a></div>
 <div class="grid"><div class="card"><span class="number">4</span><h3>In the group</h3><p><code>user-1</code>, <code>user-2</code>, <code>user-3</code>, <code>user-4</code></p></div><div class="card"><span class="number">1</span><h3>Kept separate</h3><p><code>admin-user</code> stays outside the group. Its site role is unchanged.</p></div></div>
 <h3>Why I chose a group</h3><p>I want one place to manage the four people who will share an access policy. This exercise uses direct assignments in the workspaces so the workspace lead’s admin role and the other users’ access are explicit. The group on its own doesn’t grant any new space permissions.</p>
 <p>{{ external("Open the live group’s Members tab","refit_group") }} <a href="#run">See terminal demo and the optional API check ↓</a></p>
@@ -74,15 +75,17 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <ul class="ribbon"><li>Collaborative Workspace</li><li>One named reader: Commercial reviewer (Morgan)</li><li>Synthetic content + attached PNG</li></ul>
 <p>The commercial reviewer (Morgan) can read the private brief. The shift brief editor (Riley) can edit shared pages but shouldn’t be able to open the brief. I’ll use the same link in two signed-in sessions to show the difference.</p><ol class="instructions"><li>In Collaborative, show the shift brief editor opening Edit on a shared test page.</li><li>Copy the review URL into the commercial reviewer’s profile and show the image. Open the identical URL in the shift brief editor’s profile and show the denial.</li><li>Switch to Restricted as a standard user and show that the space can be read but editing is unavailable.</li></ol>
 <details><summary>What counts as proof?</summary><p>The commercial reviewer (Morgan) sees the image. The shift brief editor (Riley) is denied on the same URL. Workspace administration is a separate check from the page’s reader list.</p></details>
-</section>{# The main walkthrough is read-only or offline. I keep provisioning behind a clearly labeled reference disclosure so it is not mistaken for a demo step. #}
+</section></details>{# The main walkthrough is read-only or offline. I keep provisioning behind a clearly labeled reference disclosure so it is not mistaken for a demo step. #}
 <section id="run"><a class="return" href="#top">↑ Control panel</a><div class="tag">VS CODE · RUN OF SHOW</div><h2>VS Code terminal demo</h2>
+<p class="actions"><a href="{{ url_for('code_step',step='read') }}">Annotated live-read code</a><a href="{{ url_for('presenter') }}#desk">Captured shared-desk readback</a>{% if repo.url %}<a href="{{ repo.url }}{% if repo.sha %}/blob/{{ repo.sha }}/README.md{% endif %}#attribution" target="_blank" rel="noopener noreferrer">README attribution ↗</a>{% endif %}</p>
 <p>Open <strong>Terminal → New Terminal</strong> in the Oxalis project. Keep the server running in its own terminal. Copy one command at a time. These use <code>.venv/bin/python</code> because this Mac doesn’t have a bare <code>python</code> command. <a href="#terminal-errors">Jump to error handling ↓</a></p>
-<article class="card"><div class="tag">01 · START HERE · NO TOKEN</div><h3>Check that the terminal is ready</h3>
+<details class="demo-disclosure"><summary>More: terminal preflight and offline access plans</summary>
+<article class="card"><div class="tag">PREFLIGHT · NO TOKEN</div><h3>Check that the terminal is ready</h3>
 {{ command("terminal-check",".venv/bin/python -m flask --app app --help") }}
 <p><b>Expect:</b> Flask help and this project’s commands, including <code>group-management</code>. This loads the app locally and does not call Atlassian.</p>
 <p><b>Say:</b> “I’m using the project’s Python environment, so this works without changing my shell setup.” If the executable isn’t found, use the Oxalis project terminal, not a different folder.</p></article>
 
-<article class="card"><div class="tag">02 · SHOW THE PLAN · NO TOKEN</div><h3>Preview the North Pier Refit Team</h3>
+<article class="card"><div class="tag">OFFLINE PLAN · NO TOKEN</div><h3>Preview the North Pier Refit Team</h3>
 {{ command("group-preview",".venv/bin/python -m flask --app app group-management") }}
 <p><b>Expect:</b> Workspace lead (Avery), commercial reviewer (Morgan), shift brief editor (Riley), and QA inspector (Casey) included; site administrator (Giovanni) excluded; <strong>No API calls</strong>.</p>
 <p><b>Say:</b> “This is the roster the code expects. It hasn’t read or changed Atlassian.”</p>
@@ -92,11 +95,12 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <p><b>Say:</b> “This is the intended policy. I’ll show the actual outcome from signed-in accounts in a moment.”</p>
 <p><a href="{{ url_for('code_step',step='group') }}">Group implementation →</a> · <a href="{{ url_for('code_step',step='roles') }}">Workspace role code →</a></p><div class="actions">{{ source_link(source_ref('group')) }}{{ source_link(source_ref('roles')) }}</div></article>
 
-<article class="card" id="api-environment"><div class="tag">1 / ENVIRONMENT SETUP · LIVE API READ</div><h3>Read the published control desk</h3>
+</details>
+<article class="card" id="api-environment"><div class="tag">01 · LIVE API READ</div><h3>Read the published control desk</h3>
 {{ command("refresh",".venv/bin/python -m flask --app app presenter-refresh") }}
 <p><b>Expect:</b> <code>Imported shared Confluence desk version N. No Atlassian changes made.</code> Version 2 was returned in the rehearsal; use the version the command actually returns.</p>
 <p><b>Say:</b> “This command verifies the sandbox and caller, reads the shared page from Confluence, and saves a local snapshot. It doesn’t read the private review or write to Atlassian.”</p>
-<p>Use the hidden token prompt. After a successful read, open or refresh the presenter readback. If the API read fails, go to <a href="#terminal-errors">step 4: diagnose the failure</a>. Don’t describe an old snapshot as a new read.</p>
+<p>Use the hidden token prompt. After a successful read, open or refresh the presenter readback. If the API read fails, go to <a href="#terminal-errors">the failure rehearsal</a>. Don’t describe an old snapshot as a new read.</p>
 <div class="actions"><a class="button primary" href="{{ url_for('presenter') }}">Open the presenter readback</a><a href="{{ url_for('code_step',step='read') }}">Show the GET and readback code →</a>{{ source_link(source_ref('read')) }}</div>
 <details id="api-identity"><summary>Standalone sandbox and caller check</summary>
 {{ command("verify-caller",".venv/bin/python -m flask --app app verify-site") }}
@@ -104,7 +108,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 </details></article>
 
 {# The panel can rehearse failures without reproducing them against the tenant. Live diagnostics remain an optional read. #}
-<article class="card" id="terminal-errors"><div class="tag">04 · DIAGNOSE A FAILURE · OFFLINE FIRST</div><h3>Stop, identify the failure, and verify before retrying</h3>
+<article class="card" id="terminal-errors"><div class="tag">02 · FAILURE REHEARSAL · OFFLINE</div><h3>Stop, identify the failure, and verify before retrying</h3>
 {{ command("error-rehearsal",".venv/bin/python -m flask --app app error-demo") }}
 <p><b>Expect:</b> Two clearly labeled simulations using the real REST client: a caller check that passes followed by a group GET that returns 401, then an uncertain PUT that times out. This needs no token, makes no Confluence calls, and shows the exact messages the client emits.</p>
 <ol class="instructions">
@@ -122,11 +126,8 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 {{ command("error-tests",".venv/bin/python -m unittest discover -s tests -p test_redacted_trace.py -v") }}
 </details></article>
 
-<article class="card"><div class="tag">05 · PROVE IT LIVE · SIGNED-IN CHROME</div><h3>Show the roster, then compare the reviewer and the shift brief editor</h3>
-<p><b>Expect:</b> Atlassian Admin shows four members in the refit group and excludes the site administrator (Giovanni). The commercial reviewer (Morgan) can read CR-017. The shift brief editor (Riley) sees the lock screen on that URL and can still edit SHIFT-04.</p>
-<p><b>Say:</b> “The group shows who is on the team. Confluence decides who can see the page. I’m using two signed-in profiles to prove that.”</p>
-<div class="actions">{% if nav.links.get('refit_group') %}{{ external("Open the live group’s Members tab","refit_group") }}{% else %}{{ external("Open the Groups directory","groups") }}{% endif %}<a class="button" href="{{ url_for('accounts') }}#morgan">Open the same-link browser test</a></div></article>
-
+<details class="demo-disclosure"><summary>More: provision, troubleshoot, or revisit live access</summary>
+<p><a href="{{ url_for('proof') }}">Live Proof: show the five account outcomes in Confluence</a></p>
 {# I separate the read-only API command from the Admin screen because a site-access check cannot verify administrator rights. #}
 <details id="api-users"><summary>2.1 / User management API</summary>
 <p><strong>Site-access lookup, token required.</strong> Enter the token at the hidden prompt if this terminal does not already provide it. The command does not send invitations or change access. It checks site-access status. It does not prove that accounts accepted their invites or that the expected account is an administrator.</p>
@@ -162,20 +163,26 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <p>Prints a synthetic inspection update. It makes no API calls or writes. <a href="{{ url_for('code_step',step='write') }}">Show the versioned write and verification code →</a> · {{ source_link(source_ref('write')) }}</p>
 </details>
 {% if site %}<details><summary>Sandbox provisioning commands (writes; not for the live walkthrough)</summary><p>These change the dedicated site. Keep them for a fresh exercise setup; don’t provision again over the pages used for the panel.</p>{{ command("group-command",".venv/bin/python -m flask --app app group-management --confirm-site " ~ site) }}{{ command("space-command",".venv/bin/python -m flask --app app workspace-management --confirm-site " ~ site) }}<p><a href="#api-content">Page and attachment provisioning reference</a></p></details>{% endif %}
-<p class="hint">Receipts above update automatically when the terminal records a result. Direct workspace and page links appear only after the matching resource is confirmed. The page receipt records its allowlist at publish time, not a new access test. Reload an Atlassian tab to see current server state.</p>
+</details>
+<p class="hint">Receipts in the setup reference update automatically when the terminal records a result. Direct workspace and page links appear only after the matching resource is confirmed. The page receipt records its allowlist at publish time, not a new access test. Reload an Atlassian tab to see current server state.</p>
 <noscript><p class="noscript">Refresh this page manually to pick up new verification receipts.</p></noscript>
 </section>
-{% include 'api_error_demo.html' %}
+<p id="api-error-handling"><a href="{{ url_for('code_step',step='errors') }}#api-error-handling">Open detailed error-handling evidence</a></p>
 <footer>Local walkthrough · Flask + Confluence Cloud REST API{% if repo.url %} · <a href="{{ repo.url }}" rel="noopener noreferrer" target="_blank">Source on GitHub ↗</a>{% endif %}</footer></main>
 {# A deep link from the requirements opens the exact disclosure and scrolls to it. Copy buttons act only on the associated code element. #}
 {# The local status request updates the recorded evidence without caching or writing to Atlassian. A failed refresh leaves the last observation visible. #}
 <script>
 function revealCommandTarget() {
   const target = document.getElementById(location.hash.slice(1));
-  if (target instanceof HTMLDetailsElement && !target.open) {
-    target.open = true;
-    target.scrollIntoView({block:"start"});
+  if (!target) return;
+  let disclosed = false;
+  for (let node = target; node; node = node.parentElement) {
+    if (node instanceof HTMLDetailsElement && !node.open) {
+      node.open = true;
+      disclosed = true;
+    }
   }
+  if (disclosed) target.scrollIntoView({block:"start"});
 }
 window.addEventListener("hashchange", revealCommandTarget);
 revealCommandTarget();

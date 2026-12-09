@@ -417,3 +417,6 @@
   margin:0;
   max-width:65ch;
 }
+
+/* I draw attention to the two profiles I show side by side; all five verdicts stay visible. */
+.ferry .proof-grid .proof-lead {border-top:.24rem solid var(--accent,#a84200)}

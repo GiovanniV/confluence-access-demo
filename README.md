@@ -72,6 +72,8 @@ Start with the [panel script and live test checklist](docs/ferry-refit/README.md
 
 ## Panel run of show
 
+The main presentation has three stops: [Walkthrough](http://127.0.0.1:5002/), [Live Proof](http://127.0.0.1:5002/proof), and [Engineering](http://127.0.0.1:5002/technical#run). Use the same review link for the commercial reviewer and the shift brief editor, then open the shared shift brief as the editor. Login emails and copy links sit under Presenter controls. Both constellation maps, the five role desks, the detailed source tabs, and the offline rehearsals remain available for questions.
+
 1. **Frame the decision.** On the [presenter home](http://127.0.0.1:5002/), explain the inspection discovery, the two passed checks, and why the owner handoff keeps the changed work on hold.
 2. **Follow the work.** Open the [constellation](http://127.0.0.1:5002/constellation), or go straight from QA-029 to SHIFT-04 in Confluence. Show where Riley records the handoff without exposing the commercial estimate.
 3. **Prove the boundary.** From the [account cards](http://127.0.0.1:5002/accounts), copy the same CR-017 page link into separate Chrome profiles for Morgan and Riley. Confirm the account shown in Confluence and the same page ID in both address bars, then reload. Morgan reads the current proposal and image; Riley sees a lock screen. Show Riley can still edit SHIFT-04. Describe Morgan as the only **standard** reader, not the only person who can access the page: Giovanni retains direct author edit access.

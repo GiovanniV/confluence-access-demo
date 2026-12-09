@@ -16,10 +16,11 @@ The restricted material stays in Confluence.
 {{ presenter_nav('presentation') }}
 <header class="shell-hero">
 <p class="eyebrow">Oxalis take-home · Fictional maritime engagement</p>
-<h1>North Pier Shipyard: keep the next shift moving.</h1>
-<p class="lede">Bluewater Ferry Lines brought the Cascadia Belle in for an accessible boarding upgrade. A discrepancy discovered during inspection put the changed work on hold. The rest of the shift did not need to stop.</p>
+<h1>Shared control desk: Confluence readback</h1>
+<p class="lede">This is the last captured result from the read-only terminal command. The live Confluence page is the source of truth.</p>
 {% if desk %}<a class="button primary" href="{{ desk }}" target="_blank" rel="noopener">Open the current control desk in Confluence ↗</a>{% endif %} {{ source_link(source_ref('read')) }}
 </header>
+<details class="demo-disclosure"><summary>Reference: ferry case and inspection handoff</summary>
 {% include 'ferry_case_study.html' %}
 {# The handoff records who owns evidence, crew instructions and the next decision. #}
 <section class="release-panel" aria-labelledby="handoff">
@@ -30,6 +31,7 @@ The restricted material stays in Confluence.
 {% if shift_page %}<a class="button" href="{{ shift_page }}" target="_blank" rel="noopener">Open SHIFT-04 next-shift brief ↗</a>{% endif %}
 </div>
 </section>
+</details>
 {# This snapshot is selected, sanitized content from the approved shared desk. Its version and timestamp explain when it was read. #}
 <section class="release-panel" aria-labelledby="desk">
 <p class="tag">02 · Shared source</p><h2 id="desk">What the Confluence control desk says</h2>
@@ -50,5 +52,5 @@ The restricted material stays in Confluence.
 {# I pass only the known review URL. This template never embeds the commercial body, regardless of the Chrome profile. #}
 {% if review %}<a class="button primary" href="{{ review }}" target="_blank" rel="noopener">Open the restricted review in Confluence ↗</a>{% endif %}
 </section>
-{% include 'api_error_demo.html' %}
+<p id="api-error-handling"><a href="{{ url_for('technical_console') }}#terminal-errors">Open the terminal error rehearsal</a></p>
 </main></body></html>

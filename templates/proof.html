@@ -9,27 +9,26 @@ denial on one commercial page isn't denial of normal team work.
 {# I use one comparison page instead of a checklist that could look like an automated test. The approved link is shared across independent browser sessions. #}
 {{ head("Live access comparison · CR-017") }}
 <body class="oxalis ferry"><main>
-{{ mast('', has_local_logo) }}
+{{ mast('proof', has_local_logo) }}
 <header class="stage-hero stage-compact">
-<div><p class="eyebrow">GIOVANNI’S PRESENTER DESK / LIVE TEST</p>
-<h1>One page. Five accounts.</h1>
-<p class="lede">Open the same CR-017 review in five signed-in Chrome profiles. The review author can edit, the named reviewer can read, and the three other standard users see the lock screen. Each card shows the role and account name.</p>
+<div><p class="eyebrow">02 / LIVE CONFLUENCE PROOF</p>
+<h1>Same review. Different access.</h1>
+<p class="lede">Start with the <strong>commercial reviewer</strong> and the <strong>shift brief editor</strong> side by side. Open the same CR-017 link in both profiles: the reviewer sees the proposal and diagram; the editor sees the lock screen.</p>
 <div class="actions">{{ copy(live,'review','Copy the same CR-017 link') }}{{ target(live,'review','Open CR-017 in this profile',true) }}<a class="button" href="{{ url_for('role_workspace',role='giovanni') }}">Back to the site administrator’s desk (Giovanni)</a></div>
 {% if live.get('review') %}<p class="proof-url"><code id="page-url">{{ live.review }}</code></p>{% else %}<p>No live page link is available yet. Configure the CR-017 sandbox link before rehearsing.</p>{% endif %}
 <p class="copy-status" role="status" aria-live="polite"></p></div>
-<aside class="stage-board"><p class="tag">PANEL TALK TRACK</p><p>“I’m opening the exact same URL in all five profiles. The only thing I change is the signed-in account. Confluence, not Flask, decides what they can do.”</p><small>Use separate Chrome profiles. Opening a new tab does not switch accounts.</small></aside>
+<aside class="stage-board"><p class="tag">SAME PAGE, TWO PROFILES</p><p>I keep the URL the same and change only the signed-in Confluence account. Then I open the shared shift brief as the editor to show the crew can still do its work.</p></aside>
 </header>
 {# Each card gives one signed-in account an explicit outcome. The result is visible in Confluence, not calculated in this template. #}
 <section class="stage-section" aria-labelledby="proof-accounts">
-<h2 id="proof-accounts">Check all five accounts</h2>
+<h2 id="proof-accounts">All five account outcomes</h2>
 <div class="stage-steps proof-grid">
 {# The same URL appears once at the top. The five cards keep each account visible and link to the corresponding role view for the separate session. #}
 {% for id,order,outcome,show in sequence %}
 {% set role = accounts[id] %}
-<article id="{{ id }}"><p class="tag">{{ order }} / {{ outcome }}</p><h2>{{ role.label }}</h2>
-{% if role.email %}<p class="proof-email"><code>{{ role.email }}</code></p>{% endif %}
+<article id="{{ id }}"{% if id in ("morgan","riley") %} class="proof-lead"{% endif %}><p class="tag">{{ order }} / {{ outcome }}</p><h2>{{ role.label }}</h2>
 <p>{{ show }}</p>
-<div class="actions"><a class="button" href="{{ url_for('role_workspace',role=id) }}#restricted-review">Open {{ role.name }}’s demo view</a><button type="button" data-copy-url="{{ url_for('role_workspace',role=id) }}#restricted-review">Copy view link</button></div>
+<div class="actions"><a class="button" href="{{ url_for('role_workspace',role=id) }}#restricted-review">Open account view</a></div>
 </article>
 {% endfor %}
 </div>
@@ -39,5 +38,19 @@ denial on one commercial page isn't denial of normal team work.
 <div><p class="tag">FOLLOW-UP / SHOW WHAT STILL WORKS</p><h2>The shift brief editor can still edit SHIFT-04</h2><p>Use the shift brief editor account (Riley) to open SHIFT-04 and look for Edit. The restriction applies to the commercial review, not to the editor’s shared work.</p>
 <div class="actions">{{ copy(live,'shift','Copy the SHIFT-04 link') }}{{ target(live,'shift','Open SHIFT-04 in this profile') }}<a href="{{ url_for('code_step',step='page') }}">Show the restriction code →</a>{{ source_link(source_ref('page')) }}</div></div>
 </section>
+{% if live.get('acceptance') %}
+<p class="role-boundary"><strong>Optional follow-up:</strong> {{ target(live,'acceptance','Open the acceptance register') }} The QA inspector’s read-without-Edit check still needs independent confirmation.</p>
+{% endif %}
+<details id="presenter-controls" class="demo-disclosure"><summary>Presenter controls: profiles, login emails, and copy links</summary>
+<p>Open each account view in its own Chrome profile. Flask does not switch the signed-in account.</p>
+<div class="stage-steps proof-grid">
+{% for id,order,outcome,show in sequence %}{% set role = accounts[id] %}
+<article><h3>{{ role.label }}</h3>
+{% if role.email %}<p class="proof-email"><code>{{ role.email }}</code></p><button type="button" data-copy-email="{{ role.email }}">Copy login email</button>{% endif %}
+<div class="actions"><a href="{{ url_for('role_workspace',role=id) }}">Open full role desk</a><button type="button" data-copy-url="{{ url_for('role_workspace',role=id) }}#restricted-review">Copy proof link</button></div>
+</article>{% endfor %}
+</div>
+</details>
+<p><a class="button primary" href="{{ url_for('technical_console') }}#run">Next: Engineering evidence →</a></p>
 <p class="role-boundary"><strong>Not an automated test.</strong> This page opens the real Confluence destination; it does not fetch the private content, verify your browser identity, or grant permissions.</p>
 </main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script></body></html>

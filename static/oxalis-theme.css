@@ -566,3 +566,14 @@ body.oxalis {
 .oxalis .engineering-evidence dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem 1rem}
 .oxalis .engineering-evidence dt {font-weight:750}
 .oxalis .engineering-evidence .actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
+
+/* I give the panel three stops while retaining a quick link to actual source. */
+.oxalis .demo-stops {display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .9rem}
+.oxalis .demo-source-shortcut {padding-left:.85rem;border-left:1px solid var(--border)}
+.oxalis .demo-disclosure {margin:.65rem 0;padding:.65rem .85rem;border:1px solid var(--border,#c6b49a);border-radius:.45rem}
+.oxalis .demo-disclosure > summary {cursor:pointer;font-weight:700}
+.oxalis .demo-disclosure > .actions {margin-top:.65rem}
+.oxalis .demo-result-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.7rem}
+.oxalis .demo-result-list > div {padding:.65rem .8rem;border:1px solid var(--border);border-radius:.35rem}
+.oxalis .demo-result-list dt {font-weight:750}
+.oxalis .demo-result-list dd {margin:.3rem 0 0}

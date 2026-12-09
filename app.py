@@ -124,7 +124,8 @@ def create_app():
         # exercise and the follow-on shipyard example are easy to tell apart.
         admin_links = demo_console.view()["links"]
         return render_template("ferry_stage.html", live=live, admin_links=admin_links,
-                               code_tabs=CODE_TABS, sample=demo_console.source(selected))
+                               code_tabs=CODE_TABS, sample=demo_console.source(selected),
+                               source_requested="code" in request.args)
 
     # This is my presenter roster for selecting separate profiles, not a login screen.
     # I prevent the browser from storing the response because it can contain local account addresses.
@@ -360,9 +361,9 @@ def create_app():
         # I list all five identities explicitly. Three accounts share a denied outcome,
         # which is separate from their access elsewhere in Confluence.
         sequence = (
-            ("giovanni", "01", "EDIT", "Open the review and point to Edit. You don’t need to modify the page."),
-            ("morgan", "02", "READ ONLY", "Show the proposal and embedded diagram. Confirm there’s no Edit control."),
-            ("riley", "03", "LOCKED", "Open the identical URL. Show the lock screen, then return to the shared shift brief."),
+            ("morgan", "01", "READ ONLY", "Show the proposal and embedded diagram. Confirm there’s no Edit control."),
+            ("riley", "02", "LOCKED", "Open the identical URL. Show the lock screen, then return to the shared shift brief."),
+            ("giovanni", "03", "EDIT", "Open the review and point to the Edit control retained by the author."),
             ("avery", "04", "LOCKED", "Show the lock screen. Workspace administration is separate from direct access to this review."),
             ("casey", "05", "LOCKED", "Show the lock screen. Contributing inspection evidence does not open the commercial proposal."),
         )
