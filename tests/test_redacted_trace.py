@@ -4,7 +4,7 @@ I test the exact boundary between a useful HTTP trace and leaked credentials or 
 """
 
 import unittest
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 from urllib.error import HTTPError
 
 from app import app
@@ -49,3 +49,61 @@ class TraceTests(unittest.TestCase):
         result = app.test_cli_runner().invoke(args=["group-management", "--trace", "--confirm-site", "sandbox.atlassian.net"])
         self.assertNotEqual(result.exit_code, 0)
         self.assertIn("only with --live-check", result.output)
+
+
+class TransportFailureTests(unittest.TestCase):
+    """I use fake responses to test transport errors without making live calls."""
+
+    def setUp(self):
+        config = Config("sandbox.atlassian.net", "fixture-cloud", "fixture-caller",
+                        "reviewer@example.test", ())
+        self.opener = Mock()
+        self.client = Confluence(config, "fixture-token", self.opener)
+
+    def test_http_errors_are_actionable_redacted_and_not_retried(self):
+        # I classify common errors without reflecting the upstream body or message.
+        for status, hint in {
+            401: "check token",
+            402: "verify plan entitlement",
+            403: "verify scopes and account permissions",
+            404: "verify the Cloud ID and endpoint availability",
+            429: "wait before checking current state again",
+        }.items():
+            with self.subTest(status=status):
+                self.opener.reset_mock()
+                self.opener.open.side_effect = HTTPError(
+                    "https://api.atlassian.com", status, "upstream detail", {}, None
+                )
+                with self.assertRaisesRegex(SetupError, hint) as error:
+                    self.client._api("/wiki/rest/api/group")
+                self.assertIn("No automatic retry.", str(error.exception))
+                self.assertNotIn("upstream detail", str(error.exception))
+                self.assertNotIn("fixture-token", str(error.exception))
+                self.opener.open.assert_called_once()
+
+    def test_malformed_wrong_shape_and_oversized_bodies_are_rejected(self):
+        # A 200 with unusable data is not a confirmation of a successful check.
+        for raw, hint in (
+            (b"{", "Could not verify Atlassian"),
+            (b"[]", "Unexpected JSON shape"),
+            (b"x" * 1_048_577, "Unexpectedly large"),
+        ):
+            with self.subTest(hint=hint):
+                self.opener.reset_mock()
+                result = MagicMock()
+                result.__enter__.return_value = Mock(status=200, **{"read.return_value": raw})
+                self.opener.open.return_value = result
+                with self.assertRaisesRegex(SetupError, hint):
+                    self.client._api("/wiki/rest/api/group")
+                self.opener.open.assert_called_once()
+                self.assertEqual(self.opener.open.call_args.kwargs["timeout"], 15)
+                result.__enter__.return_value.read.assert_called_once_with(1_048_577)
+
+    def test_timeout_after_write_requires_inspection_instead_of_retry(self):
+        # The server could have accepted the write before the connection timed out.
+        self.opener.open.side_effect = TimeoutError("upstream detail")
+        with self.assertRaisesRegex(SetupError, "Check state before any retry") as error:
+            self.client._request("/wiki/api/v2/pages/123", {"id": "123"}, method="PUT")
+        self.assertNotIn("upstream detail", str(error.exception))
+        self.opener.open.assert_called_once()
+        self.assertEqual(self.opener.open.call_args.args[0].get_method(), "PUT")

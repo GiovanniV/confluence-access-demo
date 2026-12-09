@@ -4,7 +4,7 @@
 
 I built this presentation around one question: **How can a shipyard keep the crew working without giving everyone access to the commercial decision?** The Flask app presents the workflow and shows the Python behind it. Confluence enforces access in the live sandbox.
 
-**GitHub reading order:** [Evaluation rubric](#evaluation-rubric-and-evidence) · [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal) · [Configuration notes](docs/configuration.md)
+**GitHub reading order:** [Evaluation rubric](#evaluation-rubric-and-evidence) · [Error handling](#error-handling-and-edge-cases) · [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal) · [Configuration notes](docs/configuration.md)
 
 The [local homepage](http://127.0.0.1:5002/#requirements) follows that same order: the assigned sandbox and access requirements first, then the fictional North Pier Shipyard extension.
 
@@ -18,7 +18,21 @@ The [local homepage](http://127.0.0.1:5002/#requirements) follows that same orde
 | **API usage: Confluence REST** | I verify the dedicated tenant and caller before authenticated operations. The implementation covers site access, groups, space grants, content and page restrictions. The shared-desk read uses the page API and records the returned version. `verify-site` and `presenter-refresh` passed live. The group and space API checks returned 401 in rehearsal; I verified the group roster separately in Atlassian Admin. See the [REST client](confluence.py), [readback](presenter_evidence.py), and [API references](#api-references). |
 | **Error handling: API errors and edge cases** | I cap request time and response size, reject unexpected response shapes, and redact traces. The client distinguishes 401, 403 and 429 without automatically retrying. If a write may have succeeded, I inspect the current state or read it back before trying again. The [redacted trace](tests/test_redacted_trace.py), [workspace policy](tests/test_workspace_management.py), and [handoff](tests/test_presenter_writeback.py) tests exercise redaction, permission mismatches, duplicate events, and readback. |
 | **Attribution: original work, assistance, and fixes** | I designed and hand-coded the original reusable Three.js constellation for a prior project; it is not bundled here. I led this exercise and used ChatGPT to draft and revise parts of the Python, Flask, JavaScript, tests and docs, including the standalone Canvas adaptation. I directed fixes to credential handling, source-linked annotations, and verification. [Attribution and specific revisions](#attribution) explain what I authored, what was assisted, and why I requested the changes. |
-| **Functionality: requirements implemented and verified** | The repository implements the exercise workflows and has **50 passing local tests**. The [requirement crosswalk](#requirement-crosswalk) separates implemented paths from observed live results. The full live space-role matrix and literal one-account-only case remain open; offline tests do not prove either one. |
+| **Functionality: requirements implemented and verified** | The repository implements the exercise workflows and has **53 passing local tests**. The [requirement crosswalk](#requirement-crosswalk) separates implemented paths from observed live results. The full live space-role matrix and literal one-account-only case remain open; offline tests do not prove either one. |
+
+## Error handling and edge cases
+
+I do not treat an HTTP success as proof that the intended change took effect. I verify the target before sending a request, validate the response, and read the result back when a write needs confirmation.
+
+| Failure or edge case | What the code does | Evidence |
+| --- | --- | --- |
+| Wrong sandbox or caller | Compares the public Cloud ID before sending credentials, then checks the authenticated account before permitting the next operation. Requests do not follow redirects. | [Identity and invite tests](tests/test_user_management.py), [REST client](confluence.py) |
+| HTTP 401, 402, 403, 404 or 429 | Returns an actionable message for credentials, plan entitlement, access/scopes, endpoint availability or rate limiting. It does not print the remote error body or retry automatically. | [HTTP failure tests](tests/test_redacted_trace.py) |
+| Timeout, oversized or malformed response | Uses a 15-second request timeout and a 1 MiB response limit. Malformed JSON and unexpected data shapes produce a setup error rather than a success receipt. An empty success is accepted only where explicitly allowed. | [Response and timeout tests](tests/test_redacted_trace.py) |
+| Unexpected membership or roles | Stops on an unexpected account, role or broader grant rather than removing access or widening it silently. A clean rerun adds only missing group members. | [Group tests](tests/test_group_management.py), [workspace policy tests](tests/test_workspace_management.py) |
+| Uncertain page create or duplicate handoff | Reserves a local page record before creating, then stops if the result is ambiguous. A repeated inspection event ID is rejected before an update. A new event is sent with the next page version and verified with a fresh read. | [Publication tests](tests/test_workspace_management.py), [versioned writeback tests](tests/test_presenter_writeback.py) |
+
+**What happened in the sandbox:** The caller check and shared-desk read succeeded. The group and space permission lookups returned 401, so I did not mark those API checks as passes. I used the live Atlassian Members tab to verify the group. The sanitized trace is GET-only and omits credentials, query values, and the Cloud ID. The live browser comparison is separate evidence of page access.
 
 ## Code walkthrough
 
