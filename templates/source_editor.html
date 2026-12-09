@@ -1,8 +1,17 @@
 {# Giovanni Venegas · Design and review notes for this presentation surface. #}
-{# I show the project-relative filename and line so the presenter can find the code without relying on an editor protocol. #}
+{# I put the published line link next to its label, and keep copying available for offline use. #}
 {% macro source_location(sample) -%}
 <div class="editor-helper" id="source-location">
-<div class="editor-location"><label for="source-file-line"><strong>Source file and line</strong></label><input id="source-file-line" type="text" size="25" readonly value="{{ sample.quick_open }}"><button type="button" data-editor-copy>Copy file and line</button></div>
+<div class="editor-location">
+{% if sample.github %}
+<strong>Source file and line</strong>
+<a class="editor-link" href="{{ sample.github }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ sample.quick_open }} in GitHub"><code>{{ sample.quick_open }}</code> <span class="source-link-label">Open in GitHub ↗</span></a>
+{% else %}
+<label for="source-file-line"><strong>Source file and line</strong></label>
+{% endif %}
+<input id="source-file-line" aria-label="Project file and line" type="text" size="25" readonly value="{{ sample.quick_open }}"{% if sample.github %} hidden{% endif %}>
+<button type="button" data-editor-copy>Copy file and line</button>
+</div>
 <p role="status" aria-live="polite"></p>
 </div>
 {%- endmacro %}

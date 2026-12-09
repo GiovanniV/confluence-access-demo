@@ -148,3 +148,22 @@ class InlineCodeTests(TestCase):
             ref = demo_console.source_ref("page")
             self.assertFalse(ref["external"])
             self.assertEqual(ref["url"], "/code/page#source-location")
+
+    def test_source_file_and_line_has_an_exact_github_link_and_copy_fallback(self):
+        # I check the action inside the source card, not the separate GitHub nav link.
+        repo = {"url": "https://github.com/example/source", "sha": "b" * 40}
+        with patch.object(demo_console, "repository", return_value=repo), app.test_client() as client:
+            for path in ("/code/read", "/?code=read"):
+                page = client.get(path).text
+                card = page.split('id="source-location"', 1)[1].split('role="status"', 1)[0]
+                sample = demo_console.source("read")
+                self.assertIn(f'href="{sample["github"]}" target="_blank" rel="noopener noreferrer"', card)
+                self.assertIn(f'Open {sample["quick_open"]} in GitHub', card)
+                self.assertIn('Open in GitHub', card)
+                self.assertIn('hidden', card)
+                self.assertIn('Copy file and line', card)
+        with patch.object(demo_console, "repository", return_value={}), app.test_client() as client:
+            card = client.get("/code/read").text.split('id="source-location"', 1)[1].split('role="status"', 1)[0]
+            self.assertIn('Copy file and line', card)
+            self.assertNotIn('Open in GitHub', card)
+            self.assertNotIn('hidden', card)

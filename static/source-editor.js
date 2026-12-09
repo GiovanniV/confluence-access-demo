@@ -11,8 +11,9 @@ document.querySelectorAll('[data-editor-copy]').forEach(button => {
     try {
       await navigator.clipboard.writeText(input.value);
       status.textContent = 'File and line copied.';
-    // When clipboard permissions are blocked, I select the same text for manual copying.
+    // If clipboard access is blocked, I reveal the fallback field for manual copying.
     } catch {
+      input.hidden = false;
       input.focus();
       input.select();
       status.textContent = 'File and line selected.';
