@@ -74,3 +74,14 @@
 .ferry .role-task-grid article .tag,.ferry .role-task-grid article h3,.ferry .role-task-grid article p{margin:.12rem 0}
 .ferry .role-task-grid .work-access{border-top:1px solid var(--border);padding:.55rem 0 0;font-size:.86rem;color:var(--ink)}
 .ferry .role-task-grid article .actions{margin-top:auto;padding-top:.3rem}
+
+.ferry .home-summary ol{padding-left:1.2rem}
+.ferry .home-summary li{margin:.65rem 0}
+.ferry .home-intro{max-width:76ch}
+.ferry .requirement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.8rem;margin:1rem 0}
+.ferry .requirement-card{display:flex;flex-direction:column;gap:.38rem;background:var(--white);border:1px solid var(--border);border-top:3px solid #f66b10;min-width:0;padding:1rem}
+.ferry .requirement-card p,.ferry .requirement-card h3{margin:.1rem 0}
+.ferry .requirement-card .actions{margin-top:auto;padding-top:.4rem}
+.ferry .home-extension{border-top:3px solid #a84200;padding-top:1.4rem}
+.ferry .home-extension>.stage-steps{margin-top:1rem}
+.ferry .business-rule{display:flex;align-items:center;gap:.35rem 1rem;flex-wrap:wrap;border:1px solid var(--border);border-left:4px solid #a84200;padding:.62rem .8rem;margin:.85rem 0;background:var(--wash);color:var(--ink)}

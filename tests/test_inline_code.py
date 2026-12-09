@@ -42,3 +42,14 @@ class InlineCodeTests(TestCase):
             for tab in tabs:
                 self.assertIn(f'href="/code/{tab}"', source)
             self.assertIn('id="run"', setup)
+
+    def test_requirements_precede_the_shipyard_extension(self):
+        with app.test_client() as client:
+            page = client.get("/").text
+        self.assertLess(page.index('id="requirements"'), page.index('id="run"'))
+        self.assertLess(page.index('id="run"'), page.index('id="implementation"'))
+        baseline = page.split('id="requirements"', 1)[1].split('id="run"', 1)[0]
+        for label in ("ENVIRONMENT SETUP", "USER MANAGEMENT", "GROUP MANAGEMENT", "SPACE CONFIGURATION", "RESTRICTED CONTENT"):
+            self.assertIn(label, baseline)
+        self.assertIn("strict one-account-only rule", baseline)
+        self.assertIn("Casey’s no-Edit check still need live verification", baseline)

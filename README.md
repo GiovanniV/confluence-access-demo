@@ -4,7 +4,9 @@
 
 I built this presentation around one question: **How can a shipyard keep the crew working without giving everyone access to the commercial decision?** The Flask app presents the workflow and shows the Python behind it. Confluence enforces access in the live sandbox.
 
-**GitHub reading order:** [Code walkthrough](#code-walkthrough) · [Live demo sequence](#panel-run-of-show) · [Requirements and evidence](#requirement-crosswalk) · [Local setup](#local-setup-in-the-editor-terminal)
+**GitHub reading order:** [Requirements and evidence](#requirement-crosswalk) · [North Pier Shipyard case](#customer-scenario-cascadia-belle-ferry-refit) · [Code walkthrough](#code-walkthrough) · [Local setup](#local-setup-in-the-editor-terminal)
+
+The [local homepage](http://127.0.0.1:5002/#requirements) follows that same order: the assigned sandbox and access requirements first, then the fictional North Pier Shipyard extension.
 
 ## Code walkthrough
 

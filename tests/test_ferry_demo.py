@@ -21,7 +21,7 @@ class FerryDemoTests(TestCase):
             with app.test_client() as client:
                 home=client.get("/")
                 deck=client.get("/accounts")
-        self.assertIn("One scope change",home.text)
+        self.assertIn("Confluence access, from setup to proof.",home.text)
         self.assertNotIn("morgan@example.test",home.text)
         for role,email in addresses.items():
             self.assertIn(f'id="{role}"',deck.text)

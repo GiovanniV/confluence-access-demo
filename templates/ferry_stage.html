@@ -1,24 +1,38 @@
 {% from 'ferry_components.html' import head, mast, target, copy %}
 {% from 'source_editor.html' import editor_helper %}
-{{ head("Cascadia Belle · Ferry refit demonstration") }}
+{{ head("Oxalis take-home · Confluence access and ferry refit") }}
 <body class="oxalis ferry"><main>
 {{ mast('home', has_local_logo) }}
 <header class="stage-hero">
-<div><p class="eyebrow">BW-417 · Bluewater Ferry Lines</p>
-<h1>One scope change. Three access boundaries.</h1>
-<p class="lede">North Pier Shipyard finds a discrepancy during the Cascadia Belle refit. Keep the next shift working without exposing the commercial review or letting contributors rewrite the acceptance record.</p>
-<div class="actions"><a class="button primary" href="#run">Start the walkthrough ↓</a><a class="button" href="{{ url_for('accounts') }}">Open five-account test deck</a><a class="button" href="{{ url_for('code_step',step='flask') }}">Open integration code →</a></div>
-</div>
-<aside class="stage-board"><p class="tag">INSPECTION QA-029</p><strong class="stage-hold">Acceptance on hold</strong><ul><li>Two evidence checks passed</li><li>Owner decision still open</li><li>Unaffected work continues</li></ul><small>Fictional engagement · Real Confluence sandbox</small></aside>
+<div><p class="eyebrow">OXALIS TAKE-HOME / GIOVANNI VENEGAS</p>
+<h1>Confluence access, from setup to proof.</h1>
+<p class="lede">I started with the assignment: a dedicated Atlassian Cloud sandbox, five accounts, a four-person group, two spaces with different permissions, and a restricted page with an embedded image. Then I put those controls to work in a fictional shipyard refit.</p>
+<div class="actions"><a class="button primary" href="#requirements">01 · Exercise requirements ↓</a><a class="button" href="#run">02 · North Pier Shipyard ↓</a><a class="button" href="{{ url_for('technical_console') }}#source">Application source code →</a></div></div>
+<aside class="stage-board home-summary"><p class="tag">PRESENTATION OVERVIEW</p><ol><li><b>The exercise:</b> Set up access and verify what real Confluence sessions can do.</li><li><b>The extension:</b> Keep a ferry refit moving while protecting the owner’s decision.</li></ol><small>Confluence enforces permissions. Flask presents the workflow, links, and integration code.</small></aside>
 </header>
-<section id="run" class="stage-section"><div class="stage-heading"><p class="tag">PANEL RUN OF SHOW</p><h2>Follow one decision</h2></div>
+<section id="requirements" class="stage-section" aria-labelledby="requirements-title">
+<p class="tag">01 / THE ORIGINAL ASSIGNMENT</p><h2 id="requirements-title">What I configured and how I verified it</h2>
+<p class="home-intro">The sandbox is separate from production. I distinguish what I verified through the REST API, what I verified in Atlassian Admin or signed-in browser sessions, and what remains to be checked.</p>
+<div class="requirement-grid">
+<article class="requirement-card"><p class="tag">1 / ENVIRONMENT SETUP</p><h3>Dedicated Confluence Cloud site</h3><p>I used a separate test site and a scoped API credential. The REST client confirmed the sandbox and caller, then successfully read the approved shared page.</p><div class="actions"><a href="{{ url_for('technical_console') }}#setup">Environment setup</a><a href="{{ url_for('presenter') }}">Shared-page REST readback</a></div></article>
+<article class="requirement-card"><p class="tag">2.1 / USER MANAGEMENT</p><h3>One administrator, four standard accounts</h3><p>Giovanni is the site administrator. Avery, Morgan, Riley, and Casey have separate Confluence accounts. Atlassian Admin showed five active users and one organization admin.</p><div class="actions">{{ target(admin_links,'users','Atlassian user directory') }}<a href="{{ url_for('accounts') }}">Five role views</a></div></article>
+<article class="requirement-card"><p class="tag">2.2 / GROUP MANAGEMENT</p><h3>North Pier Refit Team</h3><p>I verified all four standard accounts in the live Members tab, with Giovanni excluded. The group is the roster; space and page access are assigned separately.</p><div class="actions">{{ target(admin_links,'refit_group','Live group membership') }}<a href="{{ url_for('code_step',step='group') }}">Membership code</a></div></article>
+<article class="requirement-card"><p class="tag">2.3 / SPACE CONFIGURATION</p><h3>Collaborative and Restricted workspaces</h3><p>The intended policy gives Avery administration in Collaborative, with the other standard users contributing. In Restricted, Giovanni administers and the four standard users read only. Both spaces exist; the full role matrix and Casey’s no-Edit check still need live verification.</p><div class="actions"><a href="{{ url_for('technical_console') }}#spaces">Workspace permission design</a>{{ target(live,'acceptance','Restricted acceptance register') }}</div></article>
+<article class="requirement-card"><p class="tag">2.4 / RESTRICTED CONTENT</p><h3>One published review with an embedded diagram</h3><p>On CR-017, Morgan was the only standard viewer, Giovanni retained Edit as author, and Avery, Riley, and Casey were denied. This proves the role contrast. It does not prove the assignment’s strict one-account-only rule, because the author retained access.</p><div class="actions"><a class="button primary" href="{{ url_for('proof') }}">Live access comparison</a><a href="{{ url_for('code_step',step='page') }}">Restriction and attachment code</a></div></article>
+</div>
+</section>
+<section id="run" class="stage-section home-extension" aria-labelledby="business-title">
+<div class="stage-heading"><p class="tag">02 / BUSINESS EXTENSION · FICTIONAL CLIENT</p><h2 id="business-title">North Pier Shipyard: keep the refit moving</h2></div>
+<p class="home-intro">Bluewater Ferry Lines sent the Cascadia Belle to North Pier Shipyard for a boarding upgrade. Casey found that the mounting condition did not match the bid drawing. Two evidence checks passed; the owner still had to decide what to do about the changed scope. I used the Confluence setup to keep unaffected work moving without sharing the commercial proposal or releasing an unapproved change.</p>
+<div class="business-rule"><strong>Changed work: on hold.</strong><span>Unaffected work: continues.</span><span>Owner approval: pending.</span></div>
+<div class="actions"><a class="button primary" href="{{ url_for('constellation_page',view='ferry') }}">Follow the ferry workflow</a><a class="button" href="{{ url_for('constellation_page',view='access') }}">Map the Confluence permissions</a></div>
 <div class="stage-steps">
-<article><p class="tag">01 / COLLABORATE</p><h3>Keep the shift moving</h3><p>Casey records the inspection. Riley updates SHIFT-04 so the next crew knows what can proceed.</p><div class="actions">{{ target(live,'desk','Control desk') }}{{ target(live,'qa','Inspector evidence') }}{{ target(live,'shift','Shift brief') }}<a href="{{ url_for('index',code='read') }}#implementation">Show the read and write integration ↓</a></div></article>
-<article><p class="tag">02 / NARROW ACCESS</p><h3>Same link. Different result.</h3><p>Morgan reads CR-017. Riley hits the lock screen on the identical URL, then opens the shared shift editor.</p><div class="actions"><a class="button primary" href="{{ url_for('accounts') }}#morgan">Run the role test</a>{{ copy(live,'review','Copy review URL') }}<a href="{{ url_for('index',code='page') }}#implementation">Show page restriction code ↓</a></div></article>
-<article><p class="tag">03 / PROTECT THE RECORD</p><h3>Keep the decision traceable</h3><p>Two checks passed, but acceptance stays on hold until the owner’s decision is recorded. Verify Casey’s read-only view before presenting it.</p><div class="actions">{{ target(live,'acceptance','Acceptance register') }}<a class="button" href="{{ url_for('constellation_page',view='ferry') }}">Ferry workflow map</a><a class="button" href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="{{ url_for('index',code='roles') }}#implementation">Show workspace role code ↓</a></div></article>
+<article><p class="tag">01 / COLLABORATE</p><h3>Keep the shift moving</h3><p>Casey records QA-029. Avery owns the decision handoff, and Riley updates SHIFT-04 so the next crew knows which jobs can proceed.</p><div class="actions">{{ target(live,'desk','Control desk') }}{{ target(live,'qa','Inspector evidence') }}{{ target(live,'shift','Shift brief') }}<a href="{{ url_for('index',code='read') }}#implementation">Show the read and write integration ↓</a></div></article>
+<article><p class="tag">02 / NARROW ACCESS</p><h3>Same link. Different result.</h3><p>Morgan reads the commercial proposal and diagram. Riley is locked out of the same URL but can edit the shared shift instructions. Pricing stays with the people making the decision.</p><div class="actions"><a class="button primary" href="{{ url_for('accounts') }}#morgan">Run the role test</a>{{ copy(live,'review','Copy review URL') }}<a href="{{ url_for('index',code='page') }}#implementation">Show page restriction code ↓</a></div></article>
+<article><p class="tag">03 / PROTECT THE RECORD</p><h3>Keep the decision traceable</h3><p>The acceptance register preserves the owner’s decision separately from the editable crew records. The changed work remains on hold until that decision is recorded.</p><div class="actions">{{ target(live,'acceptance','Acceptance register') }}<a class="button" href="{{ url_for('constellation_page',view='ferry') }}">Ferry workflow map</a><a class="button" href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="{{ url_for('index',code='roles') }}#implementation">Show workspace role code ↓</a></div></article>
 </div></section>
 <section id="implementation" class="stage-section" aria-labelledby="implementation-title">
-<p class="tag">LIVE CODE WALKTHROUGH</p>
+<p class="tag">IMPLEMENTATION / ANNOTATED SOURCE</p>
 <h2 id="implementation-title">What I built in Flask</h2>
 <p>I use Flask to tell the ferry story and Confluence to enforce access. These excerpts show how I verify the caller, read or update Confluence, and define access at the group, workspace, and page levels.</p>
 <nav class="code-tabs" aria-label="Choose an integration code example">
@@ -32,7 +46,7 @@
 {% for row in sample.code %}<div id="source-{{ row.number }}" class="source-row{% if row.cue %} source-cue{% endif %}"{% if row.cue %} data-cue="{{ row.cue }}"{% endif %}><a href="#source-{{ row.number }}" aria-label="Line {{ row.number }}">{{ row.number }}</a><code>{{ row.text }}</code></div>{% endfor %}
 </div>
 </section>
-<aside class="source-notes"><p class="tag">Giovanni’s talk track</p><h3>What to point out</h3>
+<aside class="source-notes"><p class="tag">Integration notes</p><h3>Design decisions</h3>
 {% for cue in sample.cues %}<article><h4><a href="#source-{{ cue.first }}" data-code-jump="{{ cue.key }}">{{ cue.title }}</a></h4><p>{{ cue.description }}</p></article>{% endfor %}
 {% if sample.step == 'write' %}<p class="stage-evidence"><strong>Status:</strong> Tested locally. A live write requires Casey’s own scoped token and a Confluence readback.</p>{% endif %}
 <div class="actions"><a href="{{ sample.editor }}">Open in VS Code ↗</a><a href="{{ url_for('code_step',step=sample.step) }}">Full source walkthrough →</a></div>

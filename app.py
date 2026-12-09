@@ -63,7 +63,8 @@ def create_app():
         selected = request.args.get("code", "read")
         if selected not in CODE_TABS:
             selected = "read"
-        return render_template("ferry_stage.html", live=live, sources=ferry_demo.SOURCES,
+        admin_links = demo_console.view()["links"]
+        return render_template("ferry_stage.html", live=live, admin_links=admin_links,
                                code_tabs=CODE_TABS, sample=demo_console.source(selected))
 
     @app.get("/accounts")
