@@ -77,5 +77,31 @@ class UserManagementTests(unittest.TestCase):
             self.assertEqual(fn.call_count, 1)
 
 
+    def test_status_uses_a_hidden_token_prompt_without_printing_identities(self):
+        # I exercise the actual CLI with a synthetic token. The mock client cannot contact Confluence.
+        emails = (self.c.admin_email, *self.c.standard_emails)
+        self.client.status = Mock(return_value=dict.fromkeys(emails, "site access reported"))
+        with patch("app.Config.load", return_value=self.c), patch("app.Confluence", return_value=self.client) as make_client, patch.object(self.client, "verify"):
+            result = app.test_cli_runner().invoke(args=["user-status"], input="synthetic-user-status-token\n",
+                                                  env={"ATLASSIAN_API_TOKEN": None})
+        self.assertEqual(result.exit_code, 0, result.output)
+        make_client.assert_called_once_with(self.c, "synthetic-user-status-token")
+        self.client.status.assert_called_once_with(emails)
+        self.assertIn("Atlassian test-site API token", result.output)
+        self.assertIn("user-4: site access reported", result.output)
+        self.assertNotIn("synthetic-user-status-token", result.output)
+        self.assertNotIn(self.c.admin_email, result.output)
+
+    def test_status_uses_existing_environment_credential_without_prompting(self):
+        emails = (self.c.admin_email, *self.c.standard_emails)
+        self.client.status = Mock(return_value=dict.fromkeys(emails, "site access reported"))
+        with patch("app.Config.load", return_value=self.c), patch("app.Confluence", return_value=self.client) as make_client, patch.object(self.client, "verify"):
+            result = app.test_cli_runner().invoke(args=["user-status"], env={"ATLASSIAN_API_TOKEN": "synthetic-env-token"})
+        self.assertEqual(result.exit_code, 0, result.output)
+        make_client.assert_called_once_with(self.c, "synthetic-env-token")
+        self.assertNotIn("Atlassian test-site API token", result.output)
+        self.assertNotIn("synthetic-env-token", result.output)
+
+
 if __name__ == "__main__":
     unittest.main()

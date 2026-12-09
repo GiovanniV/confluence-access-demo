@@ -129,7 +129,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 
 {# I separate the read-only API command from the Admin screen because a site-access check cannot verify administrator rights. #}
 <details id="api-users"><summary>2.1 / User management API</summary>
-<p><strong>Read-only, token required.</strong> This command checks site-access status. It does not prove that accounts accepted their invites or that the expected account is an administrator.</p>
+<p><strong>Site-access lookup, token required.</strong> Enter the token at the hidden prompt if this terminal does not already provide it. The command does not send invitations or change access. It checks site-access status. It does not prove that accounts accepted their invites or that the expected account is an administrator.</p>
 {{ command("users-check",".venv/bin/python -m flask --app app user-status") }}
 <p>I verified the active accounts and administrator in Atlassian Admin. This command’s live result is not part of that evidence.</p>
 <p>{{ external("Open the verified user directory","users") }} {{ source_link(source_ref('verify')) }}</p>

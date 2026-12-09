@@ -439,7 +439,7 @@ def create_app():
         # Why I chose it: I use this to separate onboarding and accepted invitations from actual
         # group membership or space permissions.
         try:
-            client = _client()
+            client = _client(prompt=True)
             client.verify()
             client.config.require_standard_users()
             emails = (client.config.admin_email, *client.config.standard_emails)
@@ -570,11 +570,16 @@ def create_app():
 
 
 # I centralize the environment-token client used by the account commands, keeping secrets outside project files.
-def _client(config=None):
+def _client(config=None, *, prompt=False):
     # What this does: I build the CLI client from local settings and a terminal credential.
     # Why I chose it: The browser does not need the token to render the demonstration, and the token
     # does not belong in the repository.
-    return Confluence(config or Config.load(), os.environ.get("ATLASSIAN_API_TOKEN", ""))
+    config = config or Config.load()
+    token = os.environ.get("ATLASSIAN_API_TOKEN", "")
+    if prompt and not token.strip():
+        # I prompt for this invocation only; I do not save or export the token.
+        token = click.prompt("Atlassian test-site API token", hide_input=True)
+    return Confluence(config, token)
 
 
 # Expose the same factory-created application to Flask CLI and the local server.
