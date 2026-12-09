@@ -16,12 +16,22 @@ prevents them from seeing.
 <header class="stage-hero stage-compact">
 <div><p class="eyebrow">{{ workspace.desk }}</p>
 <h1>Welcome, {{ role.name }}</h1>
-<p class="lede">{{ workspace.context }}</p><div class="actions"><a class="button primary" href="#role-work">Open your work queue ↓</a>{% if is_presenter %}<a class="button" href="{{ url_for('index',code=workspace.code) }}#implementation">Show the related Flask code</a>{{ source_link(source_ref(workspace.code)) }}{% endif %}</div></div>
+<p class="lede">{{ workspace.context }}</p><div class="actions"><a class="button primary" href="#role-work">Open your work queue ↓</a> <a href="#role-case-study">Read your case study ↓</a>{% if is_presenter %}<a class="button" href="{{ url_for('index',code=workspace.code) }}#implementation">Show the related Flask code</a>{{ source_link(source_ref(workspace.code)) }}{% endif %}</div></div>
 <aside class="stage-board"><p class="tag">{{ workspace.case }}</p><strong class="stage-hold">{{ workspace.status }}</strong><div class="role-identity"><strong>{{ role.name }}</strong><div class="login-email">{% if role.email %}<code>{{ role.email }}</code>{% else %}<small>Login email not configured</small>{% endif %}</div></div>
 <p>{{ role.role }}</p>
 {% if role.email %}<button type="button" class="login-email email-copy" data-copy-email="{{ role.email }}">Copy email</button>{% endif %}
 <button type="button" id="toggle-logins" aria-pressed="false">Hide login emails</button></aside>
 </header>
+{# I explain what this person does, what their account can see, and what stays out of reach before showing proof. #}
+<section class="ferry-case-study" id="role-case-study" aria-labelledby="role-case-title">
+<p class="eyebrow">CASCADIA BELLE CASE STUDY · {{ role.name|upper }}</p>
+<h2 id="role-case-title">{{ workspace.case_study.title }}</h2>
+<div class="ferry-case-grid">
+<div><h3>{{ role.name }}’s part of the job</h3><p>{{ workspace.case_study.work }}</p></div>
+<div><h3>What this account can access</h3><p>{{ workspace.case_study.access }}</p></div>
+<div><h3>Where access stops</h3><p>{{ workspace.case_study.limit }}</p></div>
+</div>
+</section>
 {# This is the same URL for all five accounts. I only render an expectation and a link here, never the restricted content. #}
 <section class="stage-section review-test" id="restricted-review" aria-labelledby="review-test-title">
 <div><p class="tag">LIVE CONFLUENCE / SAME LINK FOR ALL FIVE ACCOUNTS</p>

@@ -90,13 +90,21 @@ REVIEW_ACCESS = {
 
 
 # Each desk groups the pages and actions that support a particular proof.
+# I put the role-specific case first so a reader understands the work and its limits before
+# opening the live review. The case describes the exercise; it never contains the proposal.
 # The explicit access notes distinguish tested behavior from expectations still awaiting a session check.
 WORKSPACES = {
     # I show the restricted proposal under the named reader and keep shared instructions on their own page.
     "morgan": {
         "desk": "Commercial review desk", "focus": 'Commercial decision packet',
         "status": "Decision pending", "case": "CR-017",
-        "context": "The boarding upgrade no longer matches the bid drawing. Compare the options privately; send only the decision status back to the shared team.",
+        "context": 'When the boarding upgrade uncovered work that wasn’t in the original plan, Morgan needed the revised proposal to help the owner decide what to do next.',
+        "case_study": {
+            'title': 'Review the scope change without changing the proposal',
+            'work': 'Morgan reviews the cost, schedule, and decision diagram so the owner can decide whether to approve the changed work or defer it.',
+            'access': 'Morgan can open CR-017 and read the complete proposal and diagram.',
+            'limit': 'Morgan has no Edit control on CR-017 and does not approve the change. The crew only needs the decision status and work instructions, not the estimate.',
+        },
         "summary": 'The owner needs the revised scope and decision diagram. The next shift needs only the operational decision, not the estimate.',
         "tasks": (
             ('CR-017 · Commercial review', 'review', 'Open CR-017', 'The proposal and diagram give the owner the information needed to decide whether to proceed with the revised boarding upgrade.', 'Read only · Edit is not available'),
@@ -109,7 +117,13 @@ WORKSPACES = {
     "riley": {
         "desk": "Next-shift dispatch desk", "focus": 'Shift instructions and work boundaries',
         "status": "Changed work on hold", "case": "SHIFT-04",
-        "context": "The crew needs the hold boundary and next owner, not the confidential estimate. Update the team brief without opening the commercial review.",
+        "context": 'After inspection put part of the refit on hold, the next shift needed clear instructions about what could still go ahead.',
+        "case_study": {
+            'title': 'Give the next shift a plan it can use',
+            'work': 'Riley turns Casey’s findings and Avery’s handoff into a next-shift brief: what can continue, what is on hold, and who owns the next step.',
+            'access': 'Riley can open SHIFT-04 and use Edit to update the shared brief.',
+            'limit': 'CR-017 is locked for Riley. Riley can keep the crew moving without seeing the commercial estimate or changing the owner’s decision.',
+        },
         "summary": 'The next crew needs a clear hold boundary, the work it can continue, and the name of the person who owns the handoff.',
         "tasks": (
             ('SHIFT-04 · Next-shift brief', 'shift', 'Open SHIFT-04', 'Riley can update the instructions that the crew uses at the start of the next shift.', 'Edit available in the live check'),
@@ -122,7 +136,13 @@ WORKSPACES = {
     "casey": {
         "desk": "Inspection and evidence desk", "focus": 'Inspection evidence and acceptance',
         "status": "2 passed · 1 open", "case": "QA-029",
-        "context": "The evidence checks passed. The owner’s disposition is still missing, so QA cannot close acceptance.",
+        "context": 'Casey found that the mounting points didn’t match the drawings. Two inspection checks passed, but one handoff remains open.',
+        "case_study": {
+            'title': 'Keep the inspection evidence clear without closing acceptance early',
+            'work': 'Casey records the finding and the passed checks in QA-029, then flags what still needs to be resolved before the changed work can be accepted.',
+            'access': 'QA-029 is the shared inspection record Casey uses. The acceptance register is intended to be read-only for Casey; that still needs a separate live check.',
+            'limit': 'CR-017 is locked for Casey. Reporting the inspection findings does not give Casey access to pricing or authority to release the work.',
+        },
         "summary": 'Two checks passed. The owner’s decision is still open, so the evidence supports a partial hold rather than acceptance.',
         "tasks": (
             ('QA-029 · Inspector evidence', 'qa', 'Open QA-029', 'The inspection record keeps the passed checks and the unresolved handoff together so the next decision has a clear basis.', 'Shared workspace · contributor access expected'),
@@ -135,7 +155,13 @@ WORKSPACES = {
     "avery": {
         "desk": "Workspace lead desk", "focus": 'Owner decision and crew coordination',
         "status": "Owner handoff due", "case": "BW-417",
-        "context": "Coordinate the shared work. Managing a workspace should not put someone automatically on the commercial review’s direct access list.",
+        "context": 'The shipyard has two things to coordinate: work the crew can finish now, and a scope change that needs the owner’s decision.',
+        "case_study": {
+            'title': 'Keep shared work moving while the owner decides',
+            'work': 'Avery routes the scope change to the owner and keeps the hold and next action clear on the shared control desk.',
+            'access': 'The shared desk is Avery’s coordination record. Avery is the intended administrator for Collaborative Workspace; the effective space role is a separate live check.',
+            'limit': 'CR-017 is locked for Avery. Coordinating the decision, or being assigned to administer the workspace, does not put Avery on this review’s reader list.',
+        },
         "summary": 'Avery routes the open scope decision to the owner, keeps the changed work on hold, and makes sure the next shift knows what can continue.',
         "tasks": (
             ('Cascadia Belle · Refit control desk', 'desk', 'Open the control desk', 'The desk shows the current hold, what can proceed, and who owns the next handoff. Avery keeps that record current for the crew.', 'Shared workspace · Edit expected'),
@@ -149,7 +175,13 @@ WORKSPACES = {
     "giovanni": {
         "desk": "Site steward desk", "focus": 'Review ownership and access verification',
         "status": "Author access · admin check", "case": "OXALIS SANDBOX",
-        "context": "Show that the author retains Edit, that the commercial review is restricted, and that only authorized roles maintain the acceptance record.",
+        "context": 'The handoff depends on having a shared record for the crew, a private proposal for review, and a separate record for acceptance.',
+        "case_study": {
+            'title': 'Manage the sandbox and verify where access stops',
+            'work': 'Giovanni maintains the test accounts and spaces and authored CR-017. The job here is to verify that the setup supports both collaboration and a restricted review.',
+            'access': 'Giovanni can open CR-017 and sees Edit as its author. The Atlassian Admin directory is where to check the five sandbox accounts separately.',
+            'limit': 'Author Edit does not prove that Morgan can read or that the other three accounts are denied. Each result is checked in that person’s own Confluence session.',
+        },
         "summary": 'The administrator’s view connects the author’s Edit access on CR-017 to the separately managed acceptance register and team roster.',
         "tasks": (
             ('CR-017 · Commercial review', 'review', 'Open CR-017', 'This is the published proposal and diagram used for the same-link comparison. As author, Giovanni can open Edit without changing the review.', 'Author Edit available in the live check'),
