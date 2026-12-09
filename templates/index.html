@@ -83,23 +83,23 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <article class="card"><div class="tag">PREFLIGHT · NO TOKEN</div><h3>Check that the terminal is ready</h3>
 {{ command("terminal-check",".venv/bin/python -m flask --app app --help") }}
 <p><b>Expect:</b> Flask help and this project’s commands, including <code>group-management</code>. This loads the app locally and does not call Atlassian.</p>
-<p><b>Say:</b> “I’m using the project’s Python environment, so this works without changing my shell setup.” If the executable isn’t found, use the Oxalis project terminal, not a different folder.</p></article>
+<p>I’m using the project’s Python environment, so this works without changing my shell setup. If the executable isn’t found, use the Oxalis project terminal, not a different folder.</p></article>
 
 <article class="card"><div class="tag">OFFLINE PLAN · NO TOKEN</div><h3>Preview the North Pier Refit Team</h3>
 {{ command("group-preview",".venv/bin/python -m flask --app app group-management") }}
 <p><b>Expect:</b> Workspace lead (Avery), commercial reviewer (Morgan), shift brief editor (Riley), and QA inspector (Casey) included; site administrator (Giovanni) excluded; <strong>No API calls</strong>.</p>
-<p><b>Say:</b> “This is the roster the code expects. It hasn’t read or changed Atlassian.”</p>
+<p>This is the roster the code expects. It hasn’t read or changed Atlassian.</p>
 <h3>Preview the space and page rules</h3>
 {{ command("preview",".venv/bin/python -m flask --app app workspace-management") }}
 <p><b>Expect:</b> A five-row planned access matrix for the two spaces and the restricted page.</p>
-<p><b>Say:</b> “This is the intended policy. I’ll show the actual outcome from signed-in accounts in a moment.”</p>
+<p>This is the intended policy. I’ll show the actual outcome from signed-in accounts in a moment.</p>
 <p><a href="{{ url_for('code_step',step='group') }}">Group implementation →</a> · <a href="{{ url_for('code_step',step='roles') }}">Workspace role code →</a></p><div class="actions">{{ source_link(source_ref('group')) }}{{ source_link(source_ref('roles')) }}</div></article>
 
 </details>
 <article class="card" id="api-environment"><div class="tag">01 · LIVE API READ</div><h3>Read the published control desk</h3>
 {{ command("refresh",".venv/bin/python -m flask --app app presenter-refresh") }}
 <p><b>Expect:</b> <code>Imported shared Confluence desk version N. No Atlassian changes made.</code> Version 2 was returned in the rehearsal; use the version the command actually returns.</p>
-<p><b>Say:</b> “This command verifies the sandbox and caller, reads the shared page from Confluence, and saves a local snapshot. It doesn’t read the private review or write to Atlassian.”</p>
+<p>This command verifies the sandbox and caller, reads the shared page from Confluence, and saves a local snapshot. It doesn’t read the private review or write to Atlassian.</p>
 <p>Use the hidden token prompt. After a successful read, open or refresh the presenter readback. If the API read fails, go to <a href="#terminal-errors">the failure rehearsal</a>. Don’t describe an old snapshot as a new read.</p>
 <div class="actions"><a class="button primary" href="{{ url_for('presenter') }}">Open the presenter readback</a><a href="{{ url_for('code_step',step='read') }}">Show the GET and readback code →</a>{{ source_link(source_ref('read')) }}</div>
 <details id="api-identity"><summary>Standalone sandbox and caller check</summary>
@@ -116,7 +116,7 @@ aside{border-left:3px solid var(--accent);padding:.7rem 1rem;background:#142e32}
 <li><b>Classify the response.</b> On 401, check the account, token, and auth route for that endpoint. On 403, check scope and permissions; on 402 or 404, check the plan or the target; on 429, wait before making another read. Invalid or incomplete data does not count as a successful read.</li>
 <li><b>Verify the state before acting again.</b> A failed read does not update the last good snapshot. If a write times out, check the live page version and event ID first. Do not retry the write automatically.</li>
 </ol>
-<p><b>Say:</b> “I show the failure without printing the token or upstream response body. Then I verify what happened. If I can’t verify a write, I don’t send it again just because the first response was lost.”</p>
+<p>I show the failure without printing the token or upstream response body. Then I verify what happened. If I can’t verify a write, I don’t send it again just because the first response was lost.</p>
 <div class="actions"><a href="{{ url_for('code_step',step='errors') }}">Annotated error-handling code</a> {{ source_link(source_ref('errors')) }}</div>
 <details><summary>Optional: diagnose a real group read</summary>
 <p><strong>Read-only, token required.</strong> Use only if you need to troubleshoot the actual group endpoint. The sanitized trace reports the method, host, redacted path and status without printing credentials or query values. If the group GET still fails, leave it marked unverified and use the live Members tab as separate evidence.</p>

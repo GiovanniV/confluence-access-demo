@@ -136,6 +136,7 @@ class TerminalRehearsalTests(unittest.TestCase):
         self.assertLess(start, end)
         self.assertIn('.venv/bin/python -m flask --app app error-demo', html[start:end])
         self.assertIn('data-copy="error-rehearsal"', html[start:end])
+        self.assertNotIn("<b>Say:</b>", html)
         self.assertIn('group-management --live-check --trace', html[start:end])
 
 class WorkspaceTraceTests(unittest.TestCase):
