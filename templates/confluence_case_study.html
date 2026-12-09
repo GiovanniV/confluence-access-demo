@@ -8,7 +8,11 @@
 <section id="confluence-case-study" class="ferry-case-study requirements-case" aria-labelledby="confluence-case-title">
 <p class="eyebrow">CASE STUDY · ORIGINAL OXALIS ASSIGNMENT</p>
 <h2 id="confluence-case-title">What I built and how I proved it</h2>
-<p>I started with the assignment: set up a Confluence sandbox, give five people different levels of access, and show what happens when they open the same restricted page. For each requirement below, I can show the implementation, the evidence, and anything still open.</p>
+<p>I started with the assignment: set up a Confluence sandbox, give five people different levels of access, and show what happens when they open the same restricted page. For each requirement, I can show the implementation, the evidence, and anything still open.</p>
+{# The disclosure starts closed. Only its contents scroll when expanded, so the map is still nearby. #}
+<details class="requirements-disclosure" id="requirement-details">
+<summary><span class="requirements-more">More: requirements and proof</span><span class="requirements-less">Less: hide the details</span></summary>
+<div class="requirements-scroll" role="region" aria-label="Detailed requirements and proof" tabindex="0">
 <div class="actions">
 <a class="button primary" href="#stops">Start the map walkthrough ↓</a>
 <a href="{{ url_for('technical_console') }}#run">Open the terminal run of show</a>
@@ -46,4 +50,6 @@
 <div><dt>How I proved it</dt><dd>In the live comparison, Morgan read the page and its diagram; Avery, Riley, and Casey were denied. Giovanni retained author Edit, so the live result is one standard reader plus the author, not one account total.</dd></div>
 </dl><div class="actions">{{ code('page','Page restriction code') }} {{ terminal('api-content') }} <a href="{{ url_for('proof') }}">Same-link proof for all five accounts</a></div></li>
 </ol>
+</div>
+</details>
 </section>

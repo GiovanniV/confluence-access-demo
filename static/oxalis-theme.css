@@ -538,3 +538,26 @@ body.oxalis {
 .oxalis .requirements-case-list dt {font-weight:750}
 .oxalis .requirements-case-list dd {margin:.2rem 0 0}
 .oxalis .requirements-case .actions {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .85rem}
+
+/* I keep the crosswalk behind a native disclosure to make room for the map.
+ * The expanded evidence scrolls inside the panel instead of pushing the chart down the page. */
+.oxalis .requirements-case > p:not(.eyebrow) {max-width:76ch;margin:.25rem 0 .55rem}
+.oxalis .requirements-disclosure {margin:.35rem 0 0}
+.oxalis .requirements-disclosure summary {
+  width:fit-content;
+  padding:.4rem .65rem;
+  border:1px solid var(--border,#c6b49a);
+  border-radius:.35rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.oxalis .requirements-disclosure:not([open]) .requirements-less,
+.oxalis .requirements-disclosure[open] .requirements-more {display:none}
+.oxalis .requirements-scroll {
+  max-height:min(42vh,25rem);
+  overflow:auto;
+  margin-top:.65rem;
+  padding:.65rem;
+  border:1px solid var(--border,#c6b49a);
+  border-radius:.35rem;
+}

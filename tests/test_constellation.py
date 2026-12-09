@@ -140,6 +140,13 @@ class ConstellationTests(TestCase):
         case = page[start:end]
         self.assertLess(start, end)
         self.assertNotIn('id="confluence-case-study"', ferry)
+        intro, expandable = case.split('<details class="requirements-disclosure" id="requirement-details">', 1)
+        self.assertIn("What I built and how I proved it", intro)
+        self.assertIn("I started with the assignment", intro)
+        self.assertIn("More: requirements and proof", expandable)
+        self.assertIn("Less: hide the details", expandable)
+        self.assertNotIn('id="req-environment"', intro)
+        self.assertIn('id="req-environment"', expandable.split("</details>", 1)[0])
         for key in ("environment", "users", "group", "spaces", "page"):
             self.assertIn(f'id="req-{key}"', case)
         for label in ("Requirement", "What I built", "How I proved it"):
