@@ -25,6 +25,26 @@ CODE_TABS = {
 }
 
 
+TECHNICAL_SOURCE = (
+    ("flask", "Flask presentation", "Routes the walkthrough and serves the shared readback without exposing private content."),
+    ("verify", "Sandbox and caller", "Confirms the dedicated Atlassian tenant and the expected identity before an authenticated operation."),
+    ("rest", "Confluence REST client", "Builds requests, limits responses, and reports errors without printing secrets."),
+    ("read", "Read the shared control desk", "Reads the approved Confluence page and extracts the shared fields into a dated local snapshot."),
+    ("group", "Group membership", "Checks the four-person roster and keeps the site administrator outside it."),
+    ("roles", "Workspace roles", "Compares intended and actual space assignments before applying any missing grants."),
+    ("page", "Restricted review and attachment", "Stages the reader list, attaches the diagram, publishes the page, and checks the result."),
+    ("write", "Versioned inspector handoff", "Checks the event ID, writes the next version, and reads it back. The demo uses the offline preview unless live writeback is separately rehearsed."),
+)
+SUPPORTING_SOURCE = (
+    ("Role work queues", "ferry_demo.py"),
+    ("Work queue layout", "templates/ferry_role.html"),
+    ("Constellation model", "constellation.py"),
+    ("Constellation interaction", "static/constellation.js"),
+    ("Live comparison view", "templates/proof.html"),
+    ("Integration tests", "tests/"),
+)
+
+
 def create_app():
     app = Flask(__name__)
 
@@ -78,7 +98,14 @@ def create_app():
 
     @app.get("/technical")
     def technical_console():
-        return render_template("index.html", title=TITLE, labels=LABELS, group=GROUP, people=PEOPLE, page=PAGE, nav=demo_console.view(), site=demo_console.tenant()[0], repo=demo_console.repository())
+        source_sections = [(step, name, purpose, demo_console.SOURCE[step][0])
+                           for step, name, purpose in TECHNICAL_SOURCE]
+        return render_template(
+            "index.html", title=TITLE, labels=LABELS, group=GROUP, people=PEOPLE,
+            page=PAGE, nav=demo_console.view(), site=demo_console.tenant()[0],
+            repo=demo_console.repository(), source_sections=source_sections,
+            supporting_source=SUPPORTING_SOURCE,
+        )
 
     @app.get("/presentation")
     def presenter():

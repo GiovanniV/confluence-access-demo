@@ -34,5 +34,8 @@ class InlineCodeTests(TestCase):
                     for tab in tabs:
                         self.assertIn(f'href="/code/{tab}"', page.text)
             setup = client.get("/technical").text
-            self.assertIn('href="/code/flask">Integration code</a>', setup)
+            self.assertIn('href="#source">Application source code', setup)
+            source = setup.split('id="source"', 1)[1].split('id="start-heading"', 1)[0]
+            for tab in tabs:
+                self.assertIn(f'href="/code/{tab}"', source)
             self.assertIn('id="run"', setup)
