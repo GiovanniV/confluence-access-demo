@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ scenario[0] }} | Oxalis client simulations</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='oxalis-theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='clients.css') }}">
+</head><body class="oxalis ox-clients"><main>
+<nav aria-label="Demo navigation"><a href="{{ url_for('release_walkthrough') }}">Ferry refit walkthrough →</a><a href="{{ url_for('index') }}">← Oxalis control panel</a><a href="{{ url_for('proof') }}">Live Confluence proof →</a></nav>
+<header class="client-hero" data-scenario="{{ slug }}">
+<p class="tag">Oxalis take-home · Via TEEMA · Client simulation</p>
+<h1>{{ scenario[0] }}</h1><p class="client-headline">{{ scenario[2] }}</p>
+<p>{{ scenario[3] }}</p>
+</header>
+<p class="disclosure"><strong>Rehearsal only.</strong> The workflow and outcomes are illustrative. This page does not sign in to Confluence or prove live access.</p>
+<nav aria-label="Switch client scenario" class="choices">
+{% for key, case in scenarios.items() %}<a href="{{ url_for('client_simulation', slug=key) }}"{% if slug == key %} aria-current="page"{% endif %}>{{ case[0] }} <small>{{ case[1] }}</small></a>{% endfor %}
+</nav>
+<div class="client-grid">
+<section aria-labelledby="walkthrough"><p class="tag">01 · Tell the story</p><h2 id="walkthrough">From intake to approval</h2>
+<ol>{% for step in scenario[4:] %}<li>{{ step }}</li>{% endfor %}</ol>
+<p>“I keep the working space collaborative, then restrict the review brief to the person who needs to see it.”</p></section>
+<section aria-labelledby="access"><p class="tag">02 · Rehearse the access check</p><h2 id="access">Same brief, different access</h2>
+<nav class="choices" aria-label="Simulated persona">
+{% for key, info in personas.items() %}<a href="{{ url_for('client_simulation', slug=slug, **{'as': key}) }}#access"{% if persona == key %} aria-current="true"{% endif %}>{{ info[0].split(' · ')[0] }}</a>{% endfor %}
+</nav>
+<p class="role">{{ personas[persona][0] }}</p><h3>{{ personas[persona][1] }}</h3><p>{{ personas[persona][2] }}</p></section>
+</div>
+<footer><a href="{{ url_for('proof') }}">Switch to the live Confluence proof runner →</a> <span>Use separate signed-in profiles and the same real page URL.</span></footer>
+</main></body></html>

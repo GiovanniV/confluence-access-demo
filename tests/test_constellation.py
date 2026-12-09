@@ -1,32 +1,68 @@
 import json
 import re
 from unittest import TestCase
-from unittest.mock import patch
 
 from app import app
-import demo_console as dc
+import constellation
+
 
 class ConstellationTests(TestCase):
-    def test_stage_loads_local_assets_and_all_eight_steps(self):
-        c = app.test_client()
-        page = c.get("/constellation")
-        self.assertEqual(page.status_code,200)
-        self.assertIn("Access Constellation",page.text)
-        for asset in ("constellation.js","constellation.css"):
-            with c.get("/static/"+asset) as response:
-                self.assertEqual(response.status_code,200)
-        self.assertIn("/constellation",c.get("/").text)
-        data = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>',page.text).group(1))
-        graph = data["graph"]
-        self.assertEqual(len(graph["guide"]),8)
-        self.assertFalse(any(edge[0]=="group" and edge[1] in {"OXCOLLAB","OXRESTRICT"} for edge in graph["edges"]))
-        self.assertIn("/proof#riley",[a["url"] for a in graph["nodes"]["proof"]["actions"]])
+    def test_stage_loads_local_assets_and_six_story_steps(self):
+        with app.test_client() as client:
+            page = client.get("/constellation")
+            self.assertEqual(page.status_code, 200)
+            self.assertIn("Cascadia Belle Constellation", page.text)
+            self.assertIn("North Pier Shipyard", page.text)
+            for asset in ("constellation.js", "constellation.css"):
+                with client.get("/static/" + asset) as asset_response:
+                    self.assertEqual(asset_response.status_code, 200)
+        graph = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', page.text).group(1))
+        self.assertEqual(graph["guide"], ["inspection","desk","evidence","review","acceptance","proof"])
+        self.assertIn("/accounts", [a["url"] for a in graph["nodes"]["proof"]["actions"]])
+        self.assertIn("Casey’s read/no-edit check", graph["nodes"]["acceptance"]["evidence"])
 
-    def test_external_navigation_and_pending_status_remain_distinct(self):
-        nav={"links":{"manager":"https://test-demo.atlassian.net/wiki/admin/space-manager"},
-             "items":{"OXCOLLAB":{"status":"Not verified yet"}}}
-        with patch.object(dc,"view",return_value=nav):
-            page=app.test_client().get("/constellation")
-        self.assertIn("Open Confluence Space Manager",page.text)
-        self.assertIn("Not verified yet",page.text)
-        self.assertNotIn("/wiki/spaces/OXCOLLAB/overview",page.text)
+    def test_live_links_are_configured_and_proof_reuses_the_review_url(self):
+        demo = "https://test-demo.atlassian.net/wiki/"
+        urls = {"review": demo+"review", "shift": demo+"shift", "qa": demo+"qa"}
+        graph = constellation.model({"story": urls}, {})
+        for node in ("review", "proof"):
+            self.assertIn(urls["review"], [a["url"] for a in graph["nodes"][node]["actions"] if a["external"]])
+        self.assertIn(urls["qa"], [a["url"] for a in graph["nodes"]["inspection"]["actions"] if a["external"]])
+        self.assertFalse(any(a["external"] for a in graph["nodes"]["acceptance"]["actions"]))
+        self.assertFalse(any(a["external"] for n in constellation.model({}, {})["nodes"].values() for a in n["actions"]))
+
+    def test_access_view_branches_by_space_and_distinguishes_proof(self):
+        with app.test_client() as client, client.get("/constellation?view=access") as page:
+            self.assertEqual(page.status_code, 200)
+            self.assertIn('view=access" aria-current="page"', page.text)
+            self.assertIn('Confluence Access Constellation', page.text)
+            graph = json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', page.text).group(1))
+        self.assertEqual(graph["view"], "access")
+        self.assertEqual({(a, b) for a, b, *_ in graph["edges"]}, {
+            ("site", "collaborative"), ("site", "restricted"), ("collaborative", "shared"),
+            ("collaborative", "private"), ("restricted", "register"),
+        })
+        self.assertIn("Reported live", graph["nodes"]["private"]["evidence"])
+        self.assertIn("Pending live proof", graph["nodes"]["register"]["evidence"])
+
+    def test_access_links_use_local_configuration(self):
+        url = "https://test-demo.atlassian.net/wiki/review"
+        graph = constellation.model({"story": {"review": url}}, {}, "access")
+        self.assertEqual([a["url"] for a in graph["nodes"]["private"]["actions"] if a["external"]], [url])
+        self.assertFalse(any(a["external"] for a in graph["nodes"]["register"]["actions"]))
+        self.assertEqual(constellation.model({}, {}, "unknown")["view"], "ferry")
+
+    def test_each_stop_has_presenter_cues_and_an_annotated_code_link(self):
+        with app.test_client() as client:
+            for view in ("ferry", "access"):
+                html = client.get("/constellation", query_string={"view": view}).text
+                self.assertNotIn("What I say", html)
+                self.assertIn('id="narrative"', html)
+                self.assertNotIn("What I show", html)
+                self.assertIn('id="detail"', html)
+                self.assertIn("Next stop", html)
+                graph = constellation.model({}, {}, view)
+                for node in graph["nodes"].values():
+                    self.assertTrue(all(node[k] for k in ("short", "actor", "artifact", "narrative", "detail")))
+                    code = next(link["url"] for link in node["actions"] if link["label"] == "Integration code")
+                    self.assertEqual(client.get(code).status_code, 200)

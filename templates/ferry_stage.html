@@ -1,0 +1,43 @@
+{% from 'ferry_components.html' import head, mast, target, copy %}
+{{ head("Cascadia Belle · Ferry refit demonstration") }}
+<body class="oxalis ferry"><main>
+{{ mast('home', has_local_logo) }}
+<header class="stage-hero">
+<div><p class="eyebrow">BW-417 · Bluewater Ferry Lines</p>
+<h1>One scope change. Three access boundaries.</h1>
+<p class="lede">North Pier Shipyard finds a discrepancy during the Cascadia Belle refit. Keep the next shift working without exposing the commercial review or letting contributors rewrite the acceptance record.</p>
+<div class="actions"><a class="button primary" href="#run">Start the walkthrough ↓</a><a class="button" href="{{ url_for('accounts') }}">Open five-account test deck</a><a class="button" href="{{ url_for('code_step',step='flask') }}">Open integration code →</a></div>
+</div>
+<aside class="stage-board"><p class="tag">INSPECTION QA-029</p><strong class="stage-hold">Acceptance on hold</strong><ul><li>Two evidence checks passed</li><li>Owner decision still open</li><li>Unaffected work continues</li></ul><small>Fictional engagement · Real Confluence sandbox</small></aside>
+</header>
+<section id="run" class="stage-section"><div class="stage-heading"><p class="tag">PANEL RUN OF SHOW</p><h2>Follow one decision</h2></div>
+<div class="stage-steps">
+<article><p class="tag">01 / COLLABORATE</p><h3>Keep the shift moving</h3><p>Casey records the inspection. Riley updates SHIFT-04 so the next crew knows what can proceed.</p><div class="actions">{{ target(live,'desk','Control desk') }}{{ target(live,'qa','Inspector evidence') }}{{ target(live,'shift','Shift brief') }}<a href="{{ url_for('index',code='read') }}#implementation">Show the read and write integration ↓</a></div></article>
+<article><p class="tag">02 / NARROW ACCESS</p><h3>Same link. Different result.</h3><p>Morgan reads CR-017. Riley hits the lock screen on the identical URL, then opens the shared shift editor.</p><div class="actions"><a class="button primary" href="{{ url_for('accounts') }}#morgan">Run the role test</a>{{ copy(live,'review','Copy review URL') }}<a href="{{ url_for('index',code='page') }}#implementation">Show page restriction code ↓</a></div></article>
+<article><p class="tag">03 / PROTECT THE RECORD</p><h3>Keep the decision traceable</h3><p>Two checks passed, but acceptance stays on hold until the owner’s decision is recorded. Verify Casey’s read-only view before presenting it.</p><div class="actions">{{ target(live,'acceptance','Acceptance register') }}<a class="button" href="{{ url_for('constellation_page',view='ferry') }}">Ferry workflow map</a><a class="button" href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="{{ url_for('index',code='roles') }}#implementation">Show workspace role code ↓</a></div></article>
+</div></section>
+<section id="implementation" class="stage-section" aria-labelledby="implementation-title">
+<p class="tag">LIVE CODE WALKTHROUGH</p>
+<h2 id="implementation-title">What I built in Flask</h2>
+<p>I use Flask to tell the ferry story and Confluence to enforce access. These excerpts show how I verify the caller, read or update Confluence, and define access at the group, workspace, and page levels.</p>
+<nav class="code-tabs" aria-label="Choose an integration code example">
+{% for key,label in code_tabs.items() %}<a class="button" href="{{ url_for('index',code=key) }}#implementation"{% if key==sample.step %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<div class="source-demo">
+<section class="source-excerpt" aria-labelledby="excerpt-heading">
+<h3 id="excerpt-heading">{{ sample.title }}</h3>
+<p class="code-file"><code>{{ sample.file }}:{{ sample.start }}</code> · Current local source</p>
+<div class="source-lines" role="region" tabindex="0" aria-label="Python source code">
+{% for row in sample.code %}<div id="source-{{ row.number }}" class="source-row{% if row.cue %} source-cue{% endif %}"{% if row.cue %} data-cue="{{ row.cue }}"{% endif %}><a href="#source-{{ row.number }}" aria-label="Line {{ row.number }}">{{ row.number }}</a><code>{{ row.text }}</code></div>{% endfor %}
+</div>
+</section>
+<aside class="source-notes"><p class="tag">Giovanni’s talk track</p><h3>What to point out</h3>
+{% for cue in sample.cues %}<article><h4><a href="#source-{{ cue.first }}" data-code-jump="{{ cue.key }}">{{ cue.title }}</a></h4><p>{{ cue.description }}</p></article>{% endfor %}
+{% if sample.step == 'write' %}<p class="stage-evidence"><strong>Status:</strong> Tested locally. A live write requires Casey’s own scoped token and a Confluence readback.</p>{% endif %}
+<div class="actions"><a href="{{ sample.editor }}">Open in VS Code ↗</a><a href="{{ url_for('code_step',step=sample.step) }}">Full source walkthrough →</a></div>
+</aside>
+</div>
+</section>
+<section id="accounts" class="stage-section stage-foot"><div><p class="tag">DEMO SETUP</p><h2>Five profiles, one sandbox</h2><p>Flask provides the presentation and links. Each Chrome profile signs in to Confluence independently; Confluence makes the access decision.</p></div><div class="actions"><a class="button primary" href="{{ url_for('accounts') }}">View the five accounts →</a><a href="{{ url_for('technical_console') }}">Requirements and commands</a></div></section>
+<p class="copy-status" role="status" aria-live="polite"></p>
+</main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script></body></html>

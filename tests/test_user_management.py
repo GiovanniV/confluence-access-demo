@@ -45,7 +45,7 @@ class UserManagementTests(unittest.TestCase):
         result = app.test_cli_runner().invoke(args=["invite-user", "1"])
         self.assertEqual(result.exit_code, 0)
         self.assertIn("No request sent.", result.output)
-        page = app.test_client().get("/")
+        page = app.test_client().get("/technical")
         self.assertEqual(page.status_code, 200)
         for label in ("admin-user", "user-1", "user-2", "user-3", "user-4"):
             self.assertIn(label.encode(), page.data)

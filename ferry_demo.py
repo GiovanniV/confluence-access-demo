@@ -1,0 +1,127 @@
+"""Local presenter navigation, not an Atlassian session or permissions service."""
+import re
+from release_scenario import playbook_link
+
+SOURCES = {
+    "desk": ("pilot_playbook_path", "OXCOLLAB", "Refit control desk"),
+    "qa": ("pilot_qa_path", "OXCOLLAB", "QA-029 · Inspector evidence"),
+    "shift": ("pilot_shift_path", "OXCOLLAB", "SHIFT-04 · Next-shift brief"),
+    "review": ("pilot_review_path", "OXCOLLAB", "CR-017 · Commercial review"),
+    "acceptance": ("pilot_acceptance_path", "OXRESTRICT", "BW-417 · Acceptance register"),
+}
+
+ROLES = (
+    ("morgan", "Morgan", "Design reviewer", "READ · COMMERCIAL REVIEW",
+     "Open CR-017, show the estimate and decision diagram, and point out that there is no Edit button.",
+     "review", "shift"),
+    ("riley", "Riley", "Shift author", "DENIED · COMMERCIAL REVIEW",
+     "Open the identical CR-017 link and show the lock screen. Then open SHIFT-04 and show Edit.",
+     "review", "shift"),
+    ("casey", "Casey", "Inspector / QA", "CONTRIBUTE · INSPECTION EVIDENCE",
+     "Open QA-029 and show two checks passed and one handoff open. In the acceptance register, verify read-only access before claiming it.",
+     "qa", "acceptance"),
+    ("avery", "Avery", "Workspace lead", "DENIED · COMMERCIAL REVIEW",
+     "Show normal denial on CR-017. Separately verify the signed-in account can manage Collaborative Workspace settings before calling it a space admin.",
+     "review", "desk"),
+    ("giovanni", "Giovanni", "Site steward / author", "EDIT · COMMERCIAL REVIEW",
+     "Open CR-017 and show the author’s Edit access. Show site administration separately; don’t use it as Morgan’s viewer proof.",
+     "review", "acceptance"),
+)
+
+
+def story_links(config, site):
+    links = {}
+    for name, (key, space, _) in SOURCES.items():
+        path = config.get(key)
+        if isinstance(path, str) and re.fullmatch(fr"/wiki/spaces/{space}/pages/[1-9][0-9]{{0,24}}", path):
+            href = playbook_link({"pilot_playbook_path":path}, site)
+            if href:
+                links[name] = href
+    return links
+
+
+def role_cards(config):
+    identities = config.get("presenter_login_emails", {})
+    if not isinstance(identities, dict):
+        identities = {}
+    def email(role):
+        value = identities.get(role, "")
+        return value if isinstance(value,str) and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",value) else ""
+    return [dict(id=key, name=name, role=role, verdict=verdict, cue=cue, primary=first,
+                 secondary=second, email=email(key))
+            for key,name,role,verdict,cue,first,second in ROLES]
+
+# Presenter expectations only. The browser's Confluence session decides actual access.
+REVIEW_ACCESS = {
+    "giovanni": ("Can edit", "Open the review and point to Edit. No need to change the page.", "edit"),
+    "morgan": ("Read only", "Open the review and show the proposal and diagram. Edit should not be available.", "read"),
+    "riley": ("Access denied", "Open the review to show the lock screen. Then open SHIFT-04 to show that shared work is still available.", "denied"),
+    "casey": ("Access denied", "Open the review to show the lock screen. Your inspection evidence remains available from the work queue.", "denied"),
+    "avery": ("Access denied", "Open the review to show the lock screen. Workspace access does not make you a reader on this page.", "denied"),
+}
+
+
+WORKSPACES = {
+    "morgan": {
+        "desk": "Commercial review desk", "focus": 'Commercial decision packet',
+        "status": "Decision pending", "case": "CR-017",
+        "context": "The boarding upgrade no longer matches the bid drawing. Compare the options privately; send only the decision status back to the shared team.",
+        "summary": 'The owner needs the revised scope and decision diagram. The next shift needs only the operational decision, not the estimate.',
+        "tasks": (
+            ('CR-017 · Commercial review', 'review', 'Open CR-017', 'The proposal and diagram give the owner the information needed to decide whether to proceed with the revised boarding upgrade.', 'Read only · Edit is not available'),
+            ('SHIFT-04 · Next-shift brief', 'shift', 'Open SHIFT-04', 'The crew brief shows which work can proceed while the changed scope is on hold. It does not include the commercial estimate.', 'Shared workspace · contributor access expected'),
+        ),
+        "proof": "Open CR-017 as Morgan. Show the proposal and diagram and the absence of Edit. Open the identical URL in Riley’s profile to prove the contrast.",
+        "code": "page",
+    },
+    "riley": {
+        "desk": "Next-shift dispatch desk", "focus": 'Shift instructions and work boundaries',
+        "status": "Changed work on hold", "case": "SHIFT-04",
+        "context": "The crew needs the hold boundary and next owner, not the confidential estimate. Update the team brief without opening the commercial review.",
+        "summary": 'The next crew needs a clear hold boundary, the work it can continue, and the name of the person who owns the handoff.',
+        "tasks": (
+            ('SHIFT-04 · Next-shift brief', 'shift', 'Open SHIFT-04', 'Riley can update the instructions that the crew uses at the start of the next shift.', 'Edit available in the live check'),
+            ('Cascadia Belle · Refit control desk', 'desk', 'Open the control desk', 'The shared desk records the current hold and Avery’s handoff. It is the source Riley uses to keep the brief consistent.', 'Shared workspace · contributor access expected'),
+        ),
+        "proof": "Show the lock screen on CR-017 while signed in as Riley. Then return to SHIFT-04 and show Edit without changing it during the access test.",
+        "code": "page",
+    },
+    "casey": {
+        "desk": "Inspection and evidence desk", "focus": 'Inspection evidence and acceptance',
+        "status": "2 passed · 1 open", "case": "QA-029",
+        "context": "The evidence checks passed. The owner’s disposition is still missing, so QA cannot close acceptance.",
+        "summary": 'Two checks passed. The owner’s decision is still open, so the evidence supports a partial hold rather than acceptance.',
+        "tasks": (
+            ('QA-029 · Inspector evidence', 'qa', 'Open QA-029', 'The inspection record keeps the passed checks and the unresolved handoff together so the next decision has a clear basis.', 'Shared workspace · contributor access expected'),
+            ('Owner acceptance register', 'acceptance', 'Open the acceptance register', 'This register records the owner’s disposition separately from the editable inspection record.', 'Read only expected · live Edit check pending'),
+        ),
+        "proof": "Confirm Casey can read the acceptance register and has no Edit control before presenting that as proven. The CRM-style writeback is separate and requires Casey’s own scoped token.",
+        "code": "write",
+    },
+    "avery": {
+        "desk": "Workspace lead desk", "focus": 'Owner decision and crew coordination',
+        "status": "Owner handoff due", "case": "BW-417",
+        "context": "Coordinate the shared work. Managing a workspace should not put someone automatically on the commercial review’s direct access list.",
+        "summary": 'Avery routes the open scope decision to the owner, keeps the changed work on hold, and makes sure the next shift knows what can continue.',
+        "tasks": (
+            ('Cascadia Belle · Refit control desk', 'desk', 'Open the control desk', 'The desk shows the current hold, what can proceed, and who owns the next handoff. Avery keeps that record current for the crew.', 'Shared workspace · Edit expected'),
+            ('QA-029 · Inspector evidence', 'qa', 'Open QA-029', 'The two passed checks and one open handoff give Avery the evidence to route the decision without reopening completed checks.', 'Shared workspace · Edit expected'),
+            ('Collaborative Workspace', 'collaborative_space', 'Open Collaborative Workspace', 'The space brings the crew’s shared records together. The commercial review has its own restriction even though it lives in this space.', 'Space administrator intended · verify separately'),
+        ),
+        "proof": "Demonstrate normal denial on CR-017. Separately confirm this exact account can manage the Collaborative Workspace before describing the role as verified.",
+        "code": "roles",
+    },
+    "giovanni": {
+        "desk": "Site steward desk", "focus": 'Review ownership and access verification',
+        "status": "Author access · admin check", "case": "OXALIS SANDBOX",
+        "context": "Show that the author retains Edit, that the commercial review is restricted, and that only authorized roles maintain the acceptance record.",
+        "summary": 'The administrator’s view connects the author’s Edit access on CR-017 to the separately managed acceptance register and team roster.',
+        "tasks": (
+            ('CR-017 · Commercial review', 'review', 'Open CR-017', 'This is the published proposal and diagram used for the same-link comparison. As author, Giovanni can open Edit without changing the review.', 'Author Edit available in the live check'),
+            ('Owner acceptance register', 'acceptance', 'Open the acceptance register', 'The separate register preserves the decision and its evidence while the release remains on hold.', 'Site administrator · edit access expected'),
+            ('Atlassian Admin · User directory', 'admin', 'Open the user directory', 'The directory shows the five test identities and the administrator account. It is separate from the page-level reader list.', 'Administrator view'),
+        ),
+        "proof": "Show the named viewer and author separately. Don’t use the admin session to stand in for Morgan’s protected viewer check.",
+        "code": "verify",
+    },
+}

@@ -4,3 +4,70 @@ main{max-width:1320px;margin:auto;padding:1.6rem 1.25rem 3rem}nav,.legend,.contr
 .scene{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(245px,1fr);gap:1rem}.stage,.inspector,.index{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:1rem}.stagehead{display:flex;justify-content:space-between;gap:.6rem;align-items:center}.map{position:relative;height:clamp(310px,34vw,460px);isolation:isolate;overflow:hidden;border:1px solid #29394e;border-radius:10px;background:radial-gradient(ellipse at center,#142743,#0a1324 80%);touch-action:none;cursor:grab;margin-top:.7rem}.map:active{cursor:grabbing}canvas,#targets{position:absolute;inset:0;width:100%;height:100%}#targets{pointer-events:none}.node{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:clamp(.61rem,1vw,.83rem);padding:.32em .62em;border-color:currentColor;background:#0e1a2d;box-shadow:0 2px 14px #0008}.node[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px;background:#243754}.node:not([aria-pressed=true]){opacity:.92}
 button,.actions a{border:1px solid var(--line);border-radius:8px;background:#1c2d47;color:var(--text);padding:.45rem .65rem;font:inherit;text-decoration:none;cursor:pointer}button:hover,.actions a:hover{background:#2d4666}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.receipt{border-left:3px solid var(--gold);padding:.6rem .75rem;background:#1e2c40;margin:1rem 0;color:var(--gold);font-size:.9rem}.hint,footer{font-size:.88rem}.inspector p{min-height:4rem}.actions{margin:1rem 0}.pager{margin-top:1.3rem;justify-content:space-between}.index{margin-top:1rem}.rail{margin-bottom:1rem}.rail button span{margin-left:.25rem}.rail button[aria-pressed=true]{outline:1px solid var(--mint)}footer{margin-top:1rem}summary{cursor:pointer}.index li{margin:.3rem 0}
 @media(max-width:760px){.scene{grid-template-columns:1fr}.map{height:320px}.inspector p{min-height:0}}
+
+.ox-map .node{display:flex;align-items:center;gap:.38rem}
+.ox-map .node b{font-variant-numeric:tabular-nums}
+.ox-map #receipt{min-height:0}
+@media(max-width:530px){.ox-map .node span{display:none}.ox-map .map{height:245px}.ox-map .stagehead{flex-wrap:wrap}}
+
+/* A harbor navigation chart: numbered beacons, bearing lines, and a route wake. */
+.ox-map .view-switch{justify-content:flex-start;gap:.35rem;padding:.35rem;width:fit-content;border-radius:99px;border:1px solid #cabfb1;background:#f7f0e9;margin:1.15rem 0}
+.ox-map .view-switch a{text-decoration:none;padding:.5rem .9rem;border-radius:99px;font-weight:750;color:#343342}
+.ox-map .view-switch a[aria-current=page]{color:#fff;background:#223748}
+.ox-map .map.map--ferry,.ox-map .map.map--access{background:radial-gradient(ellipse at 48% 47%,#184451,#071b2b 73%);border:1px solid #476676}
+.ox-map .map--access{background:radial-gradient(ellipse at 48% 30%,#22405d,#091b2b 76%)}
+.ox-map .map::before,.ox-map .map::after{position:absolute;z-index:1;pointer-events:none;color:#b4d6dd;font:700 .67rem/1.1 ui-monospace,monospace;letter-spacing:.17em}
+.ox-map .map::before{content:'N  ↑';top:.8rem;left:1rem}
+.ox-map .map::after{content:'BW-417  /  NAVIGATION CHART';bottom:.8rem;right:1rem}
+.ox-map .map--access::after{content:'SITE  /  SPACE  /  PAGE'}
+.oxalis.ox-map #map .node{flex-direction:column;gap:.32rem;border:none;background:none;box-shadow:none;outline:none;padding:0;line-height:1;min-width:0;min-height:0}
+.ox-map .map .node b{display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;font-size:.8rem;background:#102839;color:var(--beacon);box-shadow:0 0 0 1px var(--beacon),0 0 0 5px #102839aa,0 0 20px #091422;border:2px solid #273d4d}
+.ox-map .map .node span{position:absolute;top:calc(100% + .45rem);left:50%;transform:translateX(-50%);width:max-content;color:#fff;white-space:normal;text-align:center;max-width:7rem;font-weight:700;font-size:clamp(.7rem,1vw,.81rem);line-height:1.2;text-shadow:0 2px 5px #06111e,0 1px 3px #06111e}
+.ox-map .map .node.local{--beacon:#8ef7ee}.ox-map .map .node.space{--beacon:#d7c1ff}.ox-map .map .node.proof{--beacon:#ffe1a6}.ox-map .map .node.identity{--beacon:#a5e1ff}
+.ox-map .map .node:is([aria-pressed=true],:hover,:focus-visible) b{color:#142330;background:var(--beacon);box-shadow:0 0 0 2px #112733,0 0 0 4px var(--beacon),0 0 22px var(--beacon)}
+.ox-map .map .node:focus-visible b{outline:2px solid white;outline-offset:6px}
+@media(max-width:530px){.ox-map .map .node span{display:none}.ox-map .map .node b{width:1.85rem;height:1.85rem}.ox-map .map::after{font-size:.53rem}}
+
+/* Presenter-first layout: scan the route, then read one stop at a time. */
+.ox-map .map-nav{justify-content:flex-start;gap:.65rem 1.2rem;padding-bottom:.55rem;border-bottom:1px solid var(--border)}
+.ox-map .map-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(11rem,21%);align-items:center;gap:1rem;padding:clamp(.95rem,2.8vw,2.1rem);margin:.75rem 0}
+.ox-map .map-hero h1{font-size:clamp(2rem,5vw,3.9rem);text-align:left}
+.ox-map .map-hero .lede{max-width:57ch;margin-bottom:.3rem}
+.ox-map .map-metrics{display:grid;gap:.4rem;border-left:1px solid var(--border);padding-left:1rem}
+.ox-map .map-metrics span{display:flex;gap:.55rem;align-items:baseline;color:var(--secondary);font-size:.85rem}
+.ox-map .map-metrics strong{color:#a84200;font:750 1.12rem ui-monospace,monospace;min-width:3.1em}
+.ox-map .view-switch{margin:.8rem 0}
+.ox-map .run-strip{padding:.65rem .8rem;margin:.55rem 0 .75rem}
+.ox-map .run-title{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.25rem .75rem}
+.ox-map .run-title h2{font-size:1.15rem;margin:.2rem 0 .4rem}
+.ox-map .run-title p{margin:0;font-size:.86rem}
+.ox-map .rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;padding:0;margin:.2rem 0;gap:.35rem}
+.ox-map .rail button{display:flex;align-items:center;gap:.4rem;text-align:left;width:100%;height:100%;min-height:2.65rem;font-size:.84rem;line-height:1.15;background:#f9f4e9;color:var(--ink);padding:.38rem .48rem}
+.ox-map .rail button b{font:750 .8rem ui-monospace,monospace;color:#964009}
+.ox-map .rail button span{margin:0}
+.ox-map .rail button[data-past=true]{border-color:#8fae9f}
+.ox-map .rail button[aria-pressed=true]{background:#fae6ce;border-color:#a84200;outline:1px solid #a84200}
+.ox-map .scene{grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);align-items:start;gap:.75rem}
+.ox-map .stagehead h2,.ox-map .inspector h2{margin:.22rem 0 .35rem}
+.ox-map .stagehead p,.ox-map .inspector p{min-height:0;margin:.35rem 0}
+.ox-map .inspector-top{display:flex;align-items:center;justify-content:space-between;gap:.55rem}
+.ox-map progress{height:.52rem;max-width:7rem;accent-color:#a84200}
+.ox-map .inspector .stop-actor{color:var(--ink);font-weight:720}
+.ox-map .inspector .stop-tag{display:inline-block;color:#754215;background:#fff2da;border:1px solid #e6c893;padding:.18rem .5rem;font-size:.8rem;font-weight:720}
+.ox-map .presenter-cues{display:grid;gap:.48rem;margin:.7rem 0}
+.ox-map .presenter-cues>div{padding:.38rem .62rem;background:#faf5e9;border-left:3px solid #c26f2b}
+.ox-map .presenter-cues>div+div{border-color:#397477;background:#edf7f5}
+.ox-map .presenter-cues h3,.ox-map .actions-label{font-size:.92rem;margin:.1rem 0}
+.ox-map .presenter-cues p{font-size:.94rem;margin:.15rem 0}
+.ox-map .inspector .receipt{margin:.65rem 0;padding:.5rem .65rem}
+.ox-map .pager{margin:.7rem 0}
+.ox-map #next:not(:disabled){background:#fae6ce;border-color:#a84200}
+.ox-map .actions{margin:.35rem 0;gap:.35rem}
+.ox-map .actions a{font-size:.84rem;padding:.27rem .48rem}
+.ox-map .legend{margin:.72rem 0 .4rem}
+.ox-map .field-guide li{border-top:1px solid var(--border);padding:.55rem 0}
+.ox-map .field-guide li p{margin:.2rem 0}
+.ox-map .map .node span{max-width:6.2rem;font-size:clamp(.68rem,1.06vw,.86rem);line-height:1.15}
+@media(max-width:920px){.ox-map .rail{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.ox-map .scene{grid-template-columns:1fr}}
+@media(max-width:530px){.ox-map .map-hero{grid-template-columns:1fr}.ox-map .map-metrics{border-left:0;padding-left:0}.ox-map .rail{grid-template-columns:repeat(2,minmax(0,1fr))}.ox-map .view-switch{border-radius:.7rem}}

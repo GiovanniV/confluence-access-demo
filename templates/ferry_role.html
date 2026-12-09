@@ -1,0 +1,41 @@
+{% from 'ferry_components.html' import head, mast, target, copy %}
+{{ head(role.name ~ ' · ' ~ workspace.desk) }}
+<body class="oxalis ferry" data-account-deck><main>
+{% if is_presenter %}{{ mast('accounts', has_local_logo) }}
+<nav class="role-crumb" aria-label="Workspace navigation"><a href="{{ url_for('accounts') }}">← All five accounts</a><a href="{{ url_for('constellation_page',view='access') }}">See the Confluence access map</a></nav>
+{% else %}<header class="ferry-mast member-mast"><span class="ferry-brand">North Pier Shipyard <small>· Cascadia Belle refit</small></span><span class="tag">TEAM WORKSPACE</span></header>{% endif %}
+<header class="stage-hero stage-compact">
+<div><p class="eyebrow">{{ workspace.desk }}</p>
+<h1>Welcome, {{ role.name }}</h1>
+<p class="lede">{{ workspace.context }}</p><div class="actions"><a class="button primary" href="#role-work">Open your work queue ↓</a>{% if is_presenter %}<a class="button" href="{{ url_for('index',code=workspace.code) }}#implementation">Show the related Flask code</a>{% endif %}</div></div>
+<aside class="stage-board"><p class="tag">{{ workspace.case }}</p><strong class="stage-hold">{{ workspace.status }}</strong><div class="role-identity"><strong>{{ role.name }}</strong><div class="login-email">{% if role.email %}<code>{{ role.email }}</code>{% else %}<small>Login email not configured</small>{% endif %}</div></div>
+<p>{{ role.role }}</p>
+{% if role.email %}<button type="button" class="login-email email-copy" data-copy-email="{{ role.email }}">Copy email</button>{% endif %}
+<button type="button" id="toggle-logins" aria-pressed="false">Hide login emails</button></aside>
+</header>
+<section class="stage-section review-test" id="restricted-review" aria-labelledby="review-test-title">
+<div><p class="tag">LIVE CONFLUENCE / SAME LINK FOR ALL FIVE ACCOUNTS</p>
+<h2 id="review-test-title">CR-017 · Restricted commercial review</h2>
+<p><strong class="review-result review-{{ review_access[2] }}">Expected for {{ role.name }}: {{ review_access[0] }}</strong></p>
+<p>{{ review_access[1] }}</p>
+</div>
+<div class="actions">{% if review_url %}{{ target({'review':review_url},'review','Open CR-017 in Confluence',true) }}{{ copy({'review':review_url},'review','Copy the same CR-017 link') }}{% else %}<small>No local sandbox URL configured for CR-017.</small>{% endif %}</div>
+</section>
+<section class="stage-section" id="role-work" aria-labelledby="role-work-title"><p class="tag">WORK QUEUE / {{ role.name|upper }}</p><h2 id="role-work-title">{{ workspace.focus }}</h2>
+<p class="work-queue-summary">{{ workspace.summary }}</p>
+<div class="stage-steps role-task-grid">
+{% for title,key,label,purpose,access in workspace.tasks %}
+<article>
+<p class="tag">{{ '%02d'|format(loop.index) }} / {{ 'ATLASSIAN ADMIN' if key == 'admin' else 'CONFLUENCE' }}</p>
+<h3>{{ title }}</h3>
+<p class="work-purpose">{{ purpose }}</p>
+<p class="work-access"><strong>Access:</strong> {{ access }}</p>
+<div class="actions">{{ target({'review':review_url},key,label,loop.first) if key == 'review' and review_url else target(live,key,label,loop.first) }}{{ copy({'review':review_url},key,'Copy URL') if key == 'review' and review_url else copy(live,key,'Copy URL') }}{% if not live.get(key) and not (key == 'review' and review_url) %}<small>No local sandbox URL configured.</small>{% endif %}</div>
+</article>
+{% endfor %}
+</div>
+</section>
+{% if is_presenter %}<section class="stage-section stage-foot"><div><p class="tag">WHAT TO SHOW THE PANEL</p><h2>Run the check as {{ role.name }}</h2><p>{{ workspace.proof }}</p></div>
+<div class="actions"><a class="button primary" href="{{ url_for('proof') }}">Run the live access comparison</a><a href="{{ url_for('accounts') }}">Back to all profiles</a></div></section>{% endif %}
+<p class="copy-status" role="status" aria-live="polite"></p>
+</main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script></body></html>

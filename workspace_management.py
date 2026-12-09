@@ -7,14 +7,15 @@ import zlib
 
 from confluence import SetupError
 from group_management import query, SLOTS
+from release_scenario import PAGE_TITLE, review_storage
 
 V1 = "/wiki/rest/api"
 V2 = "/wiki/api/v2"
 SPACES = {"OXCOLLAB": "Collaborative Workspace", "OXRESTRICT": "Restricted Workspace"}
 MARKER = "Oxalis take-home demo: isolated synthetic workspace"
-PAGE = "Design Review Brief: Access Before Release"
+PAGE = PAGE_TITLE
 PAGE_LEDGER = Path(".oxalis-page.local")
-IMAGE = "oxalis-access-layers.png"
+IMAGE = "cr-017-decision-path.png"
 PEOPLE = (
     ("admin-user", "Giovanni", "Site Steward", "Default administrator", "Only administrator", "Not on allowlist"),
     ("user-1", "Avery", "Workspace Lead", "Space administrator", "Read only", "Denied"),
@@ -208,7 +209,7 @@ def legacy_assignments(client, key, space_id, want, admin, apply):
 
 
 def diagram():
-    # A simple, self-contained PNG: green space gate, blue authoring gate, one gold page gate.
+    # Self-contained visual: observation → owner decision → acceptance evidence.
     w, h = 600, 184
     rgba = bytearray(bytes([19,31,49]) * w * h)
     def rect(x,y,width,height,color):
@@ -232,7 +233,7 @@ def diagram():
     return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
 
 
-def exact_read(response, viewer):
+def exact_readers(response, allowed):
     items = response.get("results")
     if not isinstance(items, list) or len([r for r in items if r.get("operation") == "read"]) != 1:
         return False
@@ -241,10 +242,19 @@ def exact_read(response, viewer):
     for item in (users, groups):
         if not isinstance(item.get("results"),list) or item.get("_links", {}).get("next") or item.get("totalSize", len(item["results"])) != len(item["results"]):
             return False
-    return [u.get("accountId") for u in users["results"]] == [viewer] and groups["results"] == []
+    actual = [u.get("accountId") for u in users["results"]]
+    return len(actual) == len(allowed) and set(actual) == allowed and not groups["results"]
+
+
+def read_policy(accounts):
+    return {"results":[{"operation":"read","restrictions":{
+        "user":{"results":[{"accountId":account} for account in accounts]},"group":{"results":[]}}}]}
 
 
 def create_page(client, space_id, viewer, *, ledger=PAGE_LEDGER):
+    author = client.config.admin_account_id
+    if not viewer or viewer == author:
+        raise SetupError("Choose a standard reader distinct from the provisioning administrator.")
     if ledger.exists():
         raise SetupError("This checkout already started a demo page. Check the recorded page ID before creating another.")
     existing = [p for p in rows(client, f"{V2}/spaces/{space_id}/pages", title=PAGE) if p.get("title") == PAGE]
@@ -264,6 +274,12 @@ def create_page(client, space_id, viewer, *, ledger=PAGE_LEDGER):
     if new.get("title") != PAGE or str(new.get("spaceId")) != space_id:
         raise SetupError("Page creation could not be verified. Inspect the test site before retrying.")
     try:
+        path = f"{V1}/content/{page_id}/restriction"
+        stage = {author, viewer}
+        client._request(path, read_policy((author, viewer)), method="PUT")
+        live_access = client._api(query(path, expand="restrictions.user,restrictions.group"))
+        if not exact_readers(live_access, stage):
+            raise SetupError("Staging reader list did not confirm the author and Morgan only. No review content was written.")
         boundary = uuid4().hex
         head = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{IMAGE}"\r\n'
                 'Content-Type: image/png\r\n\r\n').encode()
@@ -275,19 +291,13 @@ def create_page(client, space_id, viewer, *, ledger=PAGE_LEDGER):
         version = new.get("version", {}).get("number")
         if type(version) is not int or version < 1:
             raise SetupError("The page version could not be confirmed.")
-        html = ('<h2>Review objective</h2><p>Check the difference between workspace membership, authoring access, '
-                'and a page reserved for one designated reviewer. This brief is synthetic.</p>'
-                f'<ac:image ac:alt="Access narrows across three gates: four standard users, three collaborators, one reviewer.">'
-                f'<ri:attachment ri:filename="{IMAGE}" /></ac:image>'
-                '<p><strong>Decision:</strong> Morgan reviews the draft before wider publication.</p>')
+        html = review_storage(IMAGE)
         saved = client._request(f"{V2}/pages/{page_id}", {"id":page_id,"status":"current","title":PAGE,
             "body":{"representation":"storage","value":html},"version":{"number":version+1}}, method="PUT")
         if str(saved.get("id")) != page_id or saved.get("version", {}).get("number") != version+1:
             raise SetupError("Versioned page update was not confirmed.")
-        path = f"{V1}/content/{page_id}/restriction"
-        data = client._request(path, {"results":[{"operation":"read","restrictions":{
-            "user":{"results":[{"accountId":viewer}]},"group":{"results":[]}}}]}, method="PUT")
-        if not exact_read(data, viewer):
+        data = client._request(path, read_policy((viewer,)), method="PUT")
+        if not exact_readers(data, {viewer}):
             raise SetupError("The API response did not confirm the one-user allowlist. Check through the viewer session.")
     except SetupError as error:
         raise SetupError(f"Page ID {page_id}: {error} Inspect this synthetic page before attempting another create.") from None

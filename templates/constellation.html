@@ -1,29 +1,44 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Access Constellation | Oxalis</title>
-<link rel="stylesheet" href="{{ url_for('static',filename='constellation.css') }}"></head>
-<body><main>
-<nav aria-label="Demo navigation"><a href="/">← Control panel</a><a href="/proof">Proof runner →</a></nav>
-<header><p class="eyebrow">OXALIS TAKE-HOME / ARCHITECTURE WALKTHROUGH</p><h1>Access Constellation</h1><p class="lede">Follow one request from the local Flask console to the permissions Confluence actually enforces.</p></header>
-<div class="legend"><span class="local">Automation</span><span class="identity">Identities</span><span class="space">Workspace access</span><span class="proof">Page proof</span></div>
-<div class="scene">
-<section class="stage" aria-label="Rotatable architecture flowchart">
-<div class="stagehead"><p class="eyebrow">SYSTEM MAP</p><div class="controls"><button id="left" type="button" aria-label="Rotate left">↶</button><button id="right" type="button" aria-label="Rotate right">↷</button><button id="reset" type="button">Reset view</button></div></div>
-<div id="map" class="map"><canvas id="graph" aria-hidden="true"></canvas><div id="targets"></div></div>
-<p class="hint">Drag to orbit. Select a node for its explanation and verified destinations.</p>
+<title>{{ "Confluence Access Constellation" if graph.view == "access" else "Cascadia Belle Constellation" }} | Oxalis</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='constellation.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='oxalis-theme.css') }}">
+</head>
+<body class="oxalis ox-map"><main>
+<nav class="map-nav" aria-label="Demo navigation"><a href="{{ url_for('index') }}">← Demo home</a><a href="{{ url_for('accounts') }}">Five accounts</a><a href="{{ url_for('code_step',step='flask') }}">Integration code</a><a href="{{ url_for('technical_console') }}">Technical setup</a><a href="{{ url_for('technical_console') }}#run">Terminal demo</a></nav>
+{% set access = graph.view == "access" %}
+<header class="shell-hero map-hero">
+  <div><p class="eyebrow">BLUEWATER FERRY LINES / BW-417 / FICTIONAL CLIENT · GIOVANNI VENEGAS</p><h1>{{ "Confluence Access Constellation" if access else "Cascadia Belle Constellation" }}</h1>
+  <p class="lede">{{ "Follow one decision through the sandbox, the two spaces, and the page restriction that protects the commercial review." if access else "An unexpected refit finding puts part of the job on hold. Follow what the crew keeps doing, what Morgan reviews, and why acceptance waits." }}</p></div>
+  <div class="map-metrics" aria-label="Key facts">{% if access %}<span><strong>05</strong> demo accounts</span><span><strong>02</strong> workspace policies</span><span><strong>01</strong> restricted review</span>{% else %}<span><strong>02</strong> QA checks passed</span><span><strong>01</strong> owner decision open</span><span><strong>HOLD</strong> changed work only</span>{% endif %}</div>
+</header>
+<nav class="view-switch" aria-label="Constellation views"><a href="{{ url_for('constellation_page', view='ferry') }}"{% if not access %} aria-current="page"{% endif %}>01 · Ferry workflow</a><a href="{{ url_for('constellation_page', view='access') }}"{% if access %} aria-current="page"{% endif %}>02 · Confluence access</a></nav>
+<section class="index run-strip" aria-labelledby="stops">
+<div class="run-title"><h2 id="stops">{{ "Permission layers" if access else "Refit timeline" }}</h2><p>Six stops from discovery to sign-off.</p></div>
+<ol class="rail" aria-label="All six stops">{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><button type="button" data-step="{{ key }}"{% if loop.first %} aria-pressed="true"{% endif %}><b>{{ node.order }}</b><span>{{ node.short }}</span></button></li>{% endfor %}</ol>
 </section>
-<aside class="inspector" aria-label="Selected step">
-<div class="eyebrow" id="step">STEP 01 / 08</div><h2 id="heading">Flask console</h2><p id="explanation">{{ graph.nodes.console.explanation }}</p>
-<div id="receipt" class="receipt" hidden aria-live="polite"></div><div id="actions" class="actions"><a href="/#run">Control panel</a></div>
-<div class="pager"><button id="prev" type="button">Back</button><button id="next" type="button">Next step →</button></div>
+<div class="scene">
+<section class="stage" aria-label="{{ 'Rotatable Confluence access map' if access else 'Rotatable ferry-refit story map' }}">
+<div class="stagehead"><div><p class="eyebrow">{{ "SITE → SPACE → PAGE" if access else "CASCADIA BELLE / REFIT ROUTE" }}</p><h2>{{ "Where access is decided" if access else "From discovery to acceptance" }}</h2></div><div class="controls"><button id="left" type="button" aria-label="Rotate left">↶</button><button id="right" type="button" aria-label="Rotate right">↷</button><button id="reset" type="button">Reset view</button></div></div>
+<div id="map" class="map map--{{ graph.view }}"><canvas id="graph" aria-hidden="true"></canvas><div id="targets"></div></div>
+<div class="legend" aria-label="Map legend"><span class="local">{{ 'Shared pages' if access else 'Finding' }}</span><span class="space">{{ 'Collaborative space' if access else 'Shared work' }}</span><span class="proof">Controlled records</span><span class="identity">{{ 'Site and identities' if access else 'Account test' }}</span></div>
+<p class="hint">Select a beacon for details. Drag the chart to rotate.</p>
+</section>
+<aside class="inspector" aria-label="Selected stop">
+{% set first=graph.nodes[graph.guide[0]] %}
+<div class="inspector-top"><span class="eyebrow" id="step">STOP {{ first.order }} / {{ "%02d"|format(graph.guide|length) }}</span><progress id="route-progress" aria-label="Walkthrough progress" value="1" max="{{ graph.guide|length }}"></progress></div>
+<h2 id="heading" aria-live="polite">{{ first.label }}</h2>
+<p class="stop-actor" id="actor">{{ first.actor }}</p><p class="stop-tag" id="artifact">{{ first.artifact }}</p>
+<div class="pager"><button id="prev" type="button" disabled>← Previous stop</button><button id="next" type="button">Next stop →</button></div>
+<div class="presenter-cues"><div><p id="narrative">{{ first.narrative }}</p></div><div><h3>{{ "Access evidence" if access else "Decision and evidence" }}</h3><p id="detail">{{ first.detail }}</p></div></div>
+<p id="receipt" class="receipt">{{ first.evidence }}</p>
+<h3 class="actions-label">Source pages and code</h3><div id="actions" class="actions">{% for action in first.actions %}<a href="{{ action.url }}"{% if action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ action.label }}</a>{% endfor %}</div>
 </aside>
 </div>
-<section class="index" aria-label="All architecture steps"><h2>Presentation sequence</h2>
-<div class="rail">{% for key in graph.guide %}{% set node=graph.nodes[key] %}<button type="button" data-step="{{ key }}">{{ node.order }} <span>{{ node.label }}</span></button>{% endfor %}</div>
-<details><summary>Read the relationships as a list</summary><ul>{% for a,b,label,kind in graph.edges %}<li>{{ graph.nodes[a].label }} → {{ graph.nodes[b].label }}: {{ label }}.</li>{% endfor %}</ul></details>
-<noscript><p>JavaScript is disabled. The same presentation links are below.</p><ol>{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li>{{ node.label }}: {% for action in node.actions %}<a href="{{ action.url }}">{{ action.label }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ol></noscript>
+<section class="index field-guide" aria-labelledby="guide"><h2 id="guide">Project summary</h2>
+<p>{{ "I give people enough workspace access to do their jobs, then narrow access to the one record that needs it. I prove what each person can see by opening the same page in separate signed-in profiles." if access else "A refit finding doesn’t have to stop the whole job. I keep the crew moving on unaffected work while the owner reviews the changed scope and acceptance stays on hold." }}</p>
+<details><summary>Full walkthrough</summary><ol>{% for key in graph.guide %}{% set node=graph.nodes[key] %}<li><strong>{{ node.label }} · {{ node.actor }}</strong><p>{{ node.narrative }}</p><p>{{ node.detail }}</p>{% for action in node.actions %}<a href="{{ action.url }}"{% if action.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ action.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ol></details>
 </section>
-<footer>Flask and vanilla JavaScript run on localhost. The visualization is the intended design; API receipts and real signed-in Confluence sessions provide evidence.</footer>
-<script id="model" type="application/json">{{ {"graph":graph,"statuses":statuses}|tojson }}</script>
-<script src="{{ url_for('static',filename='constellation.js') }}" defer></script>
+<footer>Fictional case inspired by Oxalis’s public shipyard work. The map guides the presentation; the signed-in Confluence sessions prove the access result.</footer>
+<script id="model" type="application/json">{{ graph|tojson }}</script>
+<script src="{{ url_for('static', filename='constellation.js') }}" defer></script>
 </main></body></html>

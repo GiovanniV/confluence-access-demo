@@ -15,11 +15,15 @@ from workspace_management import lookup_space, configure_spaces, SPACES
 ROOT = Path(__file__).resolve().parent
 STATE = ROOT / ".demo-status.local.json"
 SOURCE = {
-    "verify": ("confluence.py", "def verify(", 8, "Verify the test tenant and caller"),
-    "rest": ("confluence.py", "def _json(", 29, "Send a controlled Confluence REST request"),
+    "verify": ("confluence.py", "def verify(", 15, "Verify the test tenant and caller"),
+    "flask": ("app.py", 'def presenter():', 12, "Flask presenter route"),
+    "read": ("presenter_evidence.py", "def fetch_desk(", 19, "Read the shared desk from Confluence"),
+    "write": ("presenter_evidence.py", "def write_inspector_event(", 23, "Write an inspector handoff and read it back"),
+    "roles": ("workspace_management.py", "def role_assignments(", 23, "Assign and verify workspace roles"),
+    "rest": ("confluence.py", "def _json(", 44, "Send a controlled Confluence REST request"),
     "group": ("group_management.py", "def reconcile(", 74, "Reconcile group membership"),
     "spaces": ("workspace_management.py", "def configure_spaces(", 52, "Create private spaces and check permissions"),
-    "page": ("workspace_management.py", "def create_page(", 59, "Upload the image and restrict the page"),
+    "page": ("workspace_management.py", "def create_page(", 68, "Stage the restriction, then publish CR-017"),
 }
 
 
@@ -76,6 +80,14 @@ def links(site, org):
 def view():
     site, org = tenant()
     saved, navigation = current(site), links(site,org)
+    if navigation.get("groups"):
+        configured = read_json(ROOT / "config.local.json").get("presenter_group_id")
+        try:
+            group_id = str(UUID(configured))
+        except (ValueError, TypeError, AttributeError):
+            pass
+        else:
+            navigation["refit_group"] = f"{navigation['groups']}/{group_id}?tab=members"
     expected = {
         "group": {"status":"Not verified yet"},
         "OXCOLLAB": {"status":"Not verified yet"},

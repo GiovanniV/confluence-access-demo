@@ -1,6 +1,81 @@
 # Oxalis Senior Technical Specialist take-home exercise
 
-This project implements a local Flask walkthrough and Confluence REST commands for **user verification and invitations, group membership, two workspace access models, and a single-reader page with an embedded image**. The dashboard is read-only. Live changes run through the CLI against a dedicated Atlassian test site. Local tests exercise the workflows without credentials; they are not proof of the live access result.
+**Giovanni Venegas · Project lead and solution designer**
+
+I built this presentation around one question: **How can a shipyard keep the crew working without giving everyone access to the commercial decision?** The Flask app presents the workflow and shows the Python behind it. Confluence enforces access in the live sandbox.
+
+**GitHub reading order:** [Code walkthrough](#code-walkthrough) · [Live demo sequence](#panel-run-of-show) · [Requirements and evidence](#requirement-crosswalk) · [Local setup](#local-setup-in-the-editor-terminal)
+
+## Code walkthrough
+
+| # | What I’m demonstrating | Source |
+| --- | --- | --- |
+| 1 | **Flask routes to the right view.** The home page, constellation, and five personal work queues provide context without signing anyone into Confluence. | [Flask routes](app.py) · [Role assignments and work queues](ferry_demo.py) · [Role template](templates/ferry_role.html) |
+| 2 | **The REST client verifies the sandbox and caller.** A hidden token prompt and an explicit sandbox confirmation separate reads from writes. | [REST client](confluence.py) · [Redacted-trace tests](tests/test_redacted_trace.py) |
+| 3 | **The shared desk can be read live.** `presenter-refresh` verifies the caller and reads the approved published page. The presenter displays a dated local snapshot. | [Read and extract](presenter_evidence.py) · [Presenter template](templates/presentation.html) |
+| 4 | **Group, space, and page rules are different.** Group membership excludes the site administrator. Space roles define collaboration, and CR-017 has a separate page restriction. | [Group reconciliation](group_management.py) · [Space roles, attachment, and page restriction](workspace_management.py) |
+| 5 | **Independent browser sessions prove effective access.** All five views link to the same CR-017 URL. The comparison shows Giovanni can edit, Morgan can read, and Riley sees the lock screen but can still work on SHIFT-04. | [Comparison page](templates/proof.html) · [Role-view tests](tests/test_ferry_role_workspaces.py) |
+| 6 | **The constellation links the business story to the technical design.** One map follows the refit. The other follows access from site to space to page. | [Constellation data](constellation.py) · [Canvas interaction](static/constellation.js) · [Annotated code views](code_walkthrough.py) |
+
+**With Flask running locally:** [Presenter home](http://127.0.0.1:5002/) · [Annotated integration code](http://127.0.0.1:5002/code/flask) · [Terminal demo](http://127.0.0.1:5002/technical#run) · [Confluence access map](http://127.0.0.1:5002/constellation?view=access) · [Live access comparison](http://127.0.0.1:5002/proof)
+
+The links in the source table work directly on GitHub. The local links require a running checkout. The code views can open the current excerpt in VS Code or link to the matching published file and line on GitHub. The public checkout does not contain the sandbox settings, account emails, tokens, or private review content.
+
+## Customer scenario: Cascadia Belle ferry refit
+
+Fictional ferry operator **Bluewater Ferry Lines** has a vessel at **North Pier Shipyard**. On BW-417, inspectors discover that the boarding equipment mounting condition differs from the bid drawing. Two QA checks pass, but the owner decision is still open. The change is on hold; unrelated work can continue. Riley needs to tell the next shift what can proceed without seeing the private pricing. Morgan needs the commercial proposal, and QA needs an acceptance record it cannot casually rewrite.
+
+This fictional case is inspired by [Oxalis’s public Vigor Industrial case study](https://oxalis.io/case-study-navigating-complex-repairs-vigor-industrial-technology-journey/). It is not a Vigor implementation, customer record, or engineering instruction.
+
+| Confluence artifact | What it shows | Evidence today |
+| --- | --- | --- |
+| Refit control desk | The release gate says HOLD while unaffected work continues. | Published. |
+| QA-029 inspector evidence | Two checks pass; one owner handoff remains open. | Published. |
+| SHIFT-04 next-shift brief | Riley can hand work to the next shift without sharing the estimate. | Published; Giovanni reported Riley opened the editor. |
+| CR-017 commercial review | The same URL can open or deny depending on the signed-in identity. | Published; Giovanni reported Morgan could view, Giovanni could edit as author, and Avery, Riley, and Casey were denied. |
+| Owner acceptance register | Standard users should be able to read approval evidence without editing it. | Page observed; Casey’s effective read-only access remains unverified. |
+
+Start with the [panel script and live test checklist](docs/ferry-refit/README.md).
+
+## Panel run of show
+
+1. **Frame the decision.** On the [presenter home](http://127.0.0.1:5002/), explain the inspection discovery, the two passed checks, and why the owner handoff keeps the changed work on hold.
+2. **Follow the work.** Open the [constellation](http://127.0.0.1:5002/constellation), or go straight from QA-029 to SHIFT-04 in Confluence. Show where Riley records the handoff without exposing the commercial estimate.
+3. **Prove the boundary.** From the [account cards](http://127.0.0.1:5002/accounts), copy the same CR-017 page link into separate Chrome profiles for Morgan and Riley. Confirm the account shown in Confluence and the same page ID in both address bars, then reload. Morgan reads the current proposal and image; Riley sees a lock screen. Show Riley can still edit SHIFT-04. Describe Morgan as the only **standard** reader, not the only person who can access the page: Giovanni retains direct author edit access.
+4. **Close the loop.** Open the acceptance register and state the expected read-only policy. Only say it works for Casey after testing Casey’s signed-in session. Keep [the live access comparison](http://127.0.0.1:5002/proof) and the [technical controls](http://127.0.0.1:5002/technical) ready for questions.
+
+| Local route | Use it for |
+| --- | --- |
+| `/` | Main story, live page links, and the panel path. |
+| `/accounts` | Five account cards and copying the same canonical review link. |
+| `/constellation` | Scenario map and relationships among the inspection, handoff, review, and acceptance. |
+| `/presentation` | Detailed presenter notes and dated excerpts from the shared desk. |
+| `/proof` | Live same-link comparison with profile shortcuts and the SHIFT-04 follow-up. |
+| `/technical` | Original requirement controls, commands, and API evidence. |
+
+## Requirement crosswalk
+
+| Exercise requirement | Implementation | Do not overclaim |
+| --- | --- | --- |
+| 2.1 · One site admin and four standard users | Local aliases, verification and invitation commands | Alias labels do not prove account ownership or effective product roles. Match the signed-in accounts. |
+| 2.2 · Custom group excludes the administrator | Group preview, reconciliation and exact membership readback | The group was created in Atlassian Admin; its Members tab showed exactly four approved accounts, with Giovanni excluded. The group API check returned 401 during rehearsal. |
+| 2.3 · Collaborative and Restricted workspace permissions | Role-mode detection, additive grants, matrix checks | Both spaces exist. Recheck the Avery/Morgan account-to-space-role mapping; verify read-only using Casey’s real session. |
+| 2.4 · One named reader on a page with an image | Create, attach, restrict and verify; real side-by-side browser proof | The observed live page has Morgan as its sole standard reader **plus** Giovanni’s direct author edit. That is not proof of the literal Morgan-only allowlist. |
+| Extension · Inspector writes through the API | Casey-scoped, versioned handoff command with readback | Writeback was tested locally only; no successful live Casey API write is claimed. |
+
+The original controls and REST commands are still available. Ordinary sandbox publication or role setup through the Confluence UI is not evidence that a REST command ran. Tests, role cards, and rehearsals are not evidence that Confluence enforced a permission.
+
+### Shared desk readback and local writeback test
+
+The detailed presenter page shows a dated snapshot of selected **shared** desk excerpts, not a live feed. Refresh it with `.venv/bin/python -m flask --app app presenter-refresh` using the caller check and `read:page:confluence` scopes. The live link opens the current Confluence page under the browser’s account. Flask does not fetch or proxy the private review body, and the presenter does not expose a browser write endpoint.
+
+Preview the synthetic inspector handoff without credentials:
+
+```sh
+.venv/bin/python -m flask --app app inspector-handoff --event-id QA-029-01 --note 'Inspector handoff assigned to Avery; release remains on hold.'
+```
+
+For a deliberate live write on the dedicated sandbox, add `--confirm-site YOUR-SANDBOX.atlassian.net` and use Casey’s own scoped token, entered at the hidden prompt. A browser login is not an API token. Include the caller check and `read:page:confluence` / `write:page:confluence` scopes, and confirm Casey has edit access. The command verifies Casey’s identity, rejects duplicate event IDs, updates the configured shared desk at its next version, and checks the result by reading it back. Verify the page history in Confluence before claiming live writeback.
 
 ### Review the source
 
@@ -27,14 +102,13 @@ The dedicated site's first administrator is bootstrapped when creating the site,
 
 ```zsh
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-cp config.example.json config.local.json
-python -m unittest discover -s tests -v
-python -m flask --app app run --host 127.0.0.1 --port 5002
+.venv/bin/python -m pip install -r requirements.txt
+cp -n config.example.json config.local.json
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m flask --app app run --host 127.0.0.1 --port 5002
 ```
 
-Open http://127.0.0.1:5002. Use a second terminal for CLI work. The dashboard does not need credentials.
+Open [the presenter home](http://127.0.0.1:5002/) and use [Terminal demo](http://127.0.0.1:5002/technical#run) for the copyable VS Code sequence: preview the plan, run the read-only `.venv/bin/python -m flask --app app presenter-refresh` to verify the sandbox and caller and read the shared page, then prove access in separate browser profiles. The group and space API checks are troubleshooting only; show the live Atlassian views for permission proof. Use a separate terminal for CLI work. The website itself needs no API token.
 
 ## Dedicated site and credential check
 
@@ -47,9 +121,9 @@ set +x
 read -rs 'ATLASSIAN_API_TOKEN?Scoped Atlassian token (hidden): '
 printf '\n'
 export ATLASSIAN_API_TOKEN
-python -m flask --app app verify-site
-python -m flask --app app user-status
-python -m flask --app app invite-user 1
+.venv/bin/python -m flask --app app verify-site
+.venv/bin/python -m flask --app app user-status
+.venv/bin/python -m flask --app app invite-user 1
 ```
 
 The last command previews without calling the API. To intentionally send the invite, pass `--confirm-site` with the exact configured dedicated hostname. Verify one first, including inbox acceptance and product role, then repeat for slots 2–4. Invitations are asynchronous; never treat a 200 as proof of a fully provisioned identity. On timeout or unexpected responses, reconcile access and pending invitations in Atlassian Admin before repeating. When finished: `unset ATLASSIAN_API_TOKEN`. Rotate any token shared in chat. Never share the local config or include it in a screen recording.
@@ -78,9 +152,9 @@ before I call a permissions change successful.
 | Engineering decision I led | How it shows up in the implementation |
 | --- | --- |
 | **Keep the system small.** I chose a local Flask app calling Confluence directly, with a dedicated test site and no separate API service or hosted demo. | [The Flask CLI](app.py) handles the operations; the browser presents the walkthrough and readbacks without writing to Atlassian. |
-| **Protect credentials and scope changes.** I oversaw token handling and kept changes confined to the test site. | [The REST client](confluence.py#L103) checks the tenant and caller. The CLI accepts tokens through a hidden prompt and requires explicit confirmation of the target site before applying changes. |
+| **Protect credentials and scope changes.** I oversaw token handling and kept changes confined to the test site. | [The REST client](confluence.py) checks the tenant and caller. The CLI accepts tokens through a hidden prompt and requires explicit confirmation of the target site before applying changes. |
 | **Separate membership from authority.** I directed the five-account setup and kept the site administrator outside the standard-user group. I used distinct personas to explain the difference between a space role and a page restriction. | [Group reconciliation](group_management.py) checks the exact roster. [Workspace and page configuration](workspace_management.py) applies the two access models and a single named reader. |
-| **Require evidence, not just a successful request.** I designed the demo so I could show what each user actually sees. | [The proof runner](templates/proof.html) uses the same page URL for Morgan and Riley. Avery's space administration is demonstrated separately from the direct reader list. |
+| **Require evidence, not just a successful request.** I designed the demo so I could show what each user actually sees. | [The proof runner](templates/proof.html) uses the same page URL for Morgan and Riley. Avery’s effective space administration remains a separate check. |
 | **Make the design inspectable.** I directed the switch to a constellation and asked for notes that link to the exact source statements behind each decision. | The [architecture map](constellation.py) connects the controls, and the [annotated code view](templates/code.html) shows what each one does. |
 
 **Original source I brought to the project.** I designed and hand-coded the
@@ -105,26 +179,26 @@ under my direction.
 **1. Replace a static code listing with a walkthrough I can present.**
 The first version of the tenant-verification page showed an unannotated block
 of Python. I asked for an explanation beside the code, with a link from each
-note to the lines it describes. In [`demo_console.source()`](demo_console.py#L156),
+note to the lines it describes. In [`demo_console.source()`](demo_console.py),
 the revised implementation finds each cue by matching actual source
 statements, then computes the line numbers rather than hard-coding them.
-In [`findCue()`](templates/code.html#L28), selecting a note highlights that
+In [`findCue()`](templates/code.html), selecting a note highlights that
 range and scrolls the source into view. That lets me point directly at the
 unauthenticated Cloud ID check, the caller account check, and the distinction
 between verifying identity and proving admin privileges. The
-[walkthrough test](tests/test_code_walkthrough.py#L7) checks the links and
-highlight ranges across all five views; the tenant and REST views were also
+[walkthrough test](tests/test_code_walkthrough.py) checks the links and
+highlight ranges across the original five annotated views; the tenant and REST views were also
 checked interactively in Chrome.
 
 **2. Make the credential path safe to use while presenting.**
 I directed the app to use the dedicated test site's token without showing
-or storing it in the demo. The [workspace command](app.py#L137) uses a
+or storing it in the demo. The [workspace command](app.py) uses a
 hidden prompt when the token is not already in the terminal environment.
 The browser remains read-only, and the
-[tenant verification routine](confluence.py#L103) compares the sandbox Cloud
+[tenant verification routine](confluence.py) compares the sandbox Cloud
 ID before making an authenticated call, then verifies the expected caller.
 This protects against running the demo against the wrong site or account.
-The [wrong-site and wrong-caller tests](tests/test_user_management.py#L15)
+The [wrong-site and wrong-caller tests](tests/test_user_management.py)
 exercise those stop conditions without making live API requests.
 
 ## 2.2 · Group management
@@ -147,11 +221,16 @@ this does not modify the site's administrator role, product access, or space per
 3. Run the commands from the project directory in its virtual environment:
 
    ```sh
-   python -m flask --app app group-management
-   python -m flask --app app group-management --live-check
-   python -m flask --app app group-management --confirm-site YOUR-TEST-SITE.atlassian.net
-   python -m flask --app app group-management --live-check
+   .venv/bin/python -m flask --app app group-management
+   .venv/bin/python -m flask --app app group-management --live-check
+   .venv/bin/python -m flask --app app group-management --confirm-site YOUR-TEST-SITE.atlassian.net
+   .venv/bin/python -m flask --app app group-management --live-check
    ```
+
+To diagnose a failed read without changing the site or the local dashboard receipt,
+run `.venv/bin/python -m flask --app app group-management --live-check --trace`. The
+trace shows method, hostname, sanitized path, status, and auth scheme only.
+No headers, query strings, or tokens are printed.
 
 Preview makes no API calls. Live check only reads. Apply checks the tenant and
 caller identity first, reuses the exact group if present, and adds only missing
@@ -209,16 +288,16 @@ Review the documented scopes for [space creation](https://developer.atlassian.co
 A tenant mode, permission catalog, entitlement, or unexpected role that the
 workflow cannot verify is a stop, not a successful configuration.
 
-## 2.4 · Design Review Brief: Access Before Release
+## 2.4 · CR-017 | Cascadia Belle change review
 
-Add `--create-page` to the confirmed workspace command after validating both
-spaces. The program creates the page, uploads a generated PNG and embeds it in
-the page body, then sets Morgan as the single named reader. It uses only
-synthetic content: there is a short interval between initial page publication
-and the final restriction. Never use confidential material for this test.
-The command records the page ID locally to avoid duplicate creation after a
-timeout or admin lockout. If the last write cannot be verified, inspect that
-page rather than clearing the record and retrying blindly.
+Use `--create-page` with the confirmed workspace command after validating the two space matrices. The REST sequence is deliberately ordered:
+
+1. Create a harmless marker page and record its ID locally, even if a later request fails.
+2. Apply a temporary allowlist of the provisioning administrator and Morgan. Read it back and stop if any other reader or group appears.
+3. Attach the synthetic decision-path PNG and embed it in the real CR-017 body. Confirm the versioned update.
+4. Remove the provisioning administrator from the direct reader list, leaving Morgan only. Verify the response, then test the same page URL as Morgan and Riley in separate Confluence sessions. Do not use an admin override as a positive viewer check.
+
+Failure leaves the recorded page ID for manual inspection. Do not clear it and retry blindly. The workspace role and page-restriction controls must be supported by the tenant’s plan. Only synthetic data belongs in the test site.
 
 Sources: [page create/update](https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/),
 [attachment upload](https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-content---attachments/),
@@ -231,8 +310,8 @@ Sources: [page create/update](https://developer.atlassian.com/cloud/confluence/r
 > read, and I keep administration with the site owner. I verify those rules
 > before moving on to the page.
 >
-> Here’s the difference the second rule makes: Morgan can open this design
-> brief and see the diagram. Riley can edit elsewhere in the space, but when
+> Here’s the difference the second rule makes: Morgan can open the CR-017 commercial review
+> and see the decision-path image. Riley can edit elsewhere in the space, but when
 > Riley follows this exact link, the brief should be off limits. I check from
 > both accounts rather than relying on what the administrator can see.
 
@@ -247,9 +326,9 @@ Acceptance checks before presenting:
 4. Use separate browser profiles or sessions. Record only demo aliases and
    outcomes, not credentials or account addresses. Mock success is not live proof.
 
-## Present from the control panel
+## Technical controls for reviewer questions
 
-Start Flask locally at port 5002 and open [the control panel](http://127.0.0.1:5002/).
+Start Flask locally at port 5002 and open [the technical control panel](http://127.0.0.1:5002/technical).
 Use the top shortcuts for Atlassian Admin Users and Groups, Confluence Home, All
 Spaces, and the administrator's Space Manager. Links open in separate tabs.
 Set `demo_org_id` in the ignored local config from the actual organization URL
@@ -275,12 +354,11 @@ shown by Atlassian Admin; do not use a Cloud ID in its place.
   your localhost URL, so show the runner by screen share.
 - Open [the proof runner](http://127.0.0.1:5002/proof). The anchors
   `#morgan`, `#riley`, and `#avery` jump to the three checks. The runner shows
-  one canonical Confluence URL only when the application has a verified
-  publication receipt. It does not prove which person is signed in.
+  the same configured Confluence URL for every profile. It does not prove which person is signed in.
 - Use two independently authenticated browser profiles for Morgan and Riley.
   Open the same permalink in both. Show the rendered image in Morgan’s session
   and the access denial in Riley’s; use Avery to show space administration is
-  separate. The checkboxes are presenter notes, not live API evidence.
+  separate. The comparison page links to the live browser sessions; it does not record an automated access test.
 - **GitHub is for the sanitized code, not hosting:** never publish the
   original exercise document, tokens, actual user addresses, sandbox IDs,
   local config, evidence/screenshots with identifying data, or `.venv`.
@@ -292,13 +370,6 @@ shown by Atlassian Admin; do not use a Cloud ID in its place.
   views link to the matching file and line on GitHub.
   See [GitHub’s permalink instructions](https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files).
 
-## 3D architecture constellation
+## Scenario constellation
 
-From the running local app, open [Access Constellation](http://127.0.0.1:5002/constellation).
-Select a node or follow the eight-step sequence: Flask → REST verification →
-test identities → standard-user group → Collaborative and Restricted spaces →
-restricted page → proof. Drag the diagram to orbit, use the rotation buttons,
-or present the ordered step list. The relationship list also works without the
-3D view. Deep links such as `/constellation#OXCOLLAB` open the corresponding
-inspector. The diagram uses local JavaScript and canvas, with no CDN, GPU
-dependency, or external 3D asset. It never makes permission changes.
+Open the [scenario constellation](http://127.0.0.1:5002/constellation) to connect the scope discrepancy, inspector evidence, shared handoff, private review, and acceptance decision. Select a node for its context or use the ordered story alongside the 3D view. Keep technical explanations in reserve and use Confluence links for live evidence. The map uses local JavaScript and canvas and makes no permission changes.

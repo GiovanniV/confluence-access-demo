@@ -24,7 +24,7 @@ def page_read(*users):
 
 class WorkspaceTests(unittest.TestCase):
     def test_dashboard_and_offline_preview(self):
-        page = app.test_client().get("/").get_data(as_text=True)
+        page = app.test_client().get("/technical").get_data(as_text=True)
         for s in ("Workspace Lead","Design Reviewer","Content Author","QA Reviewer",PAGE,"not a live result"):
             self.assertIn(s,page)
         runner = app.test_cli_runner()
@@ -102,12 +102,15 @@ class WorkspaceTests(unittest.TestCase):
                 return {"id":"readonly","name":ROLE,"spacePermissions":["v"]}
         self.assertEqual(read_only_role(Tenant(),{"spacePermissions":["v","c"]},[],True),"readonly")
 
-    def test_page_embeds_png_then_restricts_to_one_account(self):
+    def test_page_verifies_staged_restriction_before_content_then_leaves_morgan_only(self):
         class Tenant:
+            config = SimpleNamespace(admin_account_id=OWNER)
             def __init__(self,bad=False):
                 self.bad = bad
                 self.calls = []
             def _api(self,path,data=None):
+                if "/restriction?" in path:
+                    return page_read(OWNER,"standard-2","standard-3") if self.bad else page_read(OWNER,"standard-2")
                 if data is None:
                     return {"results":[]}
                 assert data["title"] == PAGE
@@ -121,15 +124,21 @@ class WorkspaceTests(unittest.TestCase):
                     assert IMAGE in body["body"]["value"]
                     assert body["version"]["number"] == 2
                     return {"id":"77","version":{"number":2}}
-                assert body["results"][0]["restrictions"]["user"]["results"] == [{"accountId":"standard-2"}]
-                return page_read("standard-2","standard-3") if self.bad else page_read("standard-2")
+                accounts = body["results"][0]["restrictions"]["user"]["results"]
+                if len(self.calls) == 1:
+                    assert accounts == [{"accountId":OWNER},{"accountId":"standard-2"}]
+                    return page_read(OWNER,"standard-2")
+                assert accounts == [{"accountId":"standard-2"}]
+                return page_read("standard-2")
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Path(tmp)/"page"
             t = Tenant()
             self.assertEqual(create_page(t,"21","standard-2",ledger=ledger),"77")
-            self.assertEqual([c[0].split("/")[-1] for c in t.calls],["attachment","77","restriction"])
+            self.assertEqual([c[0].split("/")[-1] for c in t.calls],["restriction","attachment","77","restriction"])
             self.assertEqual(ledger.read_text().strip(),"77")
             with self.assertRaisesRegex(SetupError,"already started"):
                 create_page(t,"21","standard-2",ledger=ledger)
-            with self.assertRaisesRegex(SetupError,"did not confirm"):
-                create_page(Tenant(bad=True),"21","standard-2",ledger=Path(tmp)/"another")
+            unexpected = Tenant(bad=True)
+            with self.assertRaisesRegex(SetupError,"No review content was written"):
+                create_page(unexpected,"21","standard-2",ledger=Path(tmp)/"another")
+            self.assertEqual([c[0].split("/")[-1] for c in unexpected.calls],["restriction"])

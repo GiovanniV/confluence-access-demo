@@ -1,0 +1,38 @@
+from unittest import TestCase
+from app import app
+import demo_console
+
+class InlineCodeTests(TestCase):
+    def test_story_links_to_live_source_without_exposing_settings(self):
+        with app.test_client() as client:
+            for key, phrase in (("flask","presenter_evidence.snapshot"),("read","body-format=storage"),
+                                ("write","observed_version"),("roles","role-assignments"),("page","Staging reader list")):
+                with self.subTest(key=key):
+                    page=client.get(f"/?code={key}")
+                    self.assertEqual(page.status_code,200)
+                    self.assertIn('id="implementation"',page.text)
+                    self.assertIn(phrase,page.text)
+                    self.assertIn("Open in VS Code",page.text)
+                    self.assertEqual(len(demo_console.source(key)["cues"]),3)
+            self.assertEqual(client.get("/?code=../../config.local.json").status_code,200)
+            self.assertEqual(client.get("/code/config.local.json").status_code,404)
+
+    def test_home_mast_connects_the_code_and_setup_views(self):
+        with app.test_client() as client:
+            home = client.get("/").text.split('<header class="stage-hero">', 1)[0]
+            self.assertIn('href="/code/flask">Integration code</a>', home)
+            self.assertIn('href="/technical">Technical setup</a>', home)
+            tabs = ("flask", "verify", "rest", "read", "write", "group", "roles", "page")
+            for step in tabs:
+                with self.subTest(step=step):
+                    page = client.get(f"/code/{step}")
+                    self.assertEqual(page.status_code, 200)
+                    self.assertIn(f'href="/code/{step}" aria-current="page"', page.text)
+                    self.assertIn("Current local source", page.text)
+                    self.assertEqual(page.text.count(" data-jump="), 3)
+                    self.assertIn('href="/technical">Technical setup</a>', page.text)
+                    for tab in tabs:
+                        self.assertIn(f'href="/code/{tab}"', page.text)
+            setup = client.get("/technical").text
+            self.assertIn('href="/code/flask">Integration code</a>', setup)
+            self.assertIn('id="run"', setup)

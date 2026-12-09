@@ -1,0 +1,25 @@
+{% from 'ferry_components.html' import head, mast, target, copy %}
+{{ head("Five Chrome accounts · Confluence access proof") }}
+<body class="oxalis ferry" data-account-deck><main>
+{{ mast('accounts', has_local_logo) }}
+<header class="stage-hero stage-compact">
+<div><p class="eyebrow">LIVE PROOF / SEPARATE CHROME PROFILES</p><h1>Five accounts. One review URL.</h1>
+<p class="lede">Match the email to the Atlassian avatar in each window. Copy the destination, switch to that Chrome profile, and paste it into the address bar. Click the email next to a name to open that demo workspace. Links use the <strong>current</strong> Chrome profile.</p>
+<div class="actions">{{ copy(live,'review','Copy canonical CR-017 link') }}<button id="toggle-logins" type="button" aria-pressed="false">Hide login emails</button></div></div>
+<aside class="stage-board"><p class="tag">THE 30-SECOND PROOF</p><strong class="stage-hold">Morgan → Riley</strong><ol><li>Same CR-017 URL</li><li>Read-only versus locked</li><li>Riley opens Edit on SHIFT-04</li></ol><small>Flask does not sign you in or switch Chrome profiles.</small></aside>
+</header>
+<section id="accounts" class="stage-section" aria-label="Test account cards">
+<div class="role-grid">
+{% for row in roles %}<article id="{{ row.id }}" class="role-card">
+{% set workspace_href = url_for('role_workspace',role=row.id) %}
+<div class="role-top"><p class="tag">{{ row.verdict }}</p>
+<div class="role-identity"><h2><a href="{{ workspace_href }}">{{ row.name }}</a></h2>
+<div class="login-email">{% if row.email %}<a class="login-link" href="{{ workspace_href }}" aria-label="Open {{ row.name }}’s demo workspace ({{ row.email }})">{{ row.email }}</a>{% else %}<small>Login email not configured</small>{% endif %}</div></div><p>{{ row.role }}</p></div>
+<div class="actions"><a class="button primary" href="{{ workspace_href }}">Open {{ row.name }}’s workspace</a><button type="button" data-copy-url="{{ workspace_href }}">Copy workspace link</button>{% if row.email %}<button class="login-email email-copy" type="button" data-copy-email="{{ row.email }}" aria-label="Copy {{ row.name }}’s login email">Copy email</button>{% endif %}</div>
+<p>{{ row.cue }}</p>
+<div class="actions">{{ copy(live,row.primary,'Copy ' ~ sources[row.primary][2].split(' · ')[0]) }}{{ target(live,row.primary,'Open in current profile') }}{% if row.secondary != row.primary %}{{ copy(live,row.secondary,'Copy ' ~ sources[row.secondary][2].split(' · ')[0]) }}{% endif %}<a href="{{ url_for('index',code='write' if row.id=='casey' else ('roles' if row.id=='avery' else 'page')) }}#implementation">Show the integration code →</a></div>
+</article>{% endfor %}
+</div></section>
+<p class="account-note"><strong>Before calling it proven:</strong> Confirm the exact account in every profile. The reported page test had one standard reader, Morgan; Giovanni retains author access. Verify workspace roles and Casey’s read-only acceptance access separately. This deck does not test or grant any permission.</p>
+<p class="copy-status" role="status" aria-live="polite"></p>
+</main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script></body></html>

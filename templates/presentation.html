@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>North Pier Shipyard · Inspectors’ handoff</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='oxalis-theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='clients.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='release-scenario.css') }}">
+</head><body class="oxalis ox-clients ox-release"><main>
+<nav aria-label="Demo navigation"><a href="{{ url_for('index') }}">← Control panel</a><a href="{{ url_for('release_walkthrough') }}">Case and expected role views</a><a href="{{ url_for('proof') }}">Live access checklist →</a></nav>
+<header class="shell-hero">
+<p class="eyebrow">Oxalis take-home · Fictional maritime engagement</p>
+<h1>North Pier Shipyard: keep the next shift moving.</h1>
+<p class="lede">Bluewater Ferry Lines brought the Cascadia Belle in for an accessible boarding upgrade. A discrepancy discovered during inspection put the changed work on hold. The rest of the shift did not need to stop.</p>
+{% if desk %}<a class="button primary" href="{{ desk }}" target="_blank" rel="noopener">Open the current control desk in Confluence ↗</a>{% endif %}
+</header>
+<section class="release-panel" aria-labelledby="handoff">
+<p class="tag">01 · Inspector handoff</p><h2 id="handoff">Two checks passed. One handoff is still open.</h2>
+<div class="handoff-strip"><span><b>Casey · QA</b>Records the inspection evidence and flags the missing handoff.</span><span><b>Riley · Shift brief</b>Tells the next shift what can proceed, without private commercial details.</span><span><b>Avery · Decision owner</b>Routes the scope change to the owner and records their disposition.</span></div>
+<div class="actions">
+{% if inspector_page %}<a class="button" href="{{ inspector_page }}" target="_blank" rel="noopener">Open QA-029 inspector evidence ↗</a>{% endif %}
+{% if shift_page %}<a class="button" href="{{ shift_page }}" target="_blank" rel="noopener">Open SHIFT-04 next-shift brief ↗</a>{% endif %}
+</div>
+</section>
+<section class="release-panel" aria-labelledby="desk">
+<p class="tag">02 · Shared source</p><h2 id="desk">What the Confluence control desk says</h2>
+{% if evidence %}
+<p>Captured from Confluence · {{ evidence.captured }} · {% if evidence.version %}version {{ evidence.version }} · {% endif %}{{ evidence.method }}. This excerpt does not update automatically.</p>
+<dl>{% for label, line in evidence.excerpts.items() %}<dt>{{ label }}</dt><dd>{{ line }}</dd>{% endfor %}</dl>
+{% else %}
+<p>No verified local readback yet. Open the source page for its current contents.</p>
+{% endif %}
+</section>
+<section class="release-panel" aria-labelledby="proof">
+<p class="tag">03 · Real access check</p><h2 id="proof">One commercial review link, two Confluence sessions</h2>
+<p>Open the same link as Morgan and Riley to show what Confluence enforces. The presenter never copies or displays the review body. Don’t claim Morgan-only access until the real sessions and direct-reader list have been checked.</p>
+{% if review %}<a class="button primary" href="{{ review }}" target="_blank" rel="noopener">Open the restricted review in Confluence ↗</a>{% endif %}
+</section>
+</main></body></html>

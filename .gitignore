@@ -10,3 +10,10 @@ config.local.json
 
 .demo-status.local.json
 .demo-state-*
+.presenter-desk.local.json
+
+# Optional local-only brand artwork and unused preview fonts.
+/static/oxalis-logo.svg
+/static/fonts/inter-*
+/static/fonts/dm-sans-*
+/static/fonts/dmsans-OFL.txt

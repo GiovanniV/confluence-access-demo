@@ -1,0 +1,24 @@
+{% macro head(title) -%}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='oxalis-theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='ferry-stage.css') }}"></head>
+{%- endmacro %}
+{% macro mast(active, has_local_logo=false) -%}
+<header class="ferry-mast">
+<a class="ferry-brand" href="{{ url_for('index') }}">{% if has_local_logo %}<img alt="Oxalis" src="{{ url_for('static',filename='oxalis-logo.svg') }}" width="120" height="39">{% else %}<span class="oxalis-wordmark">Oxalis</span>{% endif %}<span>Giovanni Venegas<br><small>Candidate exercise · Via TEEMA</small></span></a>
+<nav aria-label="Presentation navigation">
+<a href="{{ url_for('index') }}"{% if active=='home' %} aria-current="page"{% endif %}>Walkthrough</a>
+<a href="{{ url_for('accounts') }}"{% if active=='accounts' %} aria-current="page"{% endif %}>Five accounts</a>
+<a href="{{ url_for('constellation_page') }}">Constellation</a>
+<a class="button primary mast-code" href="{{ url_for('code_step',step='flask') }}">Integration code</a>
+<a href="{{ url_for('technical_console') }}">Technical setup</a>
+<a href="{{ url_for('technical_console') }}#run">Terminal demo</a>
+</nav>
+</header>
+{%- endmacro %}
+{% macro target(live, k, label, primary=false) -%}
+{% if live.get(k) %}<a class="button{% if primary %} primary{% endif %}" href="{{ live[k] }}" target="_blank" rel="noopener">{{ label }} ↗</a>{% endif %}
+{%- endmacro %}
+{% macro copy(live, k, label) -%}
+{% if live.get(k) %}<button type="button" data-copy-url="{{ live[k] }}">{{ label }}</button>{% endif %}
+{%- endmacro %}

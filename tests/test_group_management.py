@@ -54,7 +54,7 @@ class GroupTests(unittest.TestCase):
         cli = app.test_cli_runner().invoke(args=["group-management"])
         self.assertEqual(cli.exit_code, 0)
         self.assertIn("No API calls", cli.output)
-        page = app.test_client().get("/").get_data(as_text=True)
+        page = app.test_client().get("/technical").get_data(as_text=True)
         self.assertIn(GROUP, page)
         self.assertIn("not a live result", page)
 

@@ -1,47 +1,34 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Proof runner | Oxalis</title>
-<style>
-:root{color-scheme:dark;--bg:#0f1a2a;--panel:#17273d;--line:#3a526f;--accent:#a4f5dc;--text:#f1f5ff;--soft:#c4d1e4}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#213653,var(--bg) 65%);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:2rem 1.2rem 3rem}h1{font-size:clamp(2.2rem,6vw,3.7rem);letter-spacing:-.045em;line-height:1.05;margin:.45rem 0}h2{line-height:1.15;margin:.2rem 0 .55rem}
-a{color:var(--accent)}p{color:var(--soft)}.tag{color:var(--accent);font-size:.82rem;font-weight:740;letter-spacing:.08em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}.card,aside{padding:1rem 1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:12px}.card:target{outline:2px solid var(--accent);outline-offset:4px}aside{margin:1.35rem 0}.actions,nav{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}.button{font:inherit;color:var(--text);border:1px solid var(--line);background:#243954;padding:.45rem .7rem;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}.primary{background:var(--accent);color:#0c2923;border-color:var(--accent);font-weight:680}code{overflow-wrap:anywhere;color:#d3f8ec}label{display:block;margin:.9rem 0 0}input{accent-color:var(--accent)}[hidden]{display:none!important}.notice{color:#f5d79d}.small{font-size:.9rem}.card h2 a{color:inherit;text-decoration:none}.card h2 a:hover{text-decoration:underline}a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-</style></head><body><main>
-<nav aria-label="Proof shortcuts"><a href="/#content">← Control panel</a><a href="#morgan">Morgan</a><a href="#riley">Riley</a><a href="#avery">Avery</a><a href="{{ url_for('code_step',step='page') }}">Restriction code</a></nav>
-<header><p class="tag">OXALIS · SECTION 2.4 · LIVE ACCESS CHECK</p><h1>Same page. Different access.</h1><p>{{ title }} · One URL, opened in independent Confluence sessions.</p></header>
-<aside aria-label="Canonical page link"><strong>One Confluence link for all three checks</strong>
-<p id="status" class="notice" role="status">{{ item.status if item.url else 'Waiting for the first verified publication. No live page link is available yet.' }}</p>
-<div id="linkbox" {% if not item.url %}hidden{% endif %}>
-<p><code id="page-url">{{ item.get('url','') }}</code></p>
-<div class="actions"><button id="copy" class="button primary" type="button">Copy the exact page URL</button><a id="open" class="button" {% if item.url %}href="{{ item.url }}"{% endif %} target="_blank" rel="noopener noreferrer">Open in this browser profile ↗</a></div></div>
-<p class="small">Before the demo, sign in as Morgan and Riley in separate browser profiles. Pasting into a second tab in the same profile does not switch identities. The third check can use Avery’s separate session.</p></aside>
-<div class="grid">
-<article class="card" id="morgan"><p class="tag">01 · POSITIVE TEST · USER-2</p><h2><a href="#morgan">Morgan opens it</a></h2><p>Paste the shared URL in Morgan’s profile. Show the page headline and the embedded image rendered inside the page.</p><label><input type="checkbox" data-observed> I saw the page and image as Morgan.</label></article>
-<article class="card" id="riley"><p class="tag">02 · NEGATIVE TEST · USER-3</p><h2><a href="#riley">Riley is denied</a></h2><p>Confirm Riley is signed in and can open the Collaborative Workspace. Paste the identical URL. The restricted brief should be inaccessible.</p><label><input type="checkbox" data-observed> I saw access denied as Riley.</label></article>
-<article class="card" id="avery"><p class="tag">03 · ADMIN BOUNDARY · USER-1</p><h2><a href="#avery">Avery manages the space</a></h2><p>Show Avery can open Collaborative Workspace settings. The page’s direct reader list contains Morgan only. Administrative recovery, where available, is separate from ordinary page access. Don’t use it to prove access.</p><label><input type="checkbox" data-observed> I showed administration separately from the reader list.</label></article>
+{% from 'ferry_components.html' import head, mast, target, copy %}
+{{ head("Live access comparison · CR-017") }}
+<body class="oxalis ferry"><main>
+{{ mast('', has_local_logo) }}
+<header class="stage-hero stage-compact">
+<div><p class="eyebrow">GIOVANNI’S PRESENTER DESK / LIVE TEST</p>
+<h1>One page. Three outcomes.</h1>
+<p class="lede">Open the same CR-017 review in separate signed-in Chrome profiles. Show Edit as Giovanni, read without Edit as Morgan, then the lock screen as Riley.</p>
+<div class="actions">{{ copy(live,'review','Copy the same CR-017 link') }}{{ target(live,'review','Open CR-017 in this profile',true) }}<a class="button" href="{{ url_for('role_workspace',role='giovanni') }}">Back to Giovanni’s desk</a></div>
+{% if live.get('review') %}<p class="proof-url"><code id="page-url">{{ live.review }}</code></p>{% else %}<p>No live page link is available yet. Configure the CR-017 sandbox link before rehearsing.</p>{% endif %}
+<p class="copy-status" role="status" aria-live="polite"></p></div>
+<aside class="stage-board"><p class="tag">PANEL TALK TRACK</p><p>“I’m opening the exact same URL three times. The only thing I change is the signed-in account. Confluence, not Flask, decides what they can do.”</p><small>Use separate Chrome profiles. Opening a new tab does not switch accounts.</small></aside>
+</header>
+<section class="stage-section" aria-label="Live access comparison">
+<div class="stage-steps">
+{% for id,order,outcome,show in sequence %}
+{% set role = accounts[id] %}
+<article id="{{ id }}"><p class="tag">{{ order }} / {{ outcome }}</p><h2>{{ role.name }}</h2>
+{% if role.email %}<p class="proof-email"><code>{{ role.email }}</code></p>{% endif %}
+<p>{{ show }}</p>
+<div class="actions"><a class="button" href="{{ url_for('role_workspace',role=id) }}#restricted-review">Open {{ role.name }}’s demo view</a><button type="button" data-copy-url="{{ url_for('role_workspace',role=id) }}#restricted-review">Copy view link</button></div>
+</article>
+{% endfor %}
 </div>
-<p class="small" id="count">Presenter checklist: 0 of 3 observed. Not an automated test.</p>
-<p class="small">Local proof runner · No sessions, passwords, or tokens managed by Flask.</p>
-</main><script>
-const count=document.getElementById('count');
-const checks=[...document.querySelectorAll('[data-observed]')];
-for(const check of checks)check.addEventListener('change',()=>{
-  count.textContent='Presenter checklist: '+checks.filter(x=>x.checked).length+' of 3 observed. Not an automated test.';
-});
-document.getElementById('copy').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(document.getElementById('page-url').textContent);
-    document.getElementById('copy').textContent='Copied';
-  }catch{document.getElementById('copy').textContent='Select the URL above to copy';}
-});
-async function updateLink(){
-  try{
-    const r=await fetch('{{ url_for("demo_status") }}',{cache:'no-store'});if(!r.ok)return;
-    const item=(await r.json()).page;
-    const url=document.getElementById('page-url'),open=document.getElementById('open');
-    if(item.url){url.textContent=item.url;open.href=item.url;}
-    else{url.textContent='';open.removeAttribute('href');}
-    document.getElementById('linkbox').hidden=!item.url;
-    document.getElementById('status').textContent=item.url?item.status:'Waiting for the first verified publication. No live page link is available yet.';
-  }catch{/* retain the previously loaded receipt */}
-}
-updateLink();setInterval(updateLink,4000);
-</script></body></html>
+</section>
+<section class="stage-section stage-foot">
+<div><p class="tag">FOLLOW-UP / SHOW WHAT STILL WORKS</p><h2>Riley can still edit the shared shift brief</h2><p>Use Riley’s profile again and look for Edit on SHIFT-04. This shows that the restriction is on CR-017, not on Riley’s ability to do shared work.</p>
+<div class="actions">{{ copy(live,'shift','Copy the SHIFT-04 link') }}{{ target(live,'shift','Open SHIFT-04 in this profile') }}<a href="{{ url_for('code_step',step='page') }}">Show the restriction code →</a></div></div>
+</section>
+<details id="avery"><summary>Two more profiles: Avery and Casey</summary>
+<p>Both should be denied on CR-017. Avery’s ability to manage the space and Casey’s ability to read the acceptance register are separate checks.</p>
+<div class="actions"><a href="{{ url_for('role_workspace',role='avery') }}#restricted-review">Open Avery’s demo view</a><a href="{{ url_for('role_workspace',role='casey') }}#restricted-review">Open Casey’s demo view</a></div></details>
+<p class="role-boundary"><strong>Not an automated test.</strong> This page opens the real Confluence destination; it does not fetch the private content, verify your browser identity, or grant permissions.</p>
+</main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script></body></html>

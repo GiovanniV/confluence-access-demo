@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import UUID
 
@@ -61,7 +62,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class Confluence:
-    def __init__(self, config, token, opener=None):
+    def __init__(self, config, token, opener=None, *, trace=None):
         if not token or not token.strip():
             raise SetupError("Set ATLASSIAN_API_TOKEN in this terminal using a hidden prompt.")
         self.config = config
@@ -69,6 +70,7 @@ class Confluence:
             f"{config.admin_email}:{token.strip()}".encode()
         ).decode()
         self._opener = opener or build_opener(NoRedirect)
+        self._trace = trace
 
     def _json(self, url, payload=None, authenticated=True, allow_empty=False, method=None, raw=None, extra_headers=None):
         headers = {"Accept": "application/json"}
@@ -80,8 +82,22 @@ class Confluence:
         if payload is not None:
             headers["Content-Type"] = "application/json"
             body = json.dumps(payload).encode()
+        request = Request(url, data=body, headers=headers, method=method)
+
+        def record(status):
+            if self._trace is None:
+                return
+            endpoint = urlsplit(request.full_url)
+            path = re.sub(r"^/ex/confluence/[^/]+", "/ex/confluence/{cloudId}", endpoint.path)
+            path = re.sub(r"(/group/)[^/]+(?=/membersByGroupId$)", r"\1{groupId}", path)
+            auth_kind = "Basic" if authenticated else "none"
+            self._trace(f"{request.get_method()} {endpoint.hostname} {path} -> {status} (auth: {auth_kind})")
+
+        if self._trace is not None and request.get_method() != "GET":
+            raise SetupError("Read-only trace refused a non-GET request.")
         try:
-            with self._opener.open(Request(url, data=body, headers=headers, method=method), timeout=15) as response:
+            with self._opener.open(request, timeout=15) as response:
+                record(response.status)
                 raw = response.read(1_048_577)
                 if len(raw) > 1_048_576:
                     raise SetupError("Unexpectedly large Atlassian response.")
@@ -92,6 +108,7 @@ class Confluence:
                     raise SetupError("Unexpected JSON shape from Atlassian.")
                 return result
         except HTTPError as exc:
+            record(exc.code)
             detail = {401: "check token, account email and authentication method",
                       402: "verify plan entitlement", 403: "verify scopes and account permissions",
                       404: "verify the Cloud ID and endpoint availability",
@@ -101,10 +118,16 @@ class Confluence:
             raise SetupError("Could not verify Atlassian's response. Check state before any retry.") from None
 
     def verify(self):
-        tenant = self._json(f"https://{self.config.site}/_edge/tenant_info", authenticated=False)
+        try:
+            tenant = self._json(f"https://{self.config.site}/_edge/tenant_info", authenticated=False)
+        except SetupError as exc:
+            raise SetupError(f"Public tenant lookup (no token sent): {exc}") from None
         if tenant.get("cloudId") != self.config.cloud_id:
             raise SetupError("Cloud ID does not match the configured test site. No writes made.")
-        identity = self._api(CURRENT)
+        try:
+            identity = self._api(CURRENT)
+        except SetupError as exc:
+            raise SetupError(f"Confluence account identity check: {exc}") from None
         if identity.get("accountId") != self.config.admin_account_id:
             raise SetupError("Authenticated account did not match the expected test identity.")
         return {"site": self.config.site, "identity": "verified", "admin_role": "verify separately in Atlassian Admin"}

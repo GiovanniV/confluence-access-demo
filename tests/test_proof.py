@@ -6,17 +6,23 @@ import demo_console as dc
 
 class ProofTests(TestCase):
     def test_proof_deep_links_without_faking_publication(self):
-        response = app.test_client().get("/proof")
+        with patch.object(dc,"read_json",return_value={}), patch.object(dc,"tenant",return_value=("", "")):
+            response = app.test_client().get("/proof")
         self.assertEqual(response.status_code,200)
         for name in ("morgan","riley","avery"):
             self.assertIn(f'id="{name}"',response.text)
         self.assertIn("No live page link is available yet",response.text)
         self.assertIn("Not an automated test",response.text)
+        self.assertNotIn('type="checkbox"',response.text)
+        self.assertEqual(response.headers["Cache-Control"],"no-store")
 
     def test_one_canonical_url_when_recorded(self):
         url="https://test-demo.atlassian.net/wiki/spaces/OXCOLLAB/pages/123"
-        with patch.object(dc,"view",return_value={"items":{"page":{"url":url,"status":"Confirmed"}}}):
+        with patch.object(dc,"read_json",return_value={"pilot_review_path":"/wiki/spaces/OXCOLLAB/pages/123"}), patch.object(dc,"tenant",return_value=("test-demo.atlassian.net", "")):
             html=app.test_client().get("/proof").text
+        self.assertIn(f'data-copy-url="{url}"',html)
+        for role in ("giovanni","morgan","riley","avery","casey"):
+            self.assertIn(f'href="/accounts/{role}#restricted-review"',html)
         self.assertIn(f'href="{url}"',html)
         self.assertIn(f'id="page-url">{url}',html)
         self.assertEqual(html.count(f'href="{url}"'),1)

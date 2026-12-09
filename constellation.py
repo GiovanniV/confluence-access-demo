@@ -1,45 +1,163 @@
-"""Presentation-only access map. No credentials or test identities leave the app."""
+"""Cascadia Belle presentation map. Live links are supplied by local configuration."""
+
+# order, title, visual category, 3D position, presenter cue, evidence boundary, local links
 NODES = {
-    "console": ("01", "Flask console", "local", (-2.8, 1.55, 0), "I run the demo locally. Commands call Atlassian from Python; the browser only reads the resulting, sanitized status.", (("Control panel","/#run"),("Tenant verification code","/code/verify"))),
-    "api": ("02", "Confluence REST", "local", (-0.9, 1.55, .35), "Before making a change, I verify the dedicated tenant and caller. Atlassian makes and enforces the access decisions.", (("Setup and identity checks","/#setup"),("REST client code","/code/rest"),("Tenant verification code","/code/verify"))),
-    "people": ("03", "Five identities", "identity", (-2.8, .15, .5), "Giovanni is the site administrator. Avery, Morgan, Riley and Casey are the four standard demo users. The personas don’t rename the actual accounts.", (("Persona roster","/#users"),)),
-    "group": ("04", "Standard-user group", "identity", (-.9, .15, -.35), "The custom group contains the four standard users, never the administrator. In this exercise the space permissions are assigned directly per user; group membership alone does not grant those permissions.", (("Group walkthrough","/#group"),("Membership code","/code/group"))),
-    "OXCOLLAB": ("05", "Collaborative", "space", (1.12, .88, .45), "Avery administers this space. Morgan, Riley and Casey can read and write. Giovanni retains default administrator access.", (("Permission matrix","/#spaces"),("Space configuration code","/code/spaces"))),
-    "OXRESTRICT": ("06", "Restricted", "space", (1.12, -.9, -.35), "Giovanni is the only space administrator. All four standard users can read, but cannot edit or comment.", (("Permission matrix","/#spaces"),("Space configuration code","/code/spaces"))),
-    "page": ("07", "Design Review Brief", "proof", (3.0, .88, -.32), "The Collaborative page has an embedded synthetic diagram. Its direct reader list contains only Morgan. Being a space author does not grant access to this page.", (("Page and attachment code","/code/page"),("Proof runner","/proof"))),
-    "proof": ("08", "Access proof", "proof", (3.0, -.9, .32), "Morgan sees the brief and image. Riley, who can work elsewhere in the same space, is denied on the identical URL. Avery demonstrates space administration separately.", (("Morgan","/proof#morgan"),("Riley","/proof#riley"),("Avery","/proof#avery"))),
+    "inspection": (
+        "01", "Inspection finding", "local", (-2.66, 1.05, -.18),
+        "During North Pier Shipyard’s scheduled refit for fictional customer Bluewater Ferry Lines, Casey finds a mounting discrepancy on the Cascadia Belle. The unexpected work is put on hold; the unaffected work continues.",
+        "Story context · synthetic inspection evidence, not a customer record.",
+        (("Presenter brief", "/presentation"),),
+    ),
+    "desk": (
+        "02", "Refit control desk", "space", (0, 1.12, .25),
+        "Avery routes the owner decision and Riley records the hold boundary. The shared control desk carries the next action and owner, not the private cost options.",
+        "Live source · the Control Desk opens in Confluence when configured.",
+        (("Collaborative role setup", "/technical#spaces"),),
+    ),
+    "evidence": (
+        "03", "QA & shift handoff", "space", (2.66, 1.05, -.22),
+        "Casey records two passed checks and the unresolved handoff on QA-029. Riley uses SHIFT-04 to tell the next crew what they can keep doing without forwarding the commercial estimate.",
+        "Live source · these two shared pages show evidence and handoff.",
+        (("Choose an account to test", "/accounts"),),
+    ),
+    "review": (
+        "04", "CR-017 review", "proof", (2.66, -1.08, .20),
+        "The owner decision weighs whether to approve revised scope or defer it. Morgan reads the review and decision-path diagram. Giovanni retains author access; standard readers do not get access by being contributors elsewhere.",
+        "Reported live test · Morgan could read, Giovanni could edit, and Avery, Riley, and Casey were denied. Observed in separate signed-in Chrome profiles.",
+        (("Page restriction implementation", "/code/page"),),
+    ),
+    "acceptance": (
+        "05", "Acceptance on hold", "proof", (0, -1.12, -.20),
+        "Keep the acceptance record on hold until the owner decision and matching QA evidence are available. The intended role policy is read-only for standard accounts; do not infer edit denial from a visible page link.",
+        "Live page link when configured · Casey’s read/no-edit check remains a separate test.",
+        (("Restricted role setup", "/technical#spaces"),),
+    ),
+    "proof": (
+        "06", "Same-link proof", "identity", (-2.66, -1.05, .24),
+        "Each identity opened the identical CR-017 page in a separate Chrome profile. The shared shift brief was then checked independently as Riley.",
+        "Flask is the presenter, not an identity switch. Confluence enforces the outcome.",
+        (("Open the five-account checklist", "/accounts"), ("Run the live access comparison", "/proof")),
+    ),
 }
-EDGES = [
-    ("console","api","REST requests","flow"),
-    ("api","group","writes and checks membership","flow"),
-    ("api","OXCOLLAB","configures workspace access","flow"),
-    ("api","OXRESTRICT","configures workspace access","flow"),
-    ("people","group","four standard users only","membership"),
-    ("people","OXCOLLAB","direct user grants","permission"),
-    ("people","OXRESTRICT","direct user grants","permission"),
-    ("OXCOLLAB","page","contains restricted page","permission"),
-    ("page","proof","same URL across separate sessions","proof"),
-]
-GUIDE = ("console","api","people","group","OXCOLLAB","OXRESTRICT","page","proof")
+EDGES = (
+    ("inspection", "desk", "record the discrepancy and hold", "flow"),
+    ("desk", "evidence", "hand off the shared operational record", "flow"),
+    ("evidence", "review", "route the commercial decision separately", "permission"),
+    ("review", "acceptance", "keep acceptance on hold until the decision and QA evidence match", "permission"),
+    ("acceptance", "proof", "compare the effective permissions under real accounts", "proof"),
+)
+DESTINATIONS = {
+    "inspection": (("Open QA-029 evidence in Confluence", "qa"),),
+    "desk": (("Open the live control desk", "desk"),),
+    "evidence": (("Open QA-029 inspector evidence", "qa"), ("Open SHIFT-04 shift brief", "shift")),
+    "review": (("Open the live CR-017 review", "review"),),
+    "acceptance": (("Open the live acceptance register", "acceptance"),),
+    "proof": (("Use the identical CR-017 link", "review"), ("Compare with the shared shift brief", "shift")),
+}
 
 
-def model(navigation, repo):
-    verified = navigation["links"]
-    admin = {
-        "api": ("Open Confluence Home","home"),
-        "people": ("Open Users in Atlassian Admin","users"),
-        "group": ("Open Groups in Atlassian Admin","groups"),
-        "OXCOLLAB": ("Open Confluence Space Manager","manager"),
-        "OXRESTRICT": ("Open Confluence Space Manager","manager"),
-    }
+ACCESS = {
+    "site": ("01", "Confluence test site", "identity", (0, 2, .2),
+             "One administrator and four standard demo users. Confluence checks the actual signed-in account, not the role label shown in Flask.",
+             "Account identities are exercised in separate Chrome profiles.", (("Open the accounts checklist", "/accounts"), ("Check the refit team roster", "/technical#group"))),
+    "collaborative": ("02", "Collaborative Workspace", "space", (-1.95, .78, .16),
+                      "The intended policy is Avery as space administrator, with Morgan, Riley, and Casey as read/write contributors. A separate restriction can still narrow access to a particular page.",
+                      "The shared shift brief was opened in edit mode as Riley.", (("Review the workspace setup", "/technical#spaces"),)),
+    "restricted": ("03", "Restricted Workspace", "proof", (2.05, .78, .16),
+                   "Only Giovanni is the designated space administrator. The four standard accounts are intended to be read-only here.",
+                   "Space policy, not proof of every account’s effective permissions.", (("Review the workspace setup", "/technical#spaces"),)),
+    "shared": ("04", "Shared refit pages", "local", (-2.77, -.56, -.2),
+               "The control desk, QA-029, and SHIFT-04 let the crew coordinate the refit without needing the commercial review.",
+               "Open the source pages in Confluence when configured.", ()),
+    "private": ("05", "Private CR-017 review", "proof", (-1.28, -1.65, .1),
+                "CR-017 is inside the Collaborative Workspace but has its own page restriction. Morgan was the named viewer; Giovanni retained direct author edit access.",
+                "Reported live: Morgan read it; Avery, Riley, and Casey were denied using the same URL.", (("Compare the same URL by account", "/accounts"),)),
+    "register": ("06", "Acceptance register", "proof", (2.05, -1.65, -.1),
+                 "The release remains on hold while the owner decision is open. Casey’s effective access is a separate signed-in check.",
+                 "Pending live proof: Casey’s acceptance register read/no-edit check.", (("Open the live access comparison", "/proof"),)),
+}
+ACCESS_EDGES = (
+    ("site", "collaborative", "create a shared space", "flow"),
+    ("site", "restricted", "create an administrator-managed space", "permission"),
+    ("collaborative", "shared", "crew shares operational pages", "flow"),
+    ("collaborative", "private", "restrict this page separately from the space", "permission"),
+    ("restricted", "register", "verify read without edit", "proof"),
+)
+ACCESS_DESTINATIONS = {
+    "collaborative": (("Open the live refit control desk", "desk"),),
+    "shared": (("Open the live control desk", "desk"), ("Open QA-029", "qa"), ("Open SHIFT-04", "shift")),
+    "private": (("Open the live CR-017 review", "review"),),
+    "register": (("Open the live acceptance register", "acceptance"),),
+}
+
+
+# Concise chart labels plus a first-person narrative and supporting evidence.
+PRESENTER = {
+    'inspection': ('Find the change', 'Casey · Inspector', 'QA-029 · Work on hold',
+        'Casey found a mounting discrepancy during the scheduled refit. I kept the hold limited to the affected work so the rest of the crew could continue.',
+        'QA-029 records two passed checks and one unresolved handoff. That handoff is what keeps the changed work on hold.', '/constellation?view=access#shared'),
+    'desk': ('Assign the decision', 'Avery · Workspace lead', 'One owner · Clear next action',
+        'I gave the crew one shared place to track the hold and the next decision without exposing the commercial estimate.',
+        'The control desk names Avery as the handoff owner and separates the affected work from work that can proceed.', '/constellation?view=access#collaborative'),
+    'evidence': ('Brief the next shift', 'Casey + Riley · Operations', 'QA-029 → SHIFT-04',
+        'Casey records the inspection evidence. Riley turns the outcome into a clear brief for the next shift.',
+        'QA-029 carries the evidence. SHIFT-04 carries the crew instructions, and Riley can edit it in Confluence.', '/constellation?view=access#shared'),
+    'review': ('Review the change', 'Morgan · Commercial reviewer', 'CR-017 · Restricted page',
+        'I separated the commercial decision from the crew’s work instructions. Morgan can read the revised proposal and diagram; the author can edit it.',
+        'The same CR-017 URL opened for Morgan and was denied for Riley. The shift brief remained available to Riley.', '/constellation?view=access#private'),
+    'acceptance': ('Hold acceptance', 'Giovanni · Site steward', 'Owner decision still open',
+        'I kept acceptance on hold while the owner’s decision was open. The register records the disposition, not the day-to-day crew instructions.',
+        'The design calls for standard users to read the register without editing it. Casey’s live read and edit controls still need a separate check.', '/constellation?view=access#register'),
+    'proof': ('Prove who sees what', 'Morgan + Riley · Separate Chrome profiles', 'One URL · Two outcomes',
+        'I used the same CR-017 address across independent browser profiles. The signed-in Confluence account was the only thing that changed.',
+        'Giovanni had Edit, Morgan could read, and Riley was denied. Riley could still open the editor for SHIFT-04.', '/constellation?view=access#private'),
+    'site': ('Start in the sandbox', 'Giovanni · Site steward', '1 admin · 4 standard users',
+        'I used a dedicated Atlassian test site with one administrator and four standard accounts. My Flask client verifies the site and caller before reading the shared control desk.',
+        'The live REST request imported shared desk version 2. The browser signs in to Confluence separately.', '/technical#run'),
+    'collaborative': ('Allow crew collaboration', 'Avery · Intended space administrator', 'Space-level policy',
+        'I designed the Collaborative Workspace so the refit team could share evidence and update shift instructions. The commercial review has its own restriction.',
+        'Riley opened the SHIFT-04 editor. Avery is the intended workspace lead; effective space administration is a separate check.', '/constellation?view=ferry#desk'),
+    'restricted': ('Protect the register', 'Giovanni · Intended space administrator', 'Space-level read-only policy',
+        'I separated the acceptance register from day-to-day collaboration so that standard users could read it without changing it.',
+        'The intended space policy reserves administration for Giovanni. The plan and effective access are checked separately.', '/constellation?view=ferry#acceptance'),
+    'shared': ('Share operational pages', 'Casey + Riley · Contributors', 'Control desk · QA-029 · SHIFT-04',
+        'I kept the control desk, inspection evidence, and shift brief available to the people coordinating the refit.',
+        'Riley could open the shift brief in edit mode. The crew did not need access to the commercial proposal to continue.', '/constellation?view=ferry#evidence'),
+    'private': ('Restrict just CR-017', 'Morgan + Giovanni · Viewer and author', 'Page-level restriction',
+        'I narrowed access on CR-017 without locking down the whole Collaborative Workspace.',
+        'Morgan was the only standard reader in the live test. Giovanni retained author Edit; Avery, Riley, and Casey were denied.', '/constellation?view=ferry#proof'),
+    'register': ('Verify read without edit', 'Casey · Standard user', 'Separate check · Pending',
+        'I separated acceptance from the crew’s editable work. The owner’s open decision keeps the release on hold.',
+        'The intended result for Casey is read without Edit. That remains a separate signed-in check, not an assumption based on a visible link.', '/constellation?view=ferry#acceptance'),
+}
+CODE_BY_STOP = {
+    "inspection": "read", "desk": "flask", "evidence": "write", "review": "page",
+    "acceptance": "roles", "proof": "page", "site": "verify", "collaborative": "roles",
+    "restricted": "spaces", "shared": "read", "private": "page", "register": "roles",
+}
+
+
+def model(navigation, repo, view="ferry"):
+    """Return one presenter map; live destinations come from validated local configuration."""
+    is_access = view == "access"
+    definitions = ACCESS if is_access else NODES
+    edges = ACCESS_EDGES if is_access else EDGES
+    destinations = ACCESS_DESTINATIONS if is_access else DESTINATIONS
+    story = navigation.get("story", {})
     items = {}
-    for key in GUIDE:
-        order, label, layer, point, explanation, shortcuts = NODES[key]
-        actions = [{"label":text,"url":url,"external":False} for text,url in shortcuts]
-        if key in admin and verified.get(admin[key][1]):
-            actions.append({"label":admin[key][0],"url":verified[admin[key][1]],"external":True})
-        if key == "console" and repo.get("url"):
-            actions.append({"label":"Open public source on GitHub","url":repo["url"],"external":True})
-        items[key] = {"order":order,"label":label,"layer":layer,"point":point,
-                      "explanation":explanation,"actions":actions}
-    return {"nodes":items,"edges":EDGES,"guide":GUIDE}
+    for key, (order, label, layer, point, explanation, evidence, shortcuts) in definitions.items():
+        actions = [
+            {"label": text, "url": story[slug], "external": True}
+            for text, slug in destinations.get(key, ())
+            if story.get(slug)
+        ]
+        actions.extend({"label": text, "url": url, "external": False} for text, url in shortcuts)
+        short, actor, artifact, narrative, detail, alternate = PRESENTER[key]
+        actions.append({"label": "Integration code", "url": "/code/" + CODE_BY_STOP[key], "external": False})
+        actions.append({"label": "Terminal demo" if key == "site" else ("See it in the ferry story" if is_access else "See the Confluence access layer"), "url": alternate, "external": False})
+        items[key] = {
+            "short": short, "actor": actor, "artifact": artifact, "narrative": narrative, "detail": detail,
+            "order": order, "label": label, "layer": layer, "point": point,
+            "explanation": explanation, "evidence": evidence, "actions": actions,
+        }
+    return {"nodes": items, "edges": edges, "guide": tuple(definitions), "view": "access" if is_access else "ferry"}

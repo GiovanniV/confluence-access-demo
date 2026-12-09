@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ferry refit walkthrough | Oxalis take-home</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='oxalis-theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='clients.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='release-scenario.css') }}">
+</head><body class="oxalis ox-clients ox-release"><main>
+<nav aria-label="Demo navigation"><a href="{{ url_for('index') }}">← Control panel</a><a href="{{ url_for('presenter') }}">Presenter view →</a><a href="{{ url_for('client_simulation') }}">Other client scenarios</a><a href="{{ url_for('proof') }}">Live Confluence proof →</a></nav>
+<header class="shell-hero">
+<p class="eyebrow">Oxalis take-home · Via TEEMA · Fictional client</p>
+<h1>One scope change. Three access boundaries.</h1>
+<p class="lede">At North Pier Shipyard, inspectors find a scope discrepancy during a refit for fictional Bluewater Ferry Lines. The next shift needs an answer, the financial review needs a tighter audience, and QA needs a record it can trust.</p>
+</header>
+<div class="demo-evidence">
+  <aside class="evidence-item"><p class="tag">Live in Confluence</p><h2>A team can collaborate</h2><p>The refit control desk is a real page in the sandbox. Its workspace roles have been checked; the page-level proof is separate.</p>
+  {% if live_playbook %}<a class="button primary" href="{{ live_playbook }}" target="_blank" rel="noopener">Open the live refit control desk ↗</a>{% endif %}</aside>
+  <aside class="evidence-item"><p class="tag">Rehearse in Flask</p><h2>Access changes by role</h2><p><strong>Local simulation.</strong> The roles below show expected outcomes, not a signed-in Atlassian test.</p><a class="button" href="{{ url_for('proof') }}">Open live permission checks →</a></aside>
+</div>
+<nav aria-label="Release artifacts" class="release-flow">
+{% for key, doc in docs.items() %}
+<a href="{{ url_for('release_walkthrough', artifact=key, **{'as': role}) }}#artifact"{% if key==artifact %} aria-current="step"{% endif %}><small>0{{ loop.index }} · {{ doc.location.split(' · ')[0] }}</small><strong>{{ doc.title }}</strong></a>
+{% endfor %}
+</nav>
+<section class="release-panel" aria-labelledby="persona-heading">
+<p class="tag">Choose a demo identity</p>
+<h2 id="persona-heading">Same work, different responsibilities</h2>
+<nav aria-label="Demo identities" class="choices">
+{% for key, persona in roles.items() %}
+<a href="{{ url_for('release_walkthrough',artifact=artifact, **{'as': key}) }}#artifact"{% if role==key %} aria-current="true"{% endif %}>{{ persona[0] }} <small>{{ persona[1] }} · {{ persona[2] }}</small></a>
+{% endfor %}
+</nav>
+<p><strong>{{ roles[role][0] }}’s job:</strong> {{ roles[role][3] }}</p>
+</section>
+<article id="artifact" class="release-panel" aria-labelledby="artifact-title">
+<div class="artifact-bar"><p class="tag">{{ view.location }}</p><span class="access-pill" data-access="{{ view.access }}">Simulated access: {{ view.access }}</span></div>
+<h2 id="artifact-title">{{ view.title }}</h2>
+{% if view.access == "Denied" %}
+<p><strong>Access denied.</strong> This page’s reader list names Morgan only. Being able to edit the workspace, or administer it, is not the same as being on that list.</p>
+<a href="{{ url_for('release_walkthrough', artifact='playbook', **{'as': role}) }}#artifact">Open the control desk with this same role →</a>
+{% else %}
+<p>{{ view.summary }}</p>
+{% if artifact == 'ticket' %}
+<div class="ticket-strip" aria-label="Illustrative Jira issue status"><span>Discrepancy logged</span><span>Owner decision</span><strong>Acceptance on hold</strong><span>QA sign-off</span></div>
+{% elif artifact == 'playbook' %}
+<div class="handoff-strip"><span><b>01 · Riley</b>Update the rollout plan</span><span><b>02 · Casey</b>Record test evidence</span><span><b>03 · Avery</b>Lead the release review</span></div>
+{% elif artifact == 'brief' %}
+<figure class="review-visual">
+<svg viewBox="0 0 720 120" role="img" aria-labelledby="review-image-label">
+<title id="review-image-label">Reviewer diagram: capture the discrepancy, obtain owner disposition, then verify evidence</title>
+<rect width="720" height="120" fill="#faf4e5"/><path d="M220 60H253M467 60H500" stroke="#9b4a17" stroke-width="2"/>
+<g fill="#fffaf0" stroke="#af9981"><rect x="18" y="27" width="202" height="66" rx="3"/><rect x="253" y="27" width="214" height="66" rx="3"/><rect x="500" y="27" width="202" height="66" rx="3"/></g>
+<g text-anchor="middle" fill="#13252a" font-family="sans-serif" font-size="19"><text x="119" y="66">Log discrepancy</text><text x="360" y="66">Owner disposition</text><text x="601" y="66">Verify QA evidence</text></g>
+</svg><figcaption>Reviewer attachment · synthetic workflow evidence</figcaption></figure>
+{% elif artifact == 'record' %}
+<div class="record-strip"><strong>Release pending</strong><span>QA evidence + design approval required</span></div>
+{% endif %}
+<dl>{% for label, entry in view.entries %}<dt>{{ label }}</dt><dd>{{ entry }}</dd>{% endfor %}</dl>
+{% endif %}
+</article>
+<section class="release-panel" aria-labelledby="talk-heading">
+<p class="tag">Giovanni’s live talk track</p>
+<h2 id="talk-heading">What I’d show the client</h2>
+<ol>
+<li>Start with BW-417. I’d put the owner, acceptance criteria, and next handoff in Jira so nobody has to ask where the work stands.</li>
+<li>Switch to Riley in the control desk and then open the commercial review packet. Riley can contribute to the release without seeing the private review details.</li>
+<li>Open the same brief as Morgan. Then switch to Avery and show that managing the shared space does not put Avery on the page’s reader list.</li>
+<li>Finish as Casey in the evidence record. Casey can verify what was decided but can’t rewrite it. The site steward maintains the record.</li>
+<li>Create the next page in the same workspace and confirm the workspace defaults. Add a page-level restriction only if the new page needs a narrower audience. Test again under the real user accounts before calling it enforced.</li>
+</ol>
+</section>
+</main></body></html>

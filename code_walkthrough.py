@@ -1,5 +1,25 @@
 """Presenter cues anchored to source statements instead of fixed line numbers."""
 CUES = {
+    "flask": (
+        ("01","Keep tenant data local","I load the sandbox link settings from local configuration, not from the browser request.",'local = demo_console.read_json','site = demo_console.tenant()'),
+        ("02","Render only the approved readback","The page renders a verified shared-page snapshot. The commercial review is a link, not HTML fetched and served with an admin credential.",'response = app.make_response','evidence=presenter_evidence.snapshot'),
+        ("03","Avoid browser caching","This presenter response carries session-adjacent sandbox links, so I send no-store.",'response.headers["Cache-Control"]',None),
+    ),
+    "read": (
+        ("01","Pin the source to the shared workspace","I only read the configured control desk in Collaborative Workspace. This is not a generic page proxy.",'path = urlsplit(url).path','raise SetupError("No approved Collaborative'),
+        ("02","Verify the caller and run GET","I check the tenant and expected identity before requesting the page’s storage body with the Confluence Cloud v2 API.",'client.verify()','page = client._api('),
+        ("03","Confirm what came back","I verify the published title and page ID before extracting only the expected synthetic excerpts.",'if (str(page.get','return url, page_id'),
+    ),
+    "write": (
+        ("01","Prevent duplicate inspection events","I check the synthetic event ID against what’s already on the shared desk. A duplicate stops before any write.",'marker = f"Inspection event','raise SetupError("That event ID'),
+        ("02","Write the next version","I escape the event text and PUT the next Confluence page version. The inspector command uses Casey’s own checked identity, not the site admin.",'updated = body','}, method="PUT")'),
+        ("03","Read it back before calling it done","I check the write response and fetch again. I don’t report success until the version and event are visible in Confluence.",'if str(output.get','return observed_version'),
+    ),
+    "roles": (
+        ("01","Read the actual space assignments","I inspect Confluence’s current roles before proposing a grant. I stop on unexpected principals or roles rather than silently removing them.",'def inspect():','return found'),
+        ("02","Add only the missing grants","I send only the named users and roles that are missing from the approved matrix.",'if apply and current != want:','client._api(path, changes)'),
+        ("03","Read back the same matrix","A successful write response isn’t proof that the space now matches the intended roles.",'current = inspect()\n    return current == want','return current == want'),
+    ),
     "verify": (
         ("01", "Check the sandbox first", "I ask Atlassian for the Cloud ID without sending a token. If the ID differs from my dedicated sandbox, I stop before making an authenticated call or changing anything.", 'tenant = self._json(', 'raise SetupError("Cloud ID'),
         ("02", "Verify who is calling", "Then I ask Confluence who the token belongs to and compare the account ID with my expected test administrator. A valid token for another person still fails this check.", 'identity = self._api(CURRENT)', 'raise SetupError("Authenticated account'),
@@ -22,7 +42,7 @@ CUES = {
     ),
     "page": (
         ("01", "Prevent a duplicate on retry", "I reserve a local page record before I send the create request. If the connection drops after Confluence receives it, I inspect the existing page instead of blindly creating a second copy.", '# Reserve this run', 'ledger.write_text(page_id'),
-        ("02", "Attach and embed a real image", "I generate the diagram, upload it as a PNG, and reference that attachment in the page body. I check the updated version before moving on to the restriction.", 'attachments = client._request(', 'raise SetupError("Versioned page update'),
-        ("03", "Allow one reader, then prove it", "I set Morgan as the only direct reader and confirm the returned list. For the panel, I open the same URL as Morgan and Riley. The API result tells me what was configured; the two sessions tell me what users actually see.", 'path = f"{V1}/content/{page_id}/restriction"', 'raise SetupError("The API response did not confirm'),
+        ("02", "Attach and embed a real image", "Only after the staging reader list is verified do I attach the CR-017 decision-path PNG and write the review body. I verify the new page version before narrowing the reader list.", 'attachments = client._request(', 'raise SetupError("Versioned page update'),
+        ("03", "Allow one reader, then prove it", "I remove the staging author grant, leave Morgan as the only direct reader, and confirm the returned list. For the panel, I open the same URL as Morgan and Riley. The API result tells me what was configured; the two sessions tell me what users actually see.", 'data = client._request(path, read_policy((viewer,)),', 'raise SetupError("The API response did not confirm'),
     ),
 }

@@ -25,7 +25,7 @@ class DemoConsoleTests(TestCase):
 
     def test_admin_links_and_unverified_resources(self):
         with app.test_client() as client:
-            html = client.get("/").get_data(as_text=True)
+            html = client.get("/technical").get_data(as_text=True)
             self.assertIn(f"https://admin.atlassian.com/o/{ORG}/users",html)
             self.assertIn(f"https://{SITE}/wiki/admin/space-manager",html)
             self.assertNotIn(f"https://{SITE}/wiki/spaces/OXCOLLAB/overview",html)
