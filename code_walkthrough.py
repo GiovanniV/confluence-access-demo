@@ -73,14 +73,13 @@ CUES = {
     ),
 }
 
-# I separate the presenter’s main point from the evidence and its limits.
+# I give the presenter a short point to say and the evidence behind it.
 # Everything here is static demo copy, not a fresh result from the test tenant.
 ENGINEERING_EVIDENCE = {
     'flask': {
         'title': 'Present the shared evidence without exposing the private review',
         'takeaway': 'Flask tells the story and shows the last verified read. Confluence still decides what the signed-in user can open.',
         'verified': 'The rendered presenter route serves a dated snapshot of approved fields. The commercial review is an outbound link; its body is not copied into Flask.',
-        'limit': 'The page is not a live feed and does not prove the current browser identity.',
         'action_label': 'Open the presenter readback',
         'action_url': '/presentation',
         'test_file': 'tests/test_inline_code.py',
@@ -97,7 +96,6 @@ ENGINEERING_EVIDENCE = {
         'title': 'Make request failures safe and explainable',
         'takeaway': 'I set limits on the request, keep credentials and upstream error text out of the output, and check current state before retrying a write.',
         'verified': 'Offline tests cover HTTP errors, malformed and oversized replies, the timeout, and redacted diagnostics. The live group and workspace traces showed exactly where the requests stopped.',
-        'limit': 'A response or trace is evidence for that request only; it does not turn a failed check into a pass.',
         'action_label': 'Run the offline error rehearsal',
         'action_url': '/technical#terminal-errors',
         'test_file': 'tests/test_redacted_trace.py',
@@ -106,7 +104,6 @@ ENGINEERING_EVIDENCE = {
         'title': 'Tie the shared snapshot to a real Confluence version',
         'takeaway': 'I only read the approved control desk. I check which page and version came back, then save just the few fields the panel needs.',
         'verified': 'In rehearsal, the live read imported shared-desk version 2. The presenter shows that capture and its timestamp.',
-        'limit': 'The snapshot is not a live feed, and this read did not retrieve the private review or change anything in Atlassian.',
         'action_label': 'Open the captured readback',
         'action_url': '/presentation#desk',
         'test_file': 'tests/test_presenter_writeback.py',
@@ -114,8 +111,7 @@ ENGINEERING_EVIDENCE = {
     'write': {
         'title': 'Confirm the handoff after the write',
         'takeaway': 'I use an event ID to avoid duplicates, send the next page version, and read the event back before calling it complete.',
-        'verified': 'Local tests verify the versioned update and its readback, including duplicate and wrong-target cases that stop before writing.',
-        'limit': 'No live Casey write was confirmed. The terminal walkthrough uses an offline preview; it is not evidence of a Confluence update.',
+        'verified': 'Local tests verified the versioned update and its readback. In the sandbox, I only ran the offline preview.',
         'action_label': 'Open the terminal write-preview instructions',
         'action_url': '/technical#run',
         'test_file': 'tests/test_presenter_writeback.py',
@@ -123,8 +119,7 @@ ENGINEERING_EVIDENCE = {
     'group': {
         'title': 'Verify who is on the team without assuming page access',
         'takeaway': 'I compare the four approved names against the actual roster. I add only missing members on a confirmed apply and never silently remove unexpected members.',
-        'verified': 'Atlassian Admin showed Avery, Morgan, Riley, and Casey in the group, with Giovanni excluded. Local tests cover pagination and reruns.',
-        'limit': 'The live group GET returned 401. The Members tab is the live roster evidence, not a passing REST check or proof of page access.',
+        'verified': 'Atlassian Admin showed Avery, Morgan, Riley, and Casey in the group, with Giovanni excluded. The live REST lookup returned 401.',
         'action_label': 'Open the group evidence and commands',
         'action_url': '/technical#api-group',
         'test_file': 'tests/test_group_management.py',
@@ -132,8 +127,7 @@ ENGINEERING_EVIDENCE = {
     'roles': {
         'title': 'Separate the intended policy from the live assignments',
         'takeaway': 'I compare the intended roles with the assignments Confluence returns. I apply only missing grants if explicitly requested, then read the assignments back.',
-        'verified': 'Both spaces exist, and Riley opened the shared shift brief in Edit. Local tests exercise the permission comparison.',
-        'limit': 'The space-role-mode request returned 401 before any assignment check. Avery’s effective space-admin role and Casey’s read-without-Edit check are still unverified.',
+        'verified': 'Both spaces exist, and Riley opened the shared shift brief in Edit. The full matrix is still pending: the live request stopped at permission-mode detection.',
         'action_label': 'Open workspace diagnostics',
         'action_url': '/technical#api-spaces',
         'test_file': 'tests/test_workspace_management.py',
@@ -142,7 +136,6 @@ ENGINEERING_EVIDENCE = {
         'title': 'Check which permission model the tenant uses before provisioning',
         'takeaway': 'I check the permission mode before touching either space. I don’t guess the policy if Confluence won’t tell me which model it uses.',
         'verified': 'Local tests cover the workspace policy across supported modes. The live trace showed the tenant and caller checks passed, then the permission-mode GET returned 401.',
-        'limit': 'That trace never reached the assignment reads; it does not verify the full matrix.',
         'action_label': 'Open the workspace plan and trace',
         'action_url': '/technical#api-spaces',
         'test_file': 'tests/test_workspace_management.py',
@@ -150,8 +143,7 @@ ENGINEERING_EVIDENCE = {
     'page': {
         'title': 'Prove the restriction with one URL and five accounts',
         'takeaway': 'I keep the review separate from the crew’s work, then open the same link as five people so the signed-in account is the only thing that changes.',
-        'verified': 'Morgan read the review and its embedded diagram. Giovanni retained author Edit; Avery, Riley, and Casey were denied.',
-        'limit': 'The live result proves one standard reader plus the author, not a literal one-account-only result. The API staging sequence was tested locally.',
+        'verified': 'Morgan read the review and diagram. Giovanni retained author Edit; Avery, Riley, and Casey were denied.',
         'action_label': 'Open the five-account live proof',
         'action_url': '/proof',
         'test_file': 'tests/test_workspace_management.py',

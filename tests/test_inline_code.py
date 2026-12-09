@@ -188,11 +188,9 @@ class InlineCodeTests(TestCase):
                         self.assertLess(page.index('class="split"'), page.index('id="engineering-evidence"'))
                         panel = page.split('id="engineering-evidence"', 1)[1]
                         self.assertIn("What I verified", panel)
+                        self.assertNotIn("What this does not prove", panel)
                         if step == "verify":
-                            self.assertNotIn("What this does not prove", panel)
                             self.assertIn("The live tenant and caller checks both returned 200.", panel)
-                        else:
-                            self.assertIn("What this does not prove", panel)
                         with patch.object(demo_console, "repository", return_value={"url": "https://github.com/example/source", "sha": "f" * 40}):
                             pinned = client.get("/code/" + step).text
                             self.assertIn("/blob/" + "f" * 40 + "/tests/", pinned)

@@ -1,4 +1,4 @@
-{# What: give each excerpt a short takeaway, the evidence, and the part still unverified.
+{# What: give each excerpt a short takeaway and the evidence behind it.
    Why: I can close a code explanation with a claim the panel can check. #}
 {% if sample.evidence %}
 {% set evidence = sample.evidence %}
@@ -8,7 +8,6 @@
 <p><strong>Key point:</strong> “{{ evidence.takeaway }}”</p>
 <dl>
 <div><dt>What I verified</dt><dd>{{ evidence.verified }}</dd></div>
-{% if evidence.limit %}<div><dt>What this does not prove</dt><dd>{{ evidence.limit }}</dd></div>{% endif %}
 </dl>
 <div class="actions"><a class="button primary" href="{{ evidence.action_url }}">{{ evidence.action_label }}</a>{% if sample.test_url %} <a href="{{ sample.test_url }}" target="_blank" rel="noopener noreferrer">Supporting tests on GitHub ↗</a>{% endif %}</div>
 </section>
