@@ -105,3 +105,10 @@ body.oxalis{font-family:Figtree,"Helvetica Neue",Arial,sans-serif}
 .oxalis .mast-identity .mast-label{display:block;font-size:.8rem;line-height:1.25;margin-top:.15rem}
 
 .oxalis .oxalis-wordmark{font-weight:780;font-size:1.38rem;letter-spacing:-.045em;line-height:1.2}
+
+.oxalis .editor-helper{padding:.65rem .85rem;margin:.75rem 0;border:1px solid var(--border);background:var(--wash)}
+.oxalis .editor-helper p{font-size:.88rem;margin:.2rem 0 .42rem}
+.oxalis .editor-location{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.oxalis .editor-location input{max-width:100%;min-width:0;padding:.38rem .48rem;color:var(--ink);background:#fff;border:1px solid var(--border);font:inherit;font-family:monospace}
+.oxalis .editor-location button{padding:.38rem .5rem;font:inherit;font-size:.86rem;cursor:pointer}
+.oxalis .editor-helper [role=status]:empty{display:none}

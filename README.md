@@ -19,7 +19,7 @@ I built this presentation around one question: **How can a shipyard keep the cre
 
 **With Flask running locally:** [Presenter home](http://127.0.0.1:5002/) · [Annotated integration code](http://127.0.0.1:5002/code/flask) · [Technical source index](http://127.0.0.1:5002/technical#source) · [Terminal demo](http://127.0.0.1:5002/technical#run) · [Confluence access map](http://127.0.0.1:5002/constellation?view=access) · [Live access comparison](http://127.0.0.1:5002/proof)
 
-The links in the source table work directly on GitHub. The local links require a running checkout. The code views can open the current excerpt in VS Code or link to the matching published file and line on GitHub. The public checkout does not contain the sandbox settings, account emails, tokens, or private review content.
+The links in the source table work directly on GitHub. The local links require a running checkout. The code views link to the matching published file and line on GitHub. If the browser blocks opening VS Code directly, use **Copy file and line**, then paste into VS Code Quick Open (⌘P on Mac) with the project folder open. The public checkout does not contain the sandbox settings, account emails, tokens, or private review content.
 
 ## Customer scenario: Cascadia Belle ferry refit
 

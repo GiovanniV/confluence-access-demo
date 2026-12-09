@@ -189,5 +189,6 @@ def source(step):
     repo = repository()
     github = f"{repo['url']}/blob/{repo['sha']}/{name}#L{offset+1}" if repo.get("sha") else ""
     return {"title":title,"file":name,"start":offset+1,"lines":"\n".join(lines[offset:offset+length]),
-            "editor":"vscode://file"+quote(str(path),safe="/")+f":{offset+1}","github":github,
+            "editor":"vscode://file"+quote(str(path),safe="/")+f":{offset+1}:1",
+            "quick_open":f"{name}:{offset+1}","github":github,
             "code":code,"cues":annotations,"step":step}

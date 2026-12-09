@@ -1,3 +1,4 @@
+{% from 'source_editor.html' import editor_helper %}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ sample.title }} | Oxalis</title>
@@ -12,6 +13,7 @@
 <a href="{{ url_for('index') }}">← Demo home</a><a href="{{ url_for('technical_console') }}">Technical setup</a><a href="{{ url_for('technical_console') }}#run">Terminal demo</a><a href="{{ url_for('constellation_page',view='access') }}">Confluence access map</a><a href="{{ sample.editor }}">Open this line in VS Code</a>{% if sample.github %}<a href="{{ sample.github }}" target="_blank" rel="noopener noreferrer">Published source on GitHub ↗</a><a href="{{ sample.github.split('/blob/',1)[0] }}#readme" target="_blank" rel="noopener noreferrer">GitHub README ↗</a>{% endif %}
 </nav>
 <header class="shell-hero"><p class="eyebrow">OXALIS · INTEGRATION CODE</p><h1>{{ sample.title }}</h1><p class="meta"><code>{{ sample.file }}:{{ sample.start }}</code> · Current local source. No credentials or local settings.</p></header>
+{{ editor_helper(sample) }}
 <nav class="switcher" aria-label="All integration code examples">{% for slug,label in code_tabs.items() %}<a href="{{ url_for('code_step',step=slug) }}"{% if slug == sample.step or (slug == 'roles' and sample.step == 'spaces') %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <div class="split">
 <section class="source" aria-label="Annotated source code">
@@ -45,4 +47,4 @@ for(const note of document.querySelectorAll('[data-jump]')){
 }
 window.addEventListener('hashchange',()=>findCue(true));findCue(true);
 </script>
-</main></body></html>
+</main><script defer src="{{ url_for('static',filename='source-editor.js') }}"></script></body></html>

@@ -29,6 +29,9 @@ class InlineCodeTests(TestCase):
                     self.assertEqual(page.status_code, 200)
                     self.assertIn(f'href="/code/{step}" aria-current="page"', page.text)
                     self.assertIn("Current local source", page.text)
+                    sample = demo_console.source(step)
+                    self.assertIn(f'value="{sample["file"]}:{sample["start"]}"', page.text)
+                    self.assertIn(f':{sample["start"]}:1"', page.text)
                     self.assertEqual(page.text.count(" data-jump="), 3)
                     self.assertIn('href="/technical">Technical setup</a>', page.text)
                     for tab in tabs:

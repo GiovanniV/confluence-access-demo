@@ -1,4 +1,5 @@
 {% from 'ferry_components.html' import head, mast, target, copy %}
+{% from 'source_editor.html' import editor_helper %}
 {{ head("Cascadia Belle · Ferry refit demonstration") }}
 <body class="oxalis ferry"><main>
 {{ mast('home', has_local_logo) }}
@@ -35,9 +36,10 @@
 {% for cue in sample.cues %}<article><h4><a href="#source-{{ cue.first }}" data-code-jump="{{ cue.key }}">{{ cue.title }}</a></h4><p>{{ cue.description }}</p></article>{% endfor %}
 {% if sample.step == 'write' %}<p class="stage-evidence"><strong>Status:</strong> Tested locally. A live write requires Casey’s own scoped token and a Confluence readback.</p>{% endif %}
 <div class="actions"><a href="{{ sample.editor }}">Open in VS Code ↗</a><a href="{{ url_for('code_step',step=sample.step) }}">Full source walkthrough →</a></div>
+{{ editor_helper(sample) }}
 </aside>
 </div>
 </section>
 <section id="accounts" class="stage-section stage-foot"><div><p class="tag">DEMO SETUP</p><h2>Five profiles, one sandbox</h2><p>Flask provides the presentation and links. Each Chrome profile signs in to Confluence independently; Confluence makes the access decision.</p></div><div class="actions"><a class="button primary" href="{{ url_for('accounts') }}">View the five accounts →</a><a href="{{ url_for('technical_console') }}">Requirements and commands</a></div></section>
 <p class="copy-status" role="status" aria-live="polite"></p>
-</main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script></body></html>
+</main><script defer src="{{ url_for('static',filename='ferry-stage.js') }}"></script><script defer src="{{ url_for('static',filename='source-editor.js') }}"></script></body></html>
